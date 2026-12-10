@@ -1,0 +1,61 @@
+import {
+  boolean,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+} from "drizzle-orm/pg-core";
+
+export const sourceEnum = pgEnum("source", ["himalayas", "wwr", "hn"]);
+export const locationKindEnum = pgEnum("location_kind", ["worldwide", "countries", "unknown"]);
+
+export const jobs = pgTable(
+  "jobs",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    source: sourceEnum().notNull(),
+    externalId: text("external_id").notNull(),
+    url: text().notNull(),
+    title: text().notNull(),
+    company: text().notNull(),
+    description: text().notNull(),
+    locationKind: locationKindEnum("location_kind").notNull(),
+    /** Filled only when the location kind is "countries". */
+    countries: text().array().notNull(),
+    seniority: text().array().notNull(),
+    salaryMin: integer("salary_min"),
+    salaryMax: integer("salary_max"),
+    salaryCurrency: text("salary_currency"),
+    salaryPeriod: text("salary_period"),
+    publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    unique("jobs_source_external_id").on(table.source, table.externalId),
+    index("jobs_published_at").on(table.publishedAt),
+  ],
+);
+
+export const skills = pgTable("skills", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  name: text().notNull().unique(),
+});
+
+export const jobSkills = pgTable(
+  "job_skills",
+  {
+    jobId: integer("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    skillId: integer("skill_id")
+      .notNull()
+      .references(() => skills.id, { onDelete: "cascade" }),
+    /** False for a nice-to-have skill. */
+    required: boolean().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.jobId, table.skillId] })],
+);
