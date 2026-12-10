@@ -11,3 +11,4 @@ const report = await collectAll(db, sources, fetchText, new Date());
 console.table(report);
 console.log(`Jobs in the database: ${(await listJobs(db)).length}`);
 if (report.some((entry) => "error" in entry)) process.exitCode = 1;
+await db.$client.close();

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { countryCode } from "@/jobs/countries";
 import type { Job, JobLocation } from "@/jobs/job";
+import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
 import type { FetchText } from "./source";
 
@@ -14,7 +15,6 @@ const SEARCHES: { params: Record<string, string>; maxPages: number }[] = [
 
 const TECH_CATEGORIES = ["Developer", "Data Science"];
 const OTHER_CATEGORIES = ["Customer Service", "Sales"];
-const TECH_TITLE = /developer|engineer|programmer|devops|\bsre\b/i;
 
 const pageSchema = z.object({ jobs: z.array(z.unknown()) });
 
@@ -66,7 +66,7 @@ export async function collectHimalayas(fetchText: FetchText): Promise<Job[]> {
 function isTech({ parentCategories, title }: HimalayasJob): boolean {
   if (parentCategories.some((category) => OTHER_CATEGORIES.includes(category))) return false;
   if (parentCategories.some((category) => TECH_CATEGORIES.includes(category))) return true;
-  return parentCategories.length === 0 && TECH_TITLE.test(title);
+  return parentCategories.length === 0 && isTechTitle(title);
 }
 
 function toLocation(names: string[]): JobLocation {
