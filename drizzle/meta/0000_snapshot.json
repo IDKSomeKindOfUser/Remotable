@@ -1,5 +1,5 @@
 {
-  "id": "3014f6af-365f-45c3-ad5f-5083908f9d6a",
+  "id": "7d7b30ca-5dae-468c-a0bf-fcc78cd5d788",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -149,13 +149,13 @@
         },
         "salary_min": {
           "name": "salary_min",
-          "type": "integer",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": false
         },
         "salary_max": {
           "name": "salary_max",
-          "type": "integer",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": false
         },

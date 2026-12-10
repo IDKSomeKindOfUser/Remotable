@@ -1,4 +1,4 @@
-import { desc } from "drizzle-orm";
+import { and, desc, eq, lte, ne, sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { jobs } from "@/db/schema";
 import type { Job } from "./job";
@@ -46,13 +46,37 @@ function toJob(row: JobRow): Job {
   };
 }
 
+async function isInAnotherSource(db: Database, job: Job): Promise<boolean> {
+  const [copy] = await db
+    .select({ id: jobs.id })
+    .from(jobs)
+    .where(
+      and(
+        ne(jobs.source, job.source),
+        eq(sql`lower(${jobs.company})`, job.company.toLowerCase()),
+        eq(sql`lower(${jobs.title})`, job.title.toLowerCase()),
+      ),
+    )
+    .limit(1);
+  return copy !== undefined;
+}
+
 export async function saveJobs(db: Database, found: Job[]): Promise<void> {
   for (const job of found) {
-    await db.insert(jobs).values(toRow(job));
+    if (await isInAnotherSource(db, job)) continue;
+    const row = toRow(job);
+    await db
+      .insert(jobs)
+      .values(row)
+      .onConflictDoUpdate({ target: [jobs.source, jobs.externalId], set: row });
   }
 }
 
 export async function listJobs(db: Database): Promise<Job[]> {
   const rows = await db.select().from(jobs).orderBy(desc(jobs.publishedAt));
   return rows.map(toJob);
+}
+
+export async function deleteExpiredJobs(db: Database, now: Date): Promise<void> {
+  await db.delete(jobs).where(lte(jobs.expiresAt, now));
 }

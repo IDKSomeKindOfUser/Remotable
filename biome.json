@@ -3,7 +3,15 @@
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["src/**", "tests/**", "!tests/fixtures", "*.ts", "*.json", "!package-lock.json"]
+    "includes": [
+      "src/**",
+      "scripts/**",
+      "tests/**",
+      "!tests/fixtures",
+      "*.ts",
+      "*.json",
+      "!package-lock.json"
+    ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
   "css": { "parser": { "tailwindDirectives": true } },

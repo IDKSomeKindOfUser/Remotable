@@ -1,0 +1,215 @@
+{
+  "offset": 0,
+  "limit": 20,
+  "totalCount": 6,
+  "jobs": [
+    {
+      "title": "Engineering Manager, Rewards",
+      "excerpt": "",
+      "companyName": "Consensys",
+      "companySlug": "consensys-io",
+      "companyLogo": "https://cdn-images.himalayas.app/9r9jqvxywz8w3ljxty374dk9njep",
+      "employmentType": "Full Time",
+      "minSalary": 185000,
+      "maxSalary": 261000,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": "USD",
+      "locationRestrictions": [
+        "Afghanistan",
+        "Kyrgyzstan",
+        "Turkey"
+      ],
+      "timezoneRestrictions": [],
+      "categories": [
+        "Engineering-Manager",
+        "Software-Engineering-Manager",
+        "Growth-Engineering-Manager",
+        "Web3-Manager"
+      ],
+      "parentCategories": [
+        "Developer"
+      ],
+      "description": "<div class=\"content-intro\">\n<p><em><strong>Please note that we are unable to consider applications from candidates based in France, Italy, or Germany for this r</p>",
+      "pubDate": 1796850674,
+      "expiryDate": 1802034672,
+      "applicationLink": "https://himalayas.app/companies/consensys-io/jobs/engineering-manager-rewards?utm_source=api",
+      "guid": "https://himalayas.app/companies/consensys-io/jobs/engineering-manager-rewards"
+    },
+    {
+      "title": "Front-End Developer (Flex-Time) (Remote/Global)",
+      "excerpt": "",
+      "companyName": "Motu Novu LLC",
+      "companySlug": "motu-novu-llc",
+      "companyLogo": "https://cdn-images.himalayas.app/e0ihe5dnh07ployk22z16ys4b1ed",
+      "employmentType": "Contractor",
+      "minSalary": 35,
+      "maxSalary": 50,
+      "salaryPeriod": "hourly",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": "USD",
+      "locationRestrictions": [],
+      "timezoneRestrictions": [],
+      "categories": [
+        "Front-End-Developer",
+        "UI-Frontend-Developer",
+        "Frontend-React-Developer",
+        "Frontend-Developer-(TypeScript-NextJS)",
+        "Frontend-Developer-(React)"
+      ],
+      "parentCategories": [
+        "Developer"
+      ],
+      "description": "<h3>Basics</h3><p><strong>Type:</strong> Independent Contractor<br><strong>Schedule:</strong> Flex-Time (15-25 hours / week)<br><strong>Education:</strong> Bach</p>",
+      "pubDate": 1796863387,
+      "expiryDate": 1799455265,
+      "applicationLink": "https://himalayas.app/companies/motu-novu-llc/jobs/front-end-developer-flex-time-global?utm_source=api",
+      "guid": "https://himalayas.app/companies/motu-novu-llc/jobs/front-end-developer-flex-time-global"
+    },
+    {
+      "title": "AI Engineer",
+      "excerpt": "",
+      "companyName": "TensorPass",
+      "companySlug": "tensorpass",
+      "companyLogo": "https://cdn-images.himalayas.app/8cllaqbfqcfh9mquo7wt5u49rprh",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": "USD",
+      "locationRestrictions": [],
+      "timezoneRestrictions": [],
+      "categories": [
+        "AI-Engineer",
+        "Artificial-Intelligence-Engineer",
+        "AI-ML-Engineer",
+        "AI-Engineering-Specialist",
+        "AI-Engineering",
+        "Artificial-Intelligence-Engineering",
+        "Python-AI-Engineer",
+        "AI-Agent-Engineer",
+        "Applied-AI-Engineer"
+      ],
+      "parentCategories": [
+        "Data Science"
+      ],
+      "description": "<h3>About TensorPass</h3><p>Millions of people pay for ChatGPT, Claude or Gemini. TensorPass lets every website and app answer with the AI its visitor already p</p>",
+      "pubDate": 1796857885,
+      "expiryDate": 1799409928,
+      "applicationLink": "https://himalayas.app/companies/tensorpass/jobs/ai-engineer?utm_source=api",
+      "guid": "https://himalayas.app/companies/tensorpass/jobs/ai-engineer"
+    },
+    {
+      "title": "Fullstack Engineer (AI Product)",
+      "excerpt": "",
+      "companyName": "We are Tims",
+      "companySlug": "we-are-tims",
+      "companyLogo": "https://cdn-images.himalayas.app/6xwxa1x9sjzl2etxbkqzp9tfyflf",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": null,
+      "locationRestrictions": [
+        "Afghanistan",
+        "Albania",
+        "Algeria"
+      ],
+      "timezoneRestrictions": [],
+      "categories": [
+        "Full-Stack-Engineering",
+        "AI-Engineering",
+        "Backend-Development",
+        "Frontend-Development",
+        "Product-Engineering"
+      ],
+      "parentCategories": [],
+      "description": "<h3>Full-Stack Engineer (AI Product).</h3><p>Estamos construyendo una plataforma impulsada por IA diseñada para automatizar y agilizar tareas operativas crítica</p>",
+      "pubDate": 1795908444,
+      "expiryDate": 1801092443,
+      "applicationLink": "https://himalayas.app/companies/we-are-tims/jobs/fullstack-engineer-ai-product?utm_source=api",
+      "guid": "https://himalayas.app/companies/we-are-tims/jobs/fullstack-engineer-ai-product"
+    },
+    {
+      "title": "Support Specialist",
+      "excerpt": "",
+      "companyName": "TensorPass",
+      "companySlug": "tensorpass",
+      "companyLogo": "https://cdn-images.himalayas.app/8cllaqbfqcfh9mquo7wt5u49rprh",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": "USD",
+      "locationRestrictions": [],
+      "timezoneRestrictions": [],
+      "categories": [
+        "Support-Specialist",
+        "Service-Support-Specialist",
+        "Customer-Support-Specialist",
+        "Support-Operations-Specialist",
+        "Technical-Support-Specialist",
+        "User-Support-Specialist",
+        "IT-Support-Specialist",
+        "System-Support-Specialist"
+      ],
+      "parentCategories": [
+        "Customer Service",
+        "Operations"
+      ],
+      "description": "<h3>About TensorPass</h3><p>Millions of people pay for ChatGPT, Claude or Gemini. TensorPass lets every website and app answer with the AI its visitor already p</p>",
+      "pubDate": 1796857888,
+      "expiryDate": 1799410161,
+      "applicationLink": "https://himalayas.app/companies/tensorpass/jobs/support-specialist?utm_source=api",
+      "guid": "https://himalayas.app/companies/tensorpass/jobs/support-specialist"
+    },
+    {
+      "title": "Senior Solution Engineer, Global",
+      "excerpt": "",
+      "companyName": "Datacor",
+      "companySlug": "datacor",
+      "companyLogo": "https://cdn-images.himalayas.app/yhmyxugm8iqqf438spu66wpvnbuc",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Senior"
+      ],
+      "currency": null,
+      "locationRestrictions": [
+        "Afghanistan",
+        "Albania",
+        "Algeria"
+      ],
+      "timezoneRestrictions": [],
+      "categories": [
+        "Solution-Engineering",
+        "Sales-Engineering",
+        "Pre-Sales-Engineer",
+        "Technical-Sales"
+      ],
+      "parentCategories": [
+        "Sales"
+      ],
+      "description": "<div class=\"content-intro\">\n<h3>About Us:</h3>\n<p><a href=\"https://himalayas.app/companies/datacor\">Datacor</a> is the leading provider of software solutions, i</p>",
+      "pubDate": 1796835465,
+      "expiryDate": 1801948021,
+      "applicationLink": "https://himalayas.app/companies/datacor/jobs/senior-solution-engineer-global?utm_source=api",
+      "guid": "https://himalayas.app/companies/datacor/jobs/senior-solution-engineer-global"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+import { z } from "zod";
+import { countryCode } from "@/jobs/countries";
+import type { Job, JobLocation } from "@/jobs/job";
+import { htmlToText } from "./html";
+import type { FetchText } from "./source";
+
+// Search by country also returns jobs open to the whole world.
+const SEARCHES: { params: Record<string, string>; maxPages: number }[] = [
+  { params: { q: "developer", country: "KG" }, maxPages: 50 },
+  { params: { q: "engineer", country: "KG" }, maxPages: 50 },
+  { params: { q: "developer" }, maxPages: 10 },
+  { params: { q: "engineer" }, maxPages: 10 },
+];
+
+const TECH_CATEGORIES = ["Developer", "Data Science"];
+const OTHER_CATEGORIES = ["Customer Service", "Sales"];
+const TECH_TITLE = /developer|engineer|programmer|devops|\bsre\b/i;
+
+const pageSchema = z.object({ jobs: z.array(z.unknown()) });
+
+const jobSchema = z.object({
+  guid: z.string(),
+  applicationLink: z.url({ protocol: /^https?$/ }),
+  title: z.string(),
+  companyName: z.string(),
+  description: z.string(),
+  locationRestrictions: z.array(z.string()),
+  parentCategories: z.array(z.string()),
+  seniority: z.array(z.string()),
+  minSalary: z.number().nullable(),
+  maxSalary: z.number().nullable(),
+  currency: z.string().nullable(),
+  salaryPeriod: z.string().nullable(),
+  pubDate: z.number(),
+  expiryDate: z.number(),
+});
+
+type HimalayasJob = z.infer<typeof jobSchema>;
+
+export async function collectHimalayas(fetchText: FetchText): Promise<Job[]> {
+  const found = new Map<string, Job>();
+  for (const { params, maxPages } of SEARCHES) {
+    for (let page = 1; page <= maxPages; page++) {
+      const query = new URLSearchParams({
+        ...params,
+        sort: "recent",
+        ai_training: "hide",
+        page: String(page),
+      });
+      const body = await fetchText(`https://himalayas.app/jobs/api/search?${query}`);
+      const items = pageSchema.parse(JSON.parse(body)).jobs;
+      if (items.length === 0) break;
+
+      const jobs = items
+        .map((item) => jobSchema.safeParse(item))
+        .filter((result) => result.success);
+      if (jobs.length === 0) throw new Error("Himalayas changed its job format");
+      for (const { data } of jobs) {
+        if (isTech(data)) found.set(data.guid, toJob(data));
+      }
+    }
+  }
+  return [...found.values()];
+}
+
+function isTech({ parentCategories, title }: HimalayasJob): boolean {
+  if (parentCategories.some((category) => OTHER_CATEGORIES.includes(category))) return false;
+  if (parentCategories.some((category) => TECH_CATEGORIES.includes(category))) return true;
+  return parentCategories.length === 0 && TECH_TITLE.test(title);
+}
+
+function toLocation(names: string[]): JobLocation {
+  if (names.length === 0) return { kind: "worldwide" };
+  const countries = names.map(countryCode).filter((code) => code !== undefined);
+  return countries.length > 0 ? { kind: "countries", countries } : { kind: "unknown" };
+}
+
+function toJob(job: HimalayasJob): Job {
+  const hasSalary = job.minSalary !== null || job.maxSalary !== null;
+  return {
+    source: "himalayas",
+    externalId: job.guid,
+    url: job.applicationLink,
+    title: job.title,
+    company: job.companyName,
+    description: htmlToText(job.description),
+    location: toLocation(job.locationRestrictions),
+    seniority: job.seniority,
+    salary:
+      hasSalary && job.currency && job.salaryPeriod
+        ? {
+            min: job.minSalary,
+            max: job.maxSalary,
+            currency: job.currency,
+            period: job.salaryPeriod,
+          }
+        : null,
+    publishedAt: new Date(job.pubDate * 1000),
+    expiresAt: new Date(job.expiryDate * 1000),
+  };
+}

@@ -1,5 +1,6 @@
 import {
   boolean,
+  doublePrecision,
   index,
   integer,
   pgEnum,
@@ -27,8 +28,8 @@ export const jobs = pgTable(
     /** Filled only when the location kind is "countries". */
     countries: text().array().notNull(),
     seniority: text().array().notNull(),
-    salaryMin: integer("salary_min"),
-    salaryMax: integer("salary_max"),
+    salaryMin: doublePrecision("salary_min"),
+    salaryMax: doublePrecision("salary_max"),
     salaryCurrency: text("salary_currency"),
     salaryPeriod: text("salary_period"),
     publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
