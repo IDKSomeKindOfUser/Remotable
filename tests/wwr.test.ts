@@ -20,7 +20,7 @@ test("a job is converted to the common format", async () => {
     title: "Principal Engineer - India",
     company: "Juniper Square",
     location: { kind: "countries", countries: expect.arrayContaining(["KG", "IN", "JP"]) },
-    seniority: [],
+    seniority: ["Principal"],
     salary: null,
     publishedAt: new Date("2026-12-03T14:40:16Z"),
     expiresAt: expect.any(Date),
