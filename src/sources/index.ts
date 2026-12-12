@@ -1,5 +1,6 @@
 import { collectHimalayas } from "./himalayas";
 import { collectHn } from "./hn";
+import { collectRemoteOk } from "./remoteok";
 import type { Source } from "./source";
 import { collectWwr } from "./wwr";
 
@@ -8,4 +9,5 @@ export const sources: Record<string, Source> = {
   himalayas: collectHimalayas,
   wwr: collectWwr,
   hn: collectHn,
+  remoteok: collectRemoteOk,
 };
