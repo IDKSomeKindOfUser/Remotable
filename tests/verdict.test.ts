@@ -93,6 +93,15 @@ test("fewer than three matched skills are never a fit, even with full coverage",
   expect(verdict(req("Python", "Django", "Docker"), ["Python", "Django", "Docker"])).toBe("fit");
 });
 
+test("basic skills alone are not a fit: at least two matched skills must be core ones", () => {
+  expect(verdict(req("Git", "REST", "Linux"), ["Git", "REST", "Linux"])).toBe("maybe");
+  expect(verdict(req("JavaScript", "HTML", "CSS"), ["JavaScript", "HTML", "CSS"])).toBe("maybe");
+  expect(verdict(req("SQL", "CI/CD", "Figma"), ["SQL", "CI/CD", "Figma"])).toBe("maybe");
+  expect(
+    verdict(req("JavaScript", "TypeScript", "HTML"), ["JavaScript", "TypeScript", "HTML"]),
+  ).toBe("fit");
+});
+
 test("a job without found skills: maybe, unless the country blocks it", () => {
   expect(verdict([], ["Python"])).toBe("maybe");
   expect(verdict([], [])).toBe("maybe");
