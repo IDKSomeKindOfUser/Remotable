@@ -34,6 +34,12 @@ function parseCountry(raw: string | undefined, lang: Lang): string {
   return code;
 }
 
+/** A positive finite amount, otherwise no salary filter. */
+function parseSalary(raw: string | undefined): number | null {
+  const value = Number((raw ?? "").trim());
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
 function parseVerdicts(values: string[]): Verdict[] {
   const seen = new Set<Verdict>();
   for (const value of values) {
@@ -67,13 +73,19 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const verdicts = parseVerdicts(many(params.verdict));
   const seniority = [...new Set(many(params.level).filter((level) => level !== ""))];
   const skills = parseUserSkills(cookieStore.get(USER_SKILLS_COOKIE)?.value);
-  const sort = first(params.sort) === "new" ? "new" : "fit";
+  const sortParam = first(params.sort);
+  const sort = sortParam === "new" || sortParam === "salary" ? sortParam : "fit";
+  const minSalary = parseSalary(first(params.salary));
 
   const requested = Number.parseInt(first(params.page) ?? "1", 10);
 
   const db = await openDatabase(".data/pglite");
   const jobs = await loadFeedJobs(db);
-  const feed = buildFeed(jobs, { country, skills }, { query, country, verdicts, seniority, sort });
+  const feed = buildFeed(
+    jobs,
+    { country, skills },
+    { query, country, verdicts, seniority, sort, minSalary },
+  );
 
   const pages = Math.max(1, Math.ceil(feed.items.length / PAGE_SIZE));
   const page = Number.isFinite(requested) ? Math.min(Math.max(requested, 1), pages) : 1;
@@ -127,6 +139,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 levels={feed.seniorities}
                 seniority={seniority}
                 skills={skills}
+                minSalary={minSalary}
               >
                 <TopMissing lang={lang} skills={feed.topMissing} />
               </FeedFilters>
@@ -144,6 +157,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   <select className="sort-select" id="sort" name="sort" defaultValue={sort}>
                     <option value="fit">{t.page.sortBest}</option>
                     <option value="new">{t.page.sortNewest}</option>
+                    <option value="salary">{t.page.sortSalary}</option>
                   </select>
                   <button className="sort-apply" type="submit" aria-label={t.page.applySort}>
                     {t.page.apply}

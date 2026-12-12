@@ -15,6 +15,7 @@ type Props = {
   levels: string[];
   seniority: string[];
   skills: string[];
+  minSalary?: number | null;
   /** Extra sidebar content that folds into the panel on phones. */
   children?: ReactNode;
 };
@@ -28,6 +29,7 @@ export function FeedFilters({
   levels,
   seniority,
   skills,
+  minSalary,
   children,
 }: Props) {
   const t = messages(lang);
@@ -84,6 +86,21 @@ export function FeedFilters({
             ))}
           </fieldset>
         )}
+
+        <div className="fgroup">
+          <label className="flabel" htmlFor="salary">
+            {t.filters.minSalary}
+          </label>
+          <input
+            className="select"
+            id="salary"
+            name="salary"
+            type="number"
+            min="0"
+            step="10000"
+            defaultValue={minSalary ?? ""}
+          />
+        </div>
 
         <div className="fgroup">
           <span className="flabel">{t.filters.yourSkills}</span>

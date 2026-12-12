@@ -1,4 +1,5 @@
 import type { Database } from "@/db/client";
+import { createSalaryConverter } from "@/jobs/salary";
 import { deleteExpiredJobs, saveJobs } from "@/jobs/store";
 import { updateJobSkills } from "@/skills/store";
 import type { FetchText, Source } from "@/sources/source";
@@ -13,10 +14,14 @@ export async function collectAll(
   now: Date,
 ): Promise<SourceReport[]> {
   const report: SourceReport[] = [];
+  const convertSalary = createSalaryConverter(fetchText);
   for (const [source, collect] of Object.entries(sources)) {
     try {
       const found = await collect(fetchText);
-      await saveJobs(db, found);
+      const converted = await Promise.all(
+        found.map(async (job) => ({ ...job, salary: await convertSalary(job.salary) })),
+      );
+      await saveJobs(db, converted);
       report.push({ source, found: found.length });
     } catch (error) {
       report.push({ source, error: error instanceof Error ? error.message : String(error) });

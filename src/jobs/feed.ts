@@ -13,7 +13,8 @@ export type FeedFilters = {
   country: string;
   verdicts: Verdict[];
   seniority: string[];
-  sort: "new" | "fit";
+  sort: "new" | "fit" | "salary";
+  minSalary?: number | null;
 };
 
 export type FeedItem = { job: FeedJob; result: VerdictResult };
@@ -53,6 +54,32 @@ function matchesSearch(job: FeedJob, words: string[]): boolean {
 function matchesSeniority(job: FeedJob, levels: Set<string>): boolean {
   if (levels.size === 0) return true;
   return job.seniority.some((level) => levels.has(level));
+}
+
+/** The top of the pay range, or the single amount when only one side is known. */
+function salaryTop(job: FeedJob): number | null {
+  if (job.salary === null) return null;
+  return job.salary.max ?? job.salary.min;
+}
+
+function matchesSalary(job: FeedJob, minSalary: number | null): boolean {
+  if (minSalary === null) return true;
+  const top = salaryTop(job);
+  return top !== null && top >= minSalary;
+}
+
+function bySalary(a: FeedItem, b: FeedItem): number {
+  const topA = salaryTop(a.job);
+  const topB = salaryTop(b.job);
+  if (topA === null && topB === null) return 0;
+  if (topA === null) return 1;
+  if (topB === null) return -1;
+  return topB - topA;
+}
+
+/** A positive, finite threshold enables the filter; anything else disables it. */
+function activeMinSalary(value: FeedFilters["minSalary"]): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
 }
 
 /** Every level in the jobs, most common first, ties alphabetical. */
@@ -98,8 +125,9 @@ function byNewest(a: FeedItem, b: FeedItem): number {
  * Builds the jobs feed: judges every job against the user's skills and the
  * chosen country, then filters, counts and sorts without changing the input.
  *
- * `verdictCounts` covers the search and seniority filters but not the verdict
- * filter, so the sidebar always shows how many jobs sit behind each verdict.
+ * `verdictCounts` covers the search, seniority and salary filters but not the
+ * verdict filter, so the sidebar always shows how many jobs sit behind each
+ * verdict.
  */
 export function buildFeed(
   jobs: FeedJob[],
@@ -109,6 +137,7 @@ export function buildFeed(
   const words = searchWords(filters.query);
   const levels = new Set(filters.seniority);
   const chosenVerdicts = new Set(filters.verdicts);
+  const minSalary = activeMinSalary(filters.minSalary);
 
   const judged: FeedItem[] = jobs.map((job) => ({
     job,
@@ -119,7 +148,10 @@ export function buildFeed(
   }));
 
   const searched = judged.filter(
-    (item) => matchesSearch(item.job, words) && matchesSeniority(item.job, levels),
+    (item) =>
+      matchesSearch(item.job, words) &&
+      matchesSeniority(item.job, levels) &&
+      matchesSalary(item.job, minSalary),
   );
 
   const verdictCounts: Record<Verdict, number> = { fit: 0, maybe: 0, no: 0 };
@@ -133,6 +165,10 @@ export function buildFeed(
     if (filters.sort === "fit") {
       const byVerdict = VERDICT_ORDER[a.result.verdict] - VERDICT_ORDER[b.result.verdict];
       if (byVerdict !== 0) return byVerdict;
+    }
+    if (filters.sort === "salary") {
+      const byPay = bySalary(a, b);
+      if (byPay !== 0) return byPay;
     }
     return byNewest(a, b);
   });
