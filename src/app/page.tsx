@@ -67,7 +67,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const verdicts = parseVerdicts(many(params.verdict));
   const seniority = [...new Set(many(params.level).filter((level) => level !== ""))];
   const skills = parseUserSkills(cookieStore.get(USER_SKILLS_COOKIE)?.value);
-  const sort = first(params.sort) === "fit" ? "fit" : "new";
+  const sort = first(params.sort) === "new" ? "new" : "fit";
 
   const requested = Number.parseInt(first(params.page) ?? "1", 10);
 
@@ -142,8 +142,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                     {t.page.sortLabel}
                   </label>
                   <select className="sort-select" id="sort" name="sort" defaultValue={sort}>
-                    <option value="new">{t.page.sortNewest}</option>
                     <option value="fit">{t.page.sortBest}</option>
+                    <option value="new">{t.page.sortNewest}</option>
                   </select>
                   <button className="sort-apply" type="submit" aria-label={t.page.applySort}>
                     {t.page.apply}
