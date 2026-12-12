@@ -16,13 +16,13 @@ const verdict = (
 test("all required skills and most of the rest: fit", () => {
   expect(
     judgeJob(
-      { location: worldwide, skills: [...req("Python", "Django"), ...opt("Docker")] },
-      { country: "KG", skills: ["Python", "Django"] },
+      { location: worldwide, skills: [...req("Python", "Django", "PostgreSQL"), ...opt("Docker")] },
+      { country: "KG", skills: ["Python", "Django", "PostgreSQL"] },
     ),
   ).toEqual({
     verdict: "fit",
     countryBlocked: false,
-    matched: ["Python", "Django"],
+    matched: ["Python", "Django", "PostgreSQL"],
     missingRequired: [],
     missingOptional: ["Docker"],
   });
@@ -80,10 +80,17 @@ test("a job closed to the user's country is never a fit", () => {
 });
 
 test("the user's country in the list, worldwide or unknown location do not block", () => {
-  const skills = req("Python");
-  expect(verdict(skills, ["Python"], { kind: "countries", countries: ["US", "KG"] })).toBe("fit");
-  expect(verdict(skills, ["Python"], worldwide)).toBe("fit");
-  expect(verdict(skills, ["Python"], { kind: "unknown" })).toBe("fit");
+  const names = ["Python", "Django", "Docker"];
+  const skills = req(...names);
+  expect(verdict(skills, names, { kind: "countries", countries: ["US", "KG"] })).toBe("fit");
+  expect(verdict(skills, names, worldwide)).toBe("fit");
+  expect(verdict(skills, names, { kind: "unknown" })).toBe("fit");
+});
+
+test("fewer than three matched skills are never a fit, even with full coverage", () => {
+  expect(verdict(req("Python", "Django"), ["Python", "Django"])).toBe("maybe");
+  expect(verdict(req("REST"), ["REST"])).toBe("maybe");
+  expect(verdict(req("Python", "Django", "Docker"), ["Python", "Django", "Docker"])).toBe("fit");
 });
 
 test("a job without found skills: maybe, unless the country blocks it", () => {
