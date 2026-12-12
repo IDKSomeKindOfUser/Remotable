@@ -6,6 +6,7 @@ export const SOURCE_LABELS: Record<Job["source"], string> = {
   himalayas: "Himalayas",
   wwr: "We Work Remotely",
   hn: "Hacker News",
+  remoteok: "Remote OK",
 };
 
 const CURRENCY_SYMBOLS: Record<string, string> = { USD: "$", EUR: "€", GBP: "£" };

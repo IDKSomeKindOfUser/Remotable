@@ -11,7 +11,7 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 
-export const sourceEnum = pgEnum("source", ["himalayas", "wwr", "hn"]);
+export const sourceEnum = pgEnum("source", ["himalayas", "wwr", "hn", "remoteok"]);
 export const locationKindEnum = pgEnum("location_kind", ["worldwide", "countries", "unknown"]);
 
 export const jobs = pgTable(
