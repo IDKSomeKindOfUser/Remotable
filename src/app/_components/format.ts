@@ -53,7 +53,7 @@ export function salaryText(salary: Job["salary"]): string | null {
 
   const symbol = CURRENCY_SYMBOLS[currency] ?? `${currency} `;
   let range: string;
-  if (min !== null && max !== null) range = `${symbol}${amount(min)}–${symbol}${amount(max)}`;
+  if (min !== null && max !== null) range = `${symbol}${amount(min)}–${amount(max)}`;
   else if (min !== null) range = `from ${symbol}${amount(min)}`;
   else range = `up to ${symbol}${amount(max as number)}`;
 
