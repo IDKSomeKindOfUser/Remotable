@@ -1,3 +1,5 @@
+"use client";
+
 import {
   BriefcaseBusiness,
   Check,
@@ -21,7 +23,7 @@ import {
   toneClass,
 } from "./format";
 
-const VERDICTS: Record<Verdict, { label: string; Icon: typeof CircleCheck }> = {
+export const VERDICTS: Record<Verdict, { label: string; Icon: typeof CircleCheck }> = {
   fit: { label: "You fit", Icon: CircleCheck },
   maybe: { label: "Worth a try", Icon: CircleDashed },
   no: { label: "Not a fit", Icon: CircleX },
@@ -29,10 +31,14 @@ const VERDICTS: Record<Verdict, { label: string; Icon: typeof CircleCheck }> = {
 
 const MISSING_LIMIT = 5;
 
-type Props = { item: FeedItem; country: string };
+type Props = {
+  item: FeedItem;
+  country: string;
+  onOpen: (item: FeedItem, trigger: HTMLElement) => void;
+};
 
 /** One vacancy as a card: cover tone, verdict badge, mark, meta, chips, source. */
-export function JobCard({ item, country }: Props) {
+export function JobCard({ item, country, onOpen }: Props) {
   const { job, result } = item;
   const { label, Icon } = VERDICTS[result.verdict];
 
@@ -58,6 +64,13 @@ export function JobCard({ item, country }: Props) {
       </div>
 
       <div className="card-body">
+        <button
+          type="button"
+          className="card-open"
+          aria-label={`Why this verdict: ${job.title}`}
+          onClick={(event) => onOpen(item, event.currentTarget)}
+        />
+
         <h2 className="job-title">
           <a href={job.url} target="_blank" rel="noopener noreferrer">
             {job.title}

@@ -6,7 +6,7 @@ import type { Verdict } from "@/jobs/verdict";
 import { parseUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
 import { countryName } from "./_components/countries";
 import { FeedFilters } from "./_components/feed-filters";
-import { JobCard } from "./_components/job-card";
+import { JobList } from "./_components/job-list";
 import { TopMissing } from "./_components/top-missing";
 
 export const dynamic = "force-dynamic";
@@ -144,15 +144,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
               {feed.items.length > 0 ? (
                 <>
-                  <div className="cards">
-                    {shown.map((item) => (
-                      <JobCard
-                        key={`${item.job.source}-${item.job.externalId}`}
-                        item={item}
-                        country={country}
-                      />
-                    ))}
-                  </div>
+                  <JobList items={shown} country={country} />
                   {pages > 1 && (
                     <nav className="pager" aria-label="Pages">
                       {page > 1 && <a href={pageHref(params, page - 1)}>Previous</a>}
