@@ -6,7 +6,7 @@ import type { Job } from "@/jobs/job";
 import { listJobs, saveJobs } from "@/jobs/store";
 import { sources } from "@/sources";
 
-const newSources = ["arbeitnow", "aidevjobs", "level", "aijobs"] as const;
+const newSources = ["arbeitnow", "aidevjobs", "level", "aijobs", "telegram"] as const;
 
 const base: Job = {
   source: "himalayas",
@@ -29,6 +29,7 @@ test("all new collectors and visible source names are registered", () => {
     aidevjobs: "AI Dev Jobs",
     level: "Level",
     aijobs: "Artificial Intelligence Jobs",
+    telegram: "Telegram",
   });
 });
 
