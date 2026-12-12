@@ -3,6 +3,7 @@ import type { Job, JobLocation } from "@/jobs/job";
 import { countriesIn } from "@/jobs/places";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
+import { levelsFromTitle } from "./level";
 import type { FetchText } from "./source";
 
 const API = "https://hn.algolia.com/api/v1";
@@ -56,7 +57,7 @@ function toJob({ id, created_at, text }: Comment): Job | null {
     company,
     description: htmlToText(text),
     location: toLocation(remote),
-    seniority: [],
+    seniority: levelsFromTitle(title),
     salary: null,
     publishedAt: created_at,
     expiresAt: new Date(created_at.getTime() + LIFETIME_MS),

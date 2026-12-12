@@ -4,6 +4,7 @@ import type { Job, JobLocation } from "@/jobs/job";
 import { countriesIn } from "@/jobs/places";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
+import { levelsFromTitle } from "./level";
 import type { FetchText } from "./source";
 
 const CATEGORIES = [
@@ -82,7 +83,7 @@ function toJob(item: Item): Job {
     company,
     description: htmlToText(item.description),
     location: toLocation(item),
-    seniority: [],
+    seniority: levelsFromTitle(title.join(": ")),
     salary: null,
     publishedAt: item.pubDate,
     expiresAt: item.expires_at,
