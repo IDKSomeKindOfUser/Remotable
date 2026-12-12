@@ -1,3 +1,4 @@
+import { type Lang, pluralRu } from "@/i18n/messages";
 import type { Job, JobLocation } from "@/jobs/job";
 import { countryName } from "./countries";
 
@@ -17,6 +18,14 @@ const PERIOD_LABELS: Record<string, string> = {
   hourly: "hour",
 };
 
+const PERIOD_LABELS_RU: Record<string, string> = {
+  annual: "год",
+  monthly: "месяц",
+  weekly: "неделя",
+  daily: "день",
+  hourly: "час",
+};
+
 /** The first letter of a company name, used on the 52px mark. */
 export function companyInitial(company: string): string {
   const trimmed = company.trim();
@@ -30,7 +39,18 @@ export function toneClass(company: string): string {
   return `tone-${(sum % 6) + 1}`;
 }
 
-export function locationText(location: JobLocation): string {
+export function locationText(location: JobLocation, lang: Lang = "en"): string {
+  if (lang === "ru") {
+    if (location.kind === "worldwide") return "Весь мир";
+    if (location.kind === "unknown" || location.countries.length === 0) return "Место не указано";
+    if (location.countries.length === 1) {
+      const [code] = location.countries;
+      return countryName(code, "ru") ?? code;
+    }
+    const count = location.countries.length;
+    return `${count} ${pluralRu(count, "страна", "страны", "стран")}`;
+  }
+
   if (location.kind === "worldwide") return "Worldwide";
   if (location.kind === "unknown" || location.countries.length === 0) return "Location not stated";
   if (location.countries.length === 1) {
@@ -45,7 +65,7 @@ function amount(value: number): string {
 }
 
 /** "$50k–70k / year", or nothing when the source gave no numbers. */
-export function salaryText(salary: Job["salary"]): string | null {
+export function salaryText(salary: Job["salary"], lang: Lang = "en"): string | null {
   if (salary === null) return null;
 
   const { min, max, currency, period } = salary;
@@ -54,16 +74,20 @@ export function salaryText(salary: Job["salary"]): string | null {
   const symbol = CURRENCY_SYMBOLS[currency] ?? `${currency} `;
   let range: string;
   if (min !== null && max !== null) range = `${symbol}${amount(min)}–${amount(max)}`;
-  else if (min !== null) range = `from ${symbol}${amount(min)}`;
-  else range = `up to ${symbol}${amount(max as number)}`;
+  else if (min !== null) range = `${lang === "ru" ? "от" : "from"} ${symbol}${amount(min)}`;
+  else range = `${lang === "ru" ? "до" : "up to"} ${symbol}${amount(max as number)}`;
 
-  return `${range} / ${PERIOD_LABELS[period] ?? period}`;
+  const label = lang === "ru" ? PERIOD_LABELS_RU[period] : PERIOD_LABELS[period];
+  return `${range} / ${label ?? period}`;
 }
 
-const RELATIVE = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+const RELATIVE: Record<Lang, Intl.RelativeTimeFormat> = {
+  en: new Intl.RelativeTimeFormat("en", { numeric: "auto" }),
+  ru: new Intl.RelativeTimeFormat("ru", { numeric: "auto" }),
+};
 
 /** "today", "yesterday", "3 days ago" — in whole days against the render time. */
-export function postedText(publishedAt: Date, now = new Date()): string {
+export function postedText(publishedAt: Date, lang: Lang = "en", now = new Date()): string {
   const days = Math.round((now.getTime() - publishedAt.getTime()) / 86_400_000);
-  return RELATIVE.format(-days, "day");
+  return RELATIVE[lang].format(-days, "day");
 }

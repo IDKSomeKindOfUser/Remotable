@@ -1,0 +1,229 @@
+export const LANGS = ["en", "ru"] as const;
+
+export type Lang = (typeof LANGS)[number];
+
+export const LANG_COOKIE = "remotable_lang";
+
+const RU_PLURAL = new Intl.PluralRules("ru");
+
+/** The Russian form of a word for a count: 1 страна, 2 страны, 5 стран. */
+export function pluralRu(count: number, one: string, few: string, many: string): string {
+  const rule = RU_PLURAL.select(count);
+  if (rule === "one") return one;
+  if (rule === "few") return few;
+  return many;
+}
+
+/** "en" or "ru", and English for everything else, including "RU". */
+export function parseLang(raw: string | undefined): Lang {
+  return raw === "ru" ? "ru" : "en";
+}
+
+/** The same tree with literal strings widened, so every language fits it. */
+type Widen<T> = T extends string
+  ? string
+  : T extends (...args: infer Args) => string
+    ? (...args: Args) => string
+    : { [Key in keyof T]: Widen<T[Key]> };
+
+const en = {
+  meta: {
+    description: "Remote tech jobs matched to your stack.",
+  },
+  page: {
+    heroTitle: "Remote tech jobs that fit your stack",
+    jobsFrom: (jobs: number, sources: string) => `${jobs} jobs from ${sources}`,
+    searchLabel: "Search by job title or company",
+    searchPlaceholder: "Search title or company",
+    searchButton: "Search",
+    results: (shown: number, total: number) => `${shown} of ${total} jobs`,
+    sortLabel: "Sort",
+    sortNewest: "Newest",
+    sortBest: "Best match",
+    applySort: "Apply sort order",
+    apply: "Apply",
+    pagesLabel: "Pages",
+    previous: "Previous",
+    pageOf: (page: number, pages: number) => `Page ${page} of ${pages}`,
+    next: "Next",
+    emptyTitle: "No jobs yet",
+    emptyText: "Run npm run collect to fill the database.",
+    noMatchTitle: "No jobs match",
+    noMatchText: "Try clearing the search or the filters.",
+    clearFilters: "Clear filters",
+  },
+  card: {
+    fit: "You fit",
+    maybe: "Worth a try",
+    no: "Not a fit",
+    openWhy: (title: string) => `Why this verdict: ${title}`,
+    notEligible: (country: string) => `${country} not eligible`,
+    more: (count: number) => `+${count} more`,
+    via: (source: string) => `via ${source}`,
+  },
+  drawer: {
+    back: "Back",
+    close: "Close",
+    openOn: (source: string) => `Open on ${source}`,
+    youHave: "You have",
+    missingRequired: "Missing, required",
+    missingOptional: "Missing, nice to have",
+    location: "Location",
+    notEligible: (country: string) => `${country} not eligible`,
+  },
+  filters: {
+    title: "Filters",
+    country: "Country",
+    verdict: "Verdict",
+    fit: "You fit",
+    maybe: "Worth a try",
+    no: "Not a fit",
+    seniority: "Seniority",
+    yourSkills: "Your skills",
+    apply: "Apply",
+  },
+  skills: {
+    title: "Your skills",
+    close: "Close",
+    remove: (name: string) => `Remove ${name}`,
+    empty: "No skills yet. Add them from your resume or one by one.",
+    addSkill: "Add a skill",
+    placeholder: "e.g. React",
+    add: "Add",
+    pasteResume: "Paste your resume",
+    findSkills: "Find skills",
+    uploadPdf: "Upload PDF",
+    privacy: "Your resume stays in this browser. Only the skill names are saved.",
+    cancel: "Cancel",
+    save: "Save skills",
+    cta: "Add your skills to see which jobs fit you.",
+    editSkills: "Edit skills",
+    addSkills: "Add skills",
+    notFound: (where: string) => `No known skills found in ${where}.`,
+    found: (found: number, added: number, where: string) =>
+      `Found ${found === 1 ? "1 skill" : `${found} skills`} in ${where}, ${added} new.`,
+    notInList: (name: string) => `"${name}" is not in our skill list.`,
+    pdfReading: "Reading the PDF…",
+    pdfNoText: "This PDF has no text, it may be a scan. Paste the resume text instead.",
+    pdfError: "Could not read this file. Check that it is a PDF.",
+    whereEntry: "your entry",
+    wherePdf: "the PDF",
+    whereText: "the text",
+  },
+  topMissing: {
+    title: "Skills you are missing",
+    hint: "Most common gaps in the jobs shown",
+  },
+  theme: {
+    toggle: "Switch theme",
+  },
+  lang: {
+    label: "Language",
+  },
+} as const;
+
+export type Messages = Widen<typeof en>;
+
+const ru: Messages = {
+  meta: {
+    description: "Удалённая работа в IT под ваш стек.",
+  },
+  page: {
+    heroTitle: "Удалённая работа в IT под ваш стек",
+    jobsFrom: (jobs, sources) =>
+      `${jobs} ${pluralRu(jobs, "вакансия", "вакансии", "вакансий")} из ${sources}`,
+    searchLabel: "Поиск по названию вакансии или компании",
+    searchPlaceholder: "Название или компания",
+    searchButton: "Найти",
+    results: (shown, total) => `Показано ${shown} из ${total}`,
+    sortLabel: "Сортировка",
+    sortNewest: "Сначала новые",
+    sortBest: "Лучшее совпадение",
+    applySort: "Применить сортировку",
+    apply: "Применить",
+    pagesLabel: "Страницы",
+    previous: "Назад",
+    pageOf: (page, pages) => `Страница ${page} из ${pages}`,
+    next: "Дальше",
+    emptyTitle: "Вакансий пока нет",
+    emptyText: "Запустите npm run collect, чтобы наполнить базу.",
+    noMatchTitle: "Ничего не найдено",
+    noMatchText: "Попробуйте сбросить поиск или фильтры.",
+    clearFilters: "Сбросить фильтры",
+  },
+  card: {
+    fit: "Подходите",
+    maybe: "Можно попробовать",
+    no: "Не подходите",
+    openWhy: (title) => `Почему такой вердикт: ${title}`,
+    notEligible: (country) => `Недоступно: ${country}`,
+    more: (count) => `+${count} ещё`,
+    via: (source) => `Источник: ${source}`,
+  },
+  drawer: {
+    back: "Назад",
+    close: "Закрыть",
+    openOn: (source) => `Открыть на ${source}`,
+    youHave: "Уже есть",
+    missingRequired: "Не хватает: обязательные",
+    missingOptional: "Не хватает: желательно",
+    location: "Местоположение",
+    notEligible: (country) => `Недоступно: ${country}`,
+  },
+  filters: {
+    title: "Фильтры",
+    country: "Страна",
+    verdict: "Вердикт",
+    fit: "Подходите",
+    maybe: "Можно попробовать",
+    no: "Не подходите",
+    seniority: "Уровень",
+    yourSkills: "Ваши навыки",
+    apply: "Применить",
+  },
+  skills: {
+    title: "Ваши навыки",
+    close: "Закрыть",
+    remove: (name) => `Удалить ${name}`,
+    empty: "Навыков пока нет. Добавьте из резюме или по одному.",
+    addSkill: "Добавить навык",
+    placeholder: "например, React",
+    add: "Добавить",
+    pasteResume: "Вставьте резюме",
+    findSkills: "Найти навыки",
+    uploadPdf: "Загрузить PDF",
+    privacy: "Резюме остаётся в этом браузере. Сохраняются только названия навыков.",
+    cancel: "Отмена",
+    save: "Сохранить навыки",
+    cta: "Добавьте навыки, чтобы видеть подходящие вакансии.",
+    editSkills: "Изменить навыки",
+    addSkills: "Добавить навыки",
+    notFound: (where) => `В ${where} известных навыков не найдено.`,
+    found: (found, added, where) =>
+      `Найдено ${found} ${pluralRu(found, "навык", "навыка", "навыков")} в ${where}, новых: ${added}.`,
+    notInList: (name) => `«${name}» нет в списке навыков.`,
+    pdfReading: "Читаем PDF…",
+    pdfNoText: "В этом PDF нет текста, возможно, это скан. Вставьте текст резюме.",
+    pdfError: "Не удалось прочитать файл. Проверьте, что это PDF.",
+    whereEntry: "вашей записи",
+    wherePdf: "PDF",
+    whereText: "тексте",
+  },
+  topMissing: {
+    title: "Навыки, которых не хватает",
+    hint: "Самые частые пробелы в показанных вакансиях",
+  },
+  theme: {
+    toggle: "Сменить тему",
+  },
+  lang: {
+    label: "Язык",
+  },
+};
+
+const TREES: Record<Lang, Messages> = { en, ru };
+
+/** The message tree for a language. */
+export function messages(lang: Lang): Messages {
+  return TREES[lang];
+}
