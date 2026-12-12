@@ -22,8 +22,9 @@ function collect(urls: Partial<Record<string, string>> = {}) {
 
 test("a Remoteit post is converted to the common format", async () => {
   const found = await collect({ [remotejobssUrl]: "<html></html>" });
-  const { description, ...job } =
-    found.find((item) => item.externalId === "Remoteit/14284") ?? { description: "" };
+  const { description, ...job } = found.find((item) => item.externalId === "Remoteit/14284") ?? {
+    description: "",
+  };
 
   expect(job).toEqual({
     source: "telegram",
@@ -44,6 +45,7 @@ test("a Remoteit post is converted to the common format", async () => {
 test("a remotejobss post is converted with the apply link in the description", async () => {
   const found = await collect({ [remoteitUrl]: "<html></html>" });
   const job = found.find((item) => item.externalId === "remotejobss/13527");
+  if (!job) throw new Error("remotejobss/13527 not found");
 
   expect(job).toEqual({
     source: "telegram",

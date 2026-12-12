@@ -16,7 +16,8 @@ export type Job = {
     | "arbeitnow"
     | "aidevjobs"
     | "level"
-    | "aijobs";
+    | "aijobs"
+    | "telegram";
   /** Unique within the source. */
   externalId: string;
   url: string;

@@ -46,7 +46,7 @@ test("all new source values can be saved without duplicates on a repeated run", 
   await saveJobs(db, found);
 
   const stored = await listJobs(db);
-  expect(stored).toHaveLength(4);
+  expect(stored).toHaveLength(5);
   expect(new Set(stored.map((job) => job.source))).toEqual(new Set(newSources));
   expect(stored.every((job) => job.externalId === "same-id")).toBe(true);
   await db.$client.close();

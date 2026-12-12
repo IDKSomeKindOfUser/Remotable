@@ -12,6 +12,7 @@ export const SOURCE_LABELS: Record<Job["source"], string> = {
   aidevjobs: "AI Dev Jobs",
   level: "Level",
   aijobs: "Artificial Intelligence Jobs",
+  telegram: "Telegram",
 };
 
 const CURRENCY_SYMBOLS: Record<string, string> = { USD: "$", EUR: "€", GBP: "£" };

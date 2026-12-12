@@ -21,6 +21,7 @@ export const sourceEnum = pgEnum("source", [
   "aidevjobs",
   "level",
   "aijobs",
+  "telegram",
 ]);
 export const locationKindEnum = pgEnum("location_kind", ["worldwide", "countries", "unknown"]);
 
