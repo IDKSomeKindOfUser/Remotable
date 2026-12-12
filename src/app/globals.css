@@ -4,6 +4,7 @@
 
 :root {
   color-scheme: light;
+  scrollbar-gutter: stable;
   --bg: #f3f1eb;
   --surface: #ffffff;
   --surface-2: #eae7df;
@@ -601,10 +602,6 @@ legend {
   min-height: 38px;
   font-size: 14px;
   color: var(--ink-2);
-}
-
-.results-count {
-  font-variant-numeric: tabular-nums;
 }
 
 .sort-control {

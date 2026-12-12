@@ -1,4 +1,5 @@
 import { SlidersHorizontal } from "lucide-react";
+import type { ReactNode } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { Verdict } from "@/jobs/verdict";
 import { countryOptions } from "./countries";
@@ -14,6 +15,8 @@ type Props = {
   levels: string[];
   seniority: string[];
   skills: string[];
+  /** Extra sidebar content that folds into the panel on phones. */
+  children?: ReactNode;
 };
 
 /** Country, verdict, seniority and skills, inside a native details for phones. */
@@ -25,6 +28,7 @@ export function FeedFilters({
   levels,
   seniority,
   skills,
+  children,
 }: Props) {
   const t = messages(lang);
 
@@ -86,9 +90,10 @@ export function FeedFilters({
           <SkillsEditor lang={lang} skills={skills} />
         </div>
 
-        <button className="btn-primary apply-button" type="submit">
+        <button className="btn-secondary apply-button" type="submit">
           {t.filters.apply}
         </button>
+        {children}
       </div>
     </details>
   );

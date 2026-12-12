@@ -127,8 +127,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 levels={feed.seniorities}
                 seniority={seniority}
                 skills={skills}
-              />
-              <TopMissing lang={lang} skills={feed.topMissing} />
+              >
+                <TopMissing lang={lang} skills={feed.topMissing} />
+              </FeedFilters>
             </aside>
 
             <div className="main-col">

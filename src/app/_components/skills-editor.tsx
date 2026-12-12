@@ -65,6 +65,7 @@ export function SkillsEditor({ lang, skills }: { lang: Lang; skills: string[] })
     setSkillInput("");
     setStatus("");
     dialogRef.current?.showModal();
+    document.getElementById(`${ids}-skill`)?.focus();
   };
 
   const close = () => dialogRef.current?.close();
