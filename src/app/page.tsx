@@ -1,7 +1,9 @@
 import { Search } from "lucide-react";
+import { cookies } from "next/headers";
 import { openDatabase } from "@/db/client";
 import { buildFeed, loadFeedJobs } from "@/jobs/feed";
 import type { Verdict } from "@/jobs/verdict";
+import { parseUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
 import { countryName } from "./_components/countries";
 import { FeedFilters } from "./_components/feed-filters";
 import { JobCard } from "./_components/job-card";
@@ -36,13 +38,6 @@ function parseVerdicts(values: string[]): Verdict[] {
   return [...seen];
 }
 
-function parseSkills(raw: string | undefined): string[] {
-  return (raw ?? "")
-    .split(",")
-    .map((skill) => skill.trim())
-    .filter((skill) => skill !== "");
-}
-
 const PAGE_SIZE = 24;
 
 function pageHref(params: Record<string, string | string[] | undefined>, page: number): string {
@@ -63,8 +58,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const country = parseCountry(first(params.country));
   const verdicts = parseVerdicts(many(params.verdict));
   const seniority = [...new Set(many(params.level).filter((level) => level !== ""))];
-  const skillsText = first(params.skills) ?? "";
-  const skills = parseSkills(skillsText);
+  const skills = parseUserSkills((await cookies()).get(USER_SKILLS_COOKIE)?.value);
   const sort = first(params.sort) === "fit" ? "fit" : "new";
 
   const requested = Number.parseInt(first(params.page) ?? "1", 10);
@@ -123,7 +117,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 verdictCounts={feed.verdictCounts}
                 levels={feed.seniorities}
                 seniority={seniority}
-                skills={skillsText}
+                skills={skills}
               />
             </aside>
 

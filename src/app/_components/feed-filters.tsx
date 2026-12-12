@@ -1,6 +1,7 @@
 import { SlidersHorizontal } from "lucide-react";
 import type { Verdict } from "@/jobs/verdict";
 import { COUNTRY_OPTIONS } from "./countries";
+import { SkillsEditor } from "./skills-editor";
 
 const VERDICT_OPTIONS: { value: Verdict; label: string }[] = [
   { value: "fit", label: "You fit" },
@@ -14,7 +15,7 @@ type Props = {
   verdictCounts: Record<Verdict, number>;
   levels: string[];
   seniority: string[];
-  skills: string;
+  skills: string[];
 };
 
 /** Country, verdict, seniority and skills, inside a native details for phones. */
@@ -80,21 +81,8 @@ export function FeedFilters({
         )}
 
         <div className="fgroup">
-          <label className="flabel" htmlFor="skills">
-            Your skills
-          </label>
-          <input
-            className="text-input"
-            id="skills"
-            name="skills"
-            type="text"
-            defaultValue={skills}
-            placeholder="React, Node.js, SQL"
-            aria-describedby="skills-hint"
-          />
-          <p className="helper" id="skills-hint">
-            Comma separated. Resume import comes later.
-          </p>
+          <span className="flabel">Your skills</span>
+          <SkillsEditor skills={skills} />
         </div>
 
         <button className="btn-primary apply-button" type="submit">
