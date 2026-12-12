@@ -1,0 +1,40 @@
+{
+  "id": "76165313-7347-4fcf-b4b8-30f71f724cc8",
+  "slug": "ai-compiler-engineer-at-encharge-ai-at-jobicy-67e43b",
+  "title": "AI Compiler Engineer at EnCharge AI",
+  "company": "Jobicy",
+  "company_slug": "jobicy",
+  "location": "Remote, Canada,  Germany,  Norway,  USA",
+  "remote": true,
+  "country": "US",
+  "employment_type": "full_time",
+  "salary_min": 190000,
+  "salary_max": 255000,
+  "salary_currency": "USD",
+  "category": "software-engineering",
+  "seniority": "senior",
+  "ai_level": 4,
+  "ai_score": 100,
+  "tools": [
+    "pytorch",
+    "tensorflow",
+    "mlir",
+    "torch-fx"
+  ],
+  "posted_at": "2026-12-08T06:16:05.000Z",
+  "url": "https://jobsbylevel.com/jobs/ai-compiler-engineer-at-encharge-ai-at-jobicy-67e43b?utm_source=api&utm_medium=api&utm_campaign=job_lookup",
+  "source": "Level (jobsbylevel.com)",
+  "skills": [
+    "compiler-development",
+    "graph-compilers",
+    "neural-networks",
+    "hardware-acceleration",
+    "optimization"
+  ],
+  "description_text": "EnCharge AI is a leader in advanced AI hardware and software systems for edge-to-cloud computing. EnCharge’s robust and scalable next-generation in-memory computing technology provides orders-of-magnitude higher compute efficiency and density compared to today’s best-in-class solutions. The high-performance architecture is coupled with seamless software integration and will enable the immense potential of AI to be accessible in power, energy, and space constrained applications. EnCharge AI launched in 2022 and is led by veteran technologists with backgrounds in semiconductor design and AI systems.\n\n About the Role\n\n EnCharge AI is seeking a highly skilled and experienced AI Compiler Engineer to spearhead the efforts in developing and optimizing graph compilers tailored to cutting-edge AI and ML workloads. You will collaborate with hardware architects, and AI researchers to enhance performance, optimize computation graphs, and enable efficient model deployment on EnCharge’s Inference Accelerators. \n\n Responsibilities\n\n Architect, design, and implement optimizations for AI model execution on graph compilers to improve performance, reduce latency, and maximize hardware utilization.\n\n Work closely with ML researchers, hardware engineers, and software developers to design and deploy AI models, understanding and addressing hardware-specific challenges.\n\n Work on performance optimizations for neural network models, such as layer fusion, operator fusion, and graph-level transformations.\n\n Develop compiler optimizations and passes that convert high-level AI models (e.g., from TensorFlow, PyTorch) into intermediate representations (IR).\n\n Implement parsing, semantic analysis, and IR generation for deep learning frameworks.\n\n Research and integrate the latest advancements in compiler design, ML model optimizations, and hardware acceleration into graph compilers.\n\n Provide leadership, mentorship, and technical guidance to a team of engineers focused on graph compiler optimizations. \n\n Qualifications\n\n Bachelor’s or Master’s degree in Computer Science, Electrical Engineering, or related field (Ph.D. preferred).\n\n 3+ years in compiler development, with a strong focus on AI or ML graph compilers.\n\n Proficiency in AI graph compiler frameworks (e.g., MLIR, Torch-FX)\n\n Solid background in hardware architectures (e.g., GPUs, TPUs, ASICs) and optimization techniques such as fusion, quantization, and tiling.\n\n Familiarity with neural networks operators and code generation.\n\n Strong understanding of intermediate representations, code parsing, and semantic analysis in compiler design.\n\n Proficiency in C++, Python, or other programming languages commonly used in compiler development.\n\n Open-source contributions to AI software frameworks and libraries is a plus\n\n Demonstrated experience leading and mentoring engineering teams with successful project delivery. \n\n EnCharge AI is an equal employment opportunity employer in the United States.\n\n The salary range for this position is $190,000 to $255,000 USD per year. (Per Year: $195,000 to $265,000 CAD | €110,000 to €160,000 EUR | 1,206,458 to 1,754,848 NOK)\nActual compensation offered will be determined based on job-related knowledge, skills, and experience.",
+  "expires_at": null,
+  "status": "live",
+  "company_website": "https://jobicy.com",
+  "cv_review_url": "https://jobsbylevel.com/cv-review?job=ai-compiler-engineer-at-encharge-ai-at-jobicy-67e43b&utm_source=api&utm_medium=api&utm_campaign=cv_review",
+  "attribution": "Data from Level (https://jobsbylevel.com). Free to use, please link back."
+}

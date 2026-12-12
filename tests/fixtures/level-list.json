@@ -1,0 +1,37 @@
+{
+  "total": 1,
+  "total_capped": false,
+  "page": 1,
+  "per_page": 20,
+  "items": [
+    {
+      "id": "76165313-7347-4fcf-b4b8-30f71f724cc8",
+      "slug": "ai-compiler-engineer-at-encharge-ai-at-jobicy-67e43b",
+      "title": "AI Compiler Engineer at EnCharge AI",
+      "company": "Jobicy",
+      "company_slug": "jobicy",
+      "location": "Remote, Canada,  Germany,  Norway,  USA",
+      "remote": true,
+      "country": "US",
+      "employment_type": "full_time",
+      "salary_min": 190000,
+      "salary_max": 255000,
+      "salary_currency": "USD",
+      "category": "software-engineering",
+      "seniority": "senior",
+      "ai_level": 4,
+      "ai_score": 100,
+      "tools": [
+        "pytorch",
+        "tensorflow",
+        "mlir",
+        "torch-fx"
+      ],
+      "posted_at": "2026-12-08T06:16:05.000Z",
+      "url": "https://jobsbylevel.com/jobs/ai-compiler-engineer-at-encharge-ai-at-jobicy-67e43b?utm_source=api&utm_medium=api&utm_campaign=job_lookup",
+      "source": "Level (jobsbylevel.com)"
+    }
+  ],
+  "source": "Level (jobsbylevel.com)",
+  "attribution": "Data from Level (https://jobsbylevel.com). Free to use, please link back."
+}
