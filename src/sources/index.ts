@@ -1,3 +1,4 @@
+import { collectCompanySites } from "./company-sites";
 import { collectHimalayas } from "./himalayas";
 import { collectHn } from "./hn";
 import { collectRemoteOk } from "./remoteok";
@@ -10,4 +11,5 @@ export const sources: Record<string, Source> = {
   wwr: collectWwr,
   hn: collectHn,
   remoteok: collectRemoteOk,
+  company: collectCompanySites,
 };

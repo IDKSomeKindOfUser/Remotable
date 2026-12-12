@@ -84,9 +84,9 @@ test("a Lever job is converted to the common format", async () => {
 
 test("an Ashby job is converted, countries come from the main and extra locations", async () => {
   const found = await collectAshby(async () => ashby, ashbyBoard);
-  const { description, ...job } = found.find((item) => item.title.endsWith("EU")) ?? {
-    description: "",
-  };
+  const eu = found.find((item) => item.title.endsWith("EU"));
+  if (!eu) throw new Error("The EU job is expected");
+  const { description, ...job } = eu;
 
   expect(found.map((item) => item.title).sort()).toEqual([
     "Engineering Manager - EU",
@@ -101,7 +101,7 @@ test("an Ashby job is converted, countries come from the main and extra location
     publishedAt: new Date("2024-03-04T14:29:08.532Z"),
     expiresAt: new Date("2026-12-19T12:00:00Z"),
   });
-  if (job.location?.kind !== "countries") throw new Error("Countries are expected");
+  if (job.location.kind !== "countries") throw new Error("Countries are expected");
   expect(job.location.countries).toEqual(expect.arrayContaining(["DE", "NO", "CH"]));
   expect(job.location.countries).not.toContain("US");
   expect(description).not.toMatch(/<\w|&\w+;/);
