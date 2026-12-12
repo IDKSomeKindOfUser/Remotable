@@ -7,7 +7,7 @@ export type JobLocation =
 
 /** A vacancy as a source adapter returns it. */
 export type Job = {
-  source: "himalayas" | "wwr" | "hn" | "remoteok";
+  source: "himalayas" | "wwr" | "hn" | "remoteok" | "company";
   /** Unique within the source. */
   externalId: string;
   url: string;

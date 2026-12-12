@@ -15,6 +15,13 @@
       "when": 1797101854884,
       "tag": "0001_orange_trauma",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797102388441,
+      "tag": "0002_gifted_the_hunter",
+      "breakpoints": true
     }
   ]
 }
