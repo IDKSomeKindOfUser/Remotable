@@ -1,0 +1,134 @@
+import type { Database } from "@/db/client";
+import type { FoundSkill } from "@/skills/extract";
+import { listJobSkills } from "@/skills/store";
+import type { Job } from "./job";
+import { listJobs } from "./store";
+import { judgeJob, type Verdict, type VerdictResult } from "./verdict";
+
+/** A vacancy with the skills found in its text. */
+export type FeedJob = Job & { skills: FoundSkill[] };
+
+export type FeedFilters = {
+  query: string;
+  country: string;
+  verdicts: Verdict[];
+  seniority: string[];
+  sort: "new" | "fit";
+};
+
+export type FeedItem = { job: FeedJob; result: VerdictResult };
+
+export type Feed = {
+  items: FeedItem[];
+  total: number;
+  verdictCounts: Record<Verdict, number>;
+  seniorities: string[];
+};
+
+const VERDICT_ORDER: Record<Verdict, number> = { fit: 0, maybe: 1, no: 2 };
+
+/** Lowercase, without accents, ready for plain substring matching. */
+function fold(text: string): string {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+function searchWords(query: string): string[] {
+  return fold(query)
+    .split(/\s+/)
+    .filter((word) => word !== "");
+}
+
+function matchesSearch(job: FeedJob, words: string[]): boolean {
+  if (words.length === 0) return true;
+  const haystack = fold(`${job.title} ${job.company}`);
+  return words.every((word) => haystack.includes(word));
+}
+
+function matchesSeniority(job: FeedJob, levels: Set<string>): boolean {
+  if (levels.size === 0) return true;
+  return job.seniority.some((level) => levels.has(level));
+}
+
+/** Every level in the jobs, most common first, ties alphabetical. */
+function collectSeniorities(jobs: FeedJob[]): string[] {
+  const counts = new Map<string, number>();
+  for (const job of jobs) {
+    for (const level of job.seniority) counts.set(level, (counts.get(level) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b))
+    .map(([level]) => level);
+}
+
+function timeOf(item: FeedItem): number {
+  return item.job.publishedAt.getTime();
+}
+
+function byNewest(a: FeedItem, b: FeedItem): number {
+  return timeOf(b) - timeOf(a);
+}
+
+/**
+ * Builds the jobs feed: judges every job against the user's skills and the
+ * chosen country, then filters, counts and sorts without changing the input.
+ *
+ * `verdictCounts` covers the search and seniority filters but not the verdict
+ * filter, so the sidebar always shows how many jobs sit behind each verdict.
+ */
+export function buildFeed(
+  jobs: FeedJob[],
+  user: { country: string; skills: string[] },
+  filters: FeedFilters,
+): Feed {
+  const words = searchWords(filters.query);
+  const levels = new Set(filters.seniority);
+  const chosenVerdicts = new Set(filters.verdicts);
+
+  const judged: FeedItem[] = jobs.map((job) => ({
+    job,
+    result: judgeJob(
+      { location: job.location, skills: job.skills },
+      { country: filters.country, skills: user.skills },
+    ),
+  }));
+
+  const searched = judged.filter(
+    (item) => matchesSearch(item.job, words) && matchesSeniority(item.job, levels),
+  );
+
+  const verdictCounts: Record<Verdict, number> = { fit: 0, maybe: 0, no: 0 };
+  for (const item of searched) verdictCounts[item.result.verdict] += 1;
+
+  const items = searched.filter(
+    (item) => chosenVerdicts.size === 0 || chosenVerdicts.has(item.result.verdict),
+  );
+
+  items.sort((a, b) => {
+    if (filters.sort === "fit") {
+      const byVerdict = VERDICT_ORDER[a.result.verdict] - VERDICT_ORDER[b.result.verdict];
+      if (byVerdict !== 0) return byVerdict;
+    }
+    return byNewest(a, b);
+  });
+
+  return { items, total: jobs.length, verdictCounts, seniorities: collectSeniorities(jobs) };
+}
+
+function jobKey(source: string, externalId: string): string {
+  return `${source}\u0000${externalId}`;
+}
+
+/** Reads every stored job together with the skills found in it. */
+export async function loadFeedJobs(db: Database): Promise<FeedJob[]> {
+  const [jobs, skillsByJob] = await Promise.all([listJobs(db), listJobSkills(db)]);
+
+  const skills = new Map<string, FoundSkill[]>();
+  for (const entry of skillsByJob) {
+    skills.set(jobKey(entry.source, entry.externalId), entry.skills);
+  }
+
+  return jobs.map((job) => ({
+    ...job,
+    skills: skills.get(jobKey(job.source, job.externalId)) ?? [],
+  }));
+}
