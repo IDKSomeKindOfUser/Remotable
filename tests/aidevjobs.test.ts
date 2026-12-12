@@ -72,6 +72,13 @@ test("missing pay and source seniority fallback are handled", async () => {
   expect(fallback.find((job) => job.externalId === redditId)?.seniority).toEqual(["Lead"]);
 });
 
+test("a short last page does not require has_next", async () => {
+  const body = JSON.parse(feed);
+  delete body.has_next;
+
+  await expect(collect(JSON.stringify(body))).resolves.toHaveLength(3);
+});
+
 test("an empty page and a changed response format are handled", async () => {
   await expect(collect('{"jobs":[],"has_next":false}')).resolves.toEqual([]);
   await expect(collect("<html>Unavailable</html>")).rejects.toThrow();

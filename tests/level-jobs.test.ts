@@ -76,6 +76,18 @@ test("missing pay and unknown or worldwide locations are handled", async () => {
   expect((await collect(list, worldwide))[0]?.location).toEqual({ kind: "worldwide" });
 });
 
+test("bare Remote is unknown even when the API supplies a fallback country", async () => {
+  const bareRemote = editFixture(detail, { location: "Remote", country: "US" });
+
+  expect((await collect(list, bareRemote))[0]?.location).toEqual({ kind: "unknown" });
+});
+
+test("a non-JSON detail reports the Level format error", async () => {
+  await expect(collect(list, "<html>Unavailable</html>")).rejects.toThrow(
+    "Level changed its job format",
+  );
+});
+
 test("an empty list and changed response formats are handled", async () => {
   await expect(collect('{"items":[]}')).resolves.toEqual([]);
   await expect(collect("<html>Unavailable</html>")).rejects.toThrow();

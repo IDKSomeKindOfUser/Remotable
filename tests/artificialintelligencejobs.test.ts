@@ -78,6 +78,14 @@ test("Canadian and US dollar salary strings are parsed in thousands", async () =
   });
 });
 
+test("worldwide wording wins over a conflicting region", async () => {
+  const found = await collect(editJob(openAiUrl, { location: "Worldwide", region: "US" }));
+
+  expect(found.find((job) => job.externalId === openAiSlug)?.location).toEqual({
+    kind: "worldwide",
+  });
+});
+
 test("non-tech and non-remote vacancies are dropped", async () => {
   const nonTech = await collect(editJob(openAiUrl, { title: "Account Executive" }));
   expect(nonTech.some((job) => job.externalId === openAiSlug)).toBe(false);
