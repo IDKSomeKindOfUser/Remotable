@@ -24,7 +24,7 @@ function makeJob(over: Partial<FeedJob> & { id: string }): FeedJob {
   };
 }
 
-const user = { country: "KG", skills: ["React", "TypeScript"] };
+const user = { country: "KG", skills: ["React", "TypeScript", "Node.js"] };
 const all: FeedFilters = { query: "", country: "KG", verdicts: [], seniority: [], sort: "new" };
 
 const fit = makeJob({
@@ -34,6 +34,7 @@ const fit = makeJob({
   skills: [
     { name: "React", required: true },
     { name: "TypeScript", required: true },
+    { name: "Node.js", required: true },
   ],
   publishedAt: new Date("2026-12-02T00:00:00Z"),
 });
@@ -157,7 +158,11 @@ describe("result", () => {
     const second = makeJob({
       id: "fit2",
       title: "TS Dev",
-      skills: [{ name: "TypeScript", required: true }],
+      skills: [
+        { name: "TypeScript", required: true },
+        { name: "React", required: true },
+        { name: "Node.js", required: true },
+      ],
       publishedAt: new Date("2026-12-04T00:00:00Z"),
     });
     expect(ids({ sort: "fit" }, [...jobs, second])).toEqual(["fit2", "fit", "maybe", "blocked"]);
