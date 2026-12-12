@@ -1274,3 +1274,42 @@ body:has(dialog.drawer[open]) {
     }
   }
 }
+
+/* Theme toggle */
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, var(--band-ink) 25%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: var(--band-ink);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--band-ink);
+}
+
+.theme-sun,
+html[data-theme="dark"] .theme-moon {
+  display: none;
+}
+
+html[data-theme="dark"] .theme-sun {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .theme-moon {
+    display: none;
+  }
+
+  html:not([data-theme="light"]) .theme-sun {
+    display: block;
+  }
+}

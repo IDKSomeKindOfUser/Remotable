@@ -7,6 +7,7 @@ import { parseUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
 import { countryName } from "./_components/countries";
 import { FeedFilters } from "./_components/feed-filters";
 import { JobList } from "./_components/job-list";
+import { ThemeToggle } from "./_components/theme-toggle";
 import { TopMissing } from "./_components/top-missing";
 
 export const dynamic = "force-dynamic";
@@ -79,6 +80,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <a className="wordmark" href="/">
             Remotable
           </a>
+          <ThemeToggle />
         </div>
       </header>
 

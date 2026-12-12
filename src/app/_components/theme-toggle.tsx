@@ -1,0 +1,29 @@
+"use client";
+
+import { Moon, Sun } from "lucide-react";
+import { THEME_COOKIE, type Theme } from "./theme";
+
+const YEAR_SECONDS = 60 * 60 * 24 * 365;
+
+function currentTheme(): Theme {
+  const set = document.documentElement.dataset.theme;
+  if (set === "light" || set === "dark") return set;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+/** Switches light and dark. The choice goes to a cookie the layout reads, so the page loads without a flash. */
+export function ThemeToggle() {
+  const toggle = () => {
+    const next: Theme = currentTheme() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    // biome-ignore lint/suspicious/noDocumentCookie: one plain cookie, the Cookie Store API is not in Safari.
+    document.cookie = `${THEME_COOKIE}=${next}; Path=/; Max-Age=${YEAR_SECONDS}; SameSite=Lax`;
+  };
+
+  return (
+    <button type="button" className="theme-toggle" onClick={toggle} aria-label="Switch theme">
+      <Moon className="theme-moon" size={18} strokeWidth={1.75} aria-hidden />
+      <Sun className="theme-sun" size={18} strokeWidth={1.75} aria-hidden />
+    </button>
+  );
+}
