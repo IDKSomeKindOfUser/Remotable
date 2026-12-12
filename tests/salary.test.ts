@@ -23,7 +23,14 @@ const base: Job = {
 };
 
 function withSalary(source: Job["source"], salary: Job["salary"]): Job {
-  return { ...base, source, externalId: source, salary };
+  return {
+    ...base,
+    source,
+    externalId: source,
+    company: `${source} company`,
+    title: `${source} Engineer`,
+    salary,
+  };
 }
 
 test("non-USD salaries become annual USD with one shared Frankfurter request", async () => {
