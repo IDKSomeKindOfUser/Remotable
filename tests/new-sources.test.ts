@@ -22,7 +22,7 @@ const base: Job = {
 };
 
 test("all new collectors and visible source names are registered", () => {
-  expect(Object.keys(sources)).toEqual(expect.arrayContaining(newSources));
+  expect(Object.keys(sources)).toEqual(expect.arrayContaining([...newSources]));
   expect(SOURCE_LABELS).toMatchObject({
     arbeitnow: "Arbeitnow",
     aidevjobs: "AI Dev Jobs",
