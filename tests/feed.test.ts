@@ -225,3 +225,64 @@ describe("loadFeedJobs", () => {
     expect(loaded.find((item) => item.externalId === "b")?.skills).toEqual([]);
   });
 });
+
+describe("topMissing", () => {
+  const sk = (name: string, required = true) => ({ name, required });
+  const gaps = (source: FeedJob[], filters: Partial<FeedFilters> = {}) =>
+    buildFeed(source, user, { ...all, ...filters }).topMissing;
+
+  test("counts each missing skill once per job, required and optional together", () => {
+    const a = makeJob({ id: "a", skills: [sk("Go"), sk("Docker", false), sk("React")] });
+    const b = makeJob({ id: "b", skills: [sk("Go", false), sk("Docker")] });
+    const c = makeJob({ id: "c", skills: [sk("Go"), sk("Go", false)] });
+    expect(gaps([a, b, c])).toEqual([
+      { name: "Go", count: 3 },
+      { name: "Docker", count: 2 },
+    ]);
+  });
+
+  test("never lists skills the user has", () => {
+    const a = makeJob({ id: "a", skills: [sk("React"), sk("TypeScript"), sk("Rust")] });
+    expect(gaps([a])).toEqual([{ name: "Rust", count: 1 }]);
+  });
+
+  test("ties go alphabetically and the list holds at most 8 skills", () => {
+    const names = ["Zig", "Ada", "Lua", "Perl", "Rust", "Dart", "Java", "Ruby", "Scala", "Elixir"];
+    const a = makeJob({ id: "a", skills: names.map((name) => sk(name)) });
+    const result = gaps([a]);
+    expect(result).toHaveLength(8);
+    expect(result.map((entry) => entry.name)).toEqual([
+      "Ada",
+      "Dart",
+      "Elixir",
+      "Java",
+      "Lua",
+      "Perl",
+      "Ruby",
+      "Rust",
+    ]);
+  });
+
+  test("skips jobs blocked by the country", () => {
+    const open = makeJob({ id: "o", skills: [sk("Go")] });
+    const closed = makeJob({
+      id: "c",
+      location: { kind: "countries", countries: ["US"] },
+      skills: [sk("Go"), sk("Rust")],
+    });
+    expect(gaps([open, closed])).toEqual([{ name: "Go", count: 1 }]);
+  });
+
+  test("follows search and seniority but not the verdict filter", () => {
+    const a = makeJob({ id: "a", title: "Alpha", seniority: ["Senior"], skills: [sk("Go")] });
+    const b = makeJob({ id: "b", title: "Beta", seniority: ["Junior"], skills: [sk("Rust")] });
+    expect(gaps([a, b], { query: "alpha" })).toEqual([{ name: "Go", count: 1 }]);
+    expect(gaps([a, b], { seniority: ["Junior"] })).toEqual([{ name: "Rust", count: 1 }]);
+    expect(gaps([a, b], { verdicts: ["fit"] })).toHaveLength(2);
+  });
+
+  test("is empty when nothing is missing", () => {
+    expect(gaps([])).toEqual([]);
+    expect(gaps([makeJob({ id: "a", skills: [sk("React")] })])).toEqual([]);
+  });
+});
