@@ -88,6 +88,26 @@ test("a non-JSON detail reports the Level format error", async () => {
   );
 });
 
+test("one unavailable detail does not discard the other Level jobs", async () => {
+  const twoJobs = {
+    ...JSON.parse(list),
+    items: [
+      JSON.parse(list).items[0],
+      { ...JSON.parse(list).items[0], id: "unavailable", title: "Another Engineer" },
+    ],
+  };
+
+  const found = await collectLevelJobs(async (input) => {
+    const url = new URL(input);
+    if (url.pathname === "/api/v1/jobs") return JSON.stringify(twoJobs);
+    if (url.pathname === `/api/v1/jobs/${jobId}`) return detail;
+    if (url.pathname === "/api/v1/jobs/unavailable") throw new Error("503 from Level");
+    throw new Error(`Unexpected request: ${input}`);
+  });
+
+  expect(found.map((job) => job.externalId)).toEqual([jobId]);
+});
+
 test("an empty list and changed response formats are handled", async () => {
   await expect(collect('{"items":[]}')).resolves.toEqual([]);
   await expect(collect("<html>Unavailable</html>")).rejects.toThrow();
