@@ -1,5 +1,6 @@
 import type { Database } from "@/db/client";
 import { deleteExpiredJobs, saveJobs } from "@/jobs/store";
+import { updateJobSkills } from "@/skills/store";
 import type { FetchText, Source } from "@/sources/source";
 
 export type SourceReport = { source: string; found: number } | { source: string; error: string };
@@ -22,5 +23,6 @@ export async function collectAll(
     }
   }
   await deleteExpiredJobs(db, now);
+  await updateJobSkills(db);
   return report;
 }

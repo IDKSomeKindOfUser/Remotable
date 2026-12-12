@@ -109,3 +109,12 @@ test("a job without known skills gives an empty list", () => {
   expect(extractSkills("", "")).toEqual([]);
   expect(extractSkills("Office Manager", "Great people, great coffee.")).toEqual([]);
 });
+
+test("found in real jobs: common phrases are not skills", () => {
+  const text =
+    "Work the rest of your hours whenever you want. The GMNST organization at American Express. " +
+    "Go to MyBenefits.com for details. Go behind the scenes on our careers page. " +
+    "Backed by Spark Capital.";
+  expect(names("", text)).toEqual([]);
+  expect(names("", "REST APIs, RESTful services, Go and Spark")).toEqual(["Go", "REST", "Spark"]);
+});
