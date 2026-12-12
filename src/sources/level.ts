@@ -10,3 +10,32 @@ const LEVELS: [level: string, pattern: RegExp][] = [
 export function levelsFromTitle(title: string): string[] {
   return LEVELS.filter(([, pattern]) => pattern.test(title)).map(([level]) => level);
 }
+
+const SOURCE_LEVELS: Record<string, string> = {
+  junior: "Junior",
+  mid: "Mid",
+  senior: "Senior",
+  staff: "Staff",
+  lead: "Lead",
+  principal: "Principal",
+};
+
+/** A source's own seniority label as one capitalized level; unknown labels add nothing. */
+export function levelFromName(name: string | null | undefined): string[] {
+  const normalized =
+    name
+      ?.trim()
+      .toLowerCase()
+      .split(/[\s+-]/)[0] ?? "";
+  const level = SOURCE_LEVELS[normalized];
+  return level === undefined ? [] : [level];
+}
+
+/** A level named in the title wins over the source's own label. */
+export function levelsFromTitleOrSource(
+  title: string,
+  sourceLevel: string | null | undefined,
+): string[] {
+  const levels = levelsFromTitle(title);
+  return levels.length > 0 ? levels : levelFromName(sourceLevel);
+}

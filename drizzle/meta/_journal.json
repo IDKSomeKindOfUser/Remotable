@@ -22,6 +22,13 @@
       "when": 1797102388441,
       "tag": "0002_gifted_the_hunter",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797104434454,
+      "tag": "0003_nappy_gamma_corps",
+      "breakpoints": true
     }
   ]
 }
