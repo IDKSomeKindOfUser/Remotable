@@ -18,14 +18,20 @@ export type FeedFilters = {
 
 export type FeedItem = { job: FeedJob; result: VerdictResult };
 
+/** A missing skill and the number of jobs that ask for it. */
+export type MissingSkill = { name: string; count: number };
+
 export type Feed = {
   items: FeedItem[];
   total: number;
   verdictCounts: Record<Verdict, number>;
   seniorities: string[];
+  topMissing: MissingSkill[];
 };
 
 const VERDICT_ORDER: Record<Verdict, number> = { fit: 0, maybe: 1, no: 2 };
+
+const TOP_MISSING_LIMIT = 8;
 
 /** Lowercase, without accents, ready for plain substring matching. */
 function fold(text: string): string {
@@ -58,6 +64,26 @@ function collectSeniorities(jobs: FeedJob[]): string[] {
   return [...counts.entries()]
     .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b))
     .map(([level]) => level);
+}
+
+/**
+ * The skills the user misses most often across the given jobs. A skill counts
+ * once per job, whether the job requires it or only prefers it. Jobs blocked by
+ * the country are left out, and ties go alphabetically.
+ */
+function collectTopMissing(items: FeedItem[]): MissingSkill[] {
+  const counts = new Map<string, number>();
+
+  for (const item of items) {
+    if (item.result.countryBlocked) continue;
+    const names = new Set([...item.result.missingRequired, ...item.result.missingOptional]);
+    for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+
+  return [...counts.entries()]
+    .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b))
+    .slice(0, TOP_MISSING_LIMIT)
+    .map(([name, count]) => ({ name, count }));
 }
 
 function timeOf(item: FeedItem): number {
@@ -111,7 +137,13 @@ export function buildFeed(
     return byNewest(a, b);
   });
 
-  return { items, total: jobs.length, verdictCounts, seniorities: collectSeniorities(jobs) };
+  return {
+    items,
+    total: jobs.length,
+    verdictCounts,
+    seniorities: collectSeniorities(jobs),
+    topMissing: collectTopMissing(searched),
+  };
 }
 
 function jobKey(source: string, externalId: string): string {

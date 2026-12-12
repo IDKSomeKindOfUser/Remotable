@@ -190,6 +190,7 @@ describe("result", () => {
       total: 0,
       verdictCounts: { fit: 0, maybe: 0, no: 0 },
       seniorities: [],
+      topMissing: [],
     });
   });
 });

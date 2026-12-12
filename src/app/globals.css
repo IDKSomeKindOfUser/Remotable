@@ -1031,3 +1031,45 @@ legend {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Missing skills */
+
+.top-missing {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.top-missing-title {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.top-missing-hint {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.top-missing-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top-missing-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.top-missing-list .num {
+  font-size: 13px;
+  color: var(--ink-2);
+}
