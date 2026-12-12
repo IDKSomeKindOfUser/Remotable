@@ -4,6 +4,7 @@ import { FileUp, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { type Lang, messages } from "@/i18n/messages";
 import { SKILLS } from "@/skills/catalog";
 import { normalizeSkill } from "@/skills/normalize";
 import { skillsFromResume } from "@/skills/resume";
@@ -21,18 +22,13 @@ function merge(current: string[], found: string[]): { skills: string[]; added: n
   return { skills: [...current, ...added], added: added.length };
 }
 
-function foundMessage(found: number, added: number, where: string): string {
-  if (found === 0) return `No known skills found in ${where}.`;
-  const skills = found === 1 ? "1 skill" : `${found} skills`;
-  return `Found ${skills} in ${where}, ${added} new.`;
-}
-
 /**
  * The visitor's skills with an "Edit skills" dialog. Skills come from a pasted
  * resume, a PDF or one by one. The resume is read in the browser; only the
  * skill names are saved, in a cookie the page reads on the server.
  */
-export function SkillsEditor({ skills }: { skills: string[] }) {
+export function SkillsEditor({ lang, skills }: { lang: Lang; skills: string[] }) {
+  const t = messages(lang);
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [mounted, setMounted] = useState(false);
@@ -76,34 +72,38 @@ export function SkillsEditor({ skills }: { skills: string[] }) {
   const addFound = (found: string[], where: string) => {
     const next = merge(draft, found);
     setDraft(next.skills);
-    setStatus(foundMessage(found.length, next.added, where));
+    setStatus(
+      found.length === 0
+        ? t.skills.notFound(where)
+        : t.skills.found(found.length, next.added, where),
+    );
   };
 
   const addOne = (event: FormEvent) => {
     event.preventDefault();
     const name = normalizeSkill(skillInput);
     if (name === null) {
-      setStatus(`"${skillInput.trim()}" is not in our skill list.`);
+      setStatus(t.skills.notInList(skillInput.trim()));
       return;
     }
-    addFound([name], "your entry");
+    addFound([name], t.skills.whereEntry);
     setSkillInput("");
   };
 
   const readPdf = async (file: File | undefined) => {
     if (file === undefined) return;
     setReading(true);
-    setStatus("Reading the PDF…");
+    setStatus(t.skills.pdfReading);
     try {
       const { pdfText } = await import("@/skills/pdf-text");
       const text = await pdfText(new Uint8Array(await file.arrayBuffer()));
       if (text === "") {
-        setStatus("This PDF has no text, it may be a scan. Paste the resume text instead.");
+        setStatus(t.skills.pdfNoText);
       } else {
-        addFound(skillsFromResume(text), "the PDF");
+        addFound(skillsFromResume(text), t.skills.wherePdf);
       }
     } catch {
-      setStatus("Could not read this file. Check that it is a PDF.");
+      setStatus(t.skills.pdfError);
     } finally {
       setReading(false);
     }
@@ -124,9 +124,9 @@ export function SkillsEditor({ skills }: { skills: string[] }) {
     >
       <div className="skills-dialog-head">
         <h2 className="skills-dialog-title" id={`${ids}-title`}>
-          Your skills
+          {t.skills.title}
         </h2>
-        <button className="icon-btn" type="button" onClick={close} aria-label="Close">
+        <button className="icon-btn" type="button" onClick={close} aria-label={t.skills.close}>
           <X size={18} strokeWidth={1.75} aria-hidden />
         </button>
       </div>
@@ -140,7 +140,7 @@ export function SkillsEditor({ skills }: { skills: string[] }) {
                 className="chip-remove"
                 type="button"
                 onClick={() => setDraft(draft.filter((skill) => skill !== name))}
-                aria-label={`Remove ${name}`}
+                aria-label={t.skills.remove(name)}
               >
                 <X size={14} strokeWidth={2} aria-hidden />
               </button>
@@ -148,12 +148,12 @@ export function SkillsEditor({ skills }: { skills: string[] }) {
           ))}
         </ul>
       ) : (
-        <p className="helper">No skills yet. Add them from your resume or one by one.</p>
+        <p className="helper">{t.skills.empty}</p>
       )}
 
       <form className="skills-add" onSubmit={addOne}>
         <label className="flabel" htmlFor={`${ids}-skill`}>
-          Add a skill
+          {t.skills.addSkill}
         </label>
         <div className="skills-row">
           <input
@@ -162,11 +162,11 @@ export function SkillsEditor({ skills }: { skills: string[] }) {
             list={`${ids}-catalog`}
             value={skillInput}
             onChange={(event) => setSkillInput(event.target.value)}
-            placeholder="e.g. React"
+            placeholder={t.skills.placeholder}
             autoComplete="off"
           />
           <button className="btn-secondary" type="submit" disabled={skillInput.trim() === ""}>
-            Add
+            {t.skills.add}
           </button>
         </div>
         <datalist id={`${ids}-catalog`}>
@@ -178,7 +178,7 @@ export function SkillsEditor({ skills }: { skills: string[] }) {
 
       <div className="fgroup skills-resume">
         <label className="flabel" htmlFor={`${ids}-resume`}>
-          Paste your resume
+          {t.skills.pasteResume}
         </label>
         <textarea
           className="textarea"
@@ -192,13 +192,13 @@ export function SkillsEditor({ skills }: { skills: string[] }) {
             className="btn-secondary"
             type="button"
             disabled={resume.trim() === ""}
-            onClick={() => addFound(skillsFromResume(resume), "the text")}
+            onClick={() => addFound(skillsFromResume(resume), t.skills.whereText)}
           >
-            Find skills
+            {t.skills.findSkills}
           </button>
           <label className="btn-secondary file-btn">
             <FileUp size={16} strokeWidth={1.75} aria-hidden />
-            Upload PDF
+            {t.skills.uploadPdf}
             <input
               className="visually-hidden"
               type="file"
@@ -211,17 +211,17 @@ export function SkillsEditor({ skills }: { skills: string[] }) {
             />
           </label>
         </div>
-        <p className="helper">Your resume stays in this browser. Only the skill names are saved.</p>
+        <p className="helper">{t.skills.privacy}</p>
       </div>
 
       <output className="skills-status">{status}</output>
 
       <div className="skills-dialog-foot">
         <button className="btn-secondary" type="button" onClick={close}>
-          Cancel
+          {t.skills.cancel}
         </button>
         <button className="btn-primary" type="button" onClick={save}>
-          Save skills
+          {t.skills.save}
         </button>
       </div>
     </dialog>
@@ -238,10 +238,10 @@ export function SkillsEditor({ skills }: { skills: string[] }) {
           ))}
         </ul>
       ) : (
-        <p className="helper">Add your skills to see which jobs fit you.</p>
+        <p className="helper">{t.skills.cta}</p>
       )}
       <button className="linkbtn" type="button" onClick={open}>
-        {skills.length > 0 ? "Edit skills" : "Add skills"}
+        {skills.length > 0 ? t.skills.editSkills : t.skills.addSkills}
       </button>
       {mounted && createPortal(dialog, document.body)}
     </>

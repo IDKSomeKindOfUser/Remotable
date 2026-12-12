@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
+import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
 import { countryName } from "./countries";
 import {
@@ -22,32 +23,36 @@ import {
   salaryText,
   toneClass,
 } from "./format";
-import { VERDICTS } from "./job-card";
+import { VERDICT_ICONS } from "./job-card";
 
-type Props = { item: FeedItem | null; country: string; onClose: () => void };
+type Props = { item: FeedItem | null; country: string; lang: Lang; onClose: () => void };
 
 type Group = { heading: string; skills: string[]; mode: "fit" | "miss" | "opt" };
 
 function VerdictBody({
   item,
   country,
+  lang,
   titleId,
   close,
 }: {
   item: FeedItem;
   country: string;
+  lang: Lang;
   titleId: string;
   close: () => void;
 }) {
   const { job, result } = item;
-  const { label, Icon } = VERDICTS[result.verdict];
-  const salary = salaryText(job.salary);
-  const blockedCountry = countryName(country) ?? country;
+  const t = messages(lang);
+  const Icon = VERDICT_ICONS[result.verdict];
+  const label = t.card[result.verdict];
+  const salary = salaryText(job.salary, lang);
+  const blockedCountry = countryName(country, lang) ?? country;
 
   const groups: Group[] = [
-    { heading: "You have", skills: result.matched, mode: "fit" },
-    { heading: "Missing, required", skills: result.missingRequired, mode: "miss" },
-    { heading: "Missing, nice to have", skills: result.missingOptional, mode: "opt" },
+    { heading: t.drawer.youHave, skills: result.matched, mode: "fit" },
+    { heading: t.drawer.missingRequired, skills: result.missingRequired, mode: "miss" },
+    { heading: t.drawer.missingOptional, skills: result.missingOptional, mode: "opt" },
   ];
 
   return (
@@ -55,9 +60,9 @@ function VerdictBody({
       <div className={`drawer-cover ${toneClass(job.company)}`}>
         <button type="button" className="drawer-back" onClick={close}>
           <ArrowLeft size={16} strokeWidth={1.75} aria-hidden />
-          Back
+          {t.drawer.back}
         </button>
-        <button type="button" className="drawer-close" onClick={close} aria-label="Close">
+        <button type="button" className="drawer-close" onClick={close} aria-label={t.drawer.close}>
           <X size={18} strokeWidth={1.75} aria-hidden />
         </button>
       </div>
@@ -75,7 +80,7 @@ function VerdictBody({
         <div className="meta">
           <span className="meta-item">
             <MapPin size={16} strokeWidth={1.75} aria-hidden />
-            {locationText(job.location)}
+            {locationText(job.location, lang)}
           </span>
           {job.seniority.length > 0 && (
             <span className="meta-item">
@@ -91,7 +96,7 @@ function VerdictBody({
           )}
           <span className="meta-item">
             <Clock size={16} strokeWidth={1.75} aria-hidden />
-            {postedText(job.publishedAt)}
+            {postedText(job.publishedAt, lang)}
           </span>
         </div>
 
@@ -101,7 +106,7 @@ function VerdictBody({
             {label}
           </span>
           <a className="btn-primary" href={job.url} target="_blank" rel="noopener noreferrer">
-            Open on {SOURCE_LABELS[job.source]}
+            {t.drawer.openOn(SOURCE_LABELS[job.source])}
           </a>
         </div>
 
@@ -123,12 +128,12 @@ function VerdictBody({
         )}
 
         <section className="drawer-group">
-          <h3>Location</h3>
-          <p className="drawer-location">{locationText(job.location)}</p>
+          <h3>{t.drawer.location}</h3>
+          <p className="drawer-location">{locationText(job.location, lang)}</p>
           {result.countryBlocked && (
             <p className="blocked">
               <CircleX size={14} strokeWidth={1.75} aria-hidden />
-              {blockedCountry} not eligible
+              {t.drawer.notEligible(blockedCountry)}
             </p>
           )}
         </section>
@@ -137,7 +142,7 @@ function VerdictBody({
   );
 }
 
-export function VerdictDrawer({ item, country, onClose }: Props) {
+export function VerdictDrawer({ item, country, lang, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -187,7 +192,7 @@ export function VerdictDrawer({ item, country, onClose }: Props) {
       {...{ closedby: "any" }}
     >
       {item !== null && (
-        <VerdictBody item={item} country={country} titleId={titleId} close={close} />
+        <VerdictBody item={item} country={country} lang={lang} titleId={titleId} close={close} />
       )}
     </dialog>
   );

@@ -11,6 +11,7 @@ import {
   Minus,
   Wallet,
 } from "lucide-react";
+import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
 import type { Verdict } from "@/jobs/verdict";
 import { countryName } from "./countries";
@@ -23,10 +24,10 @@ import {
   toneClass,
 } from "./format";
 
-export const VERDICTS: Record<Verdict, { label: string; Icon: typeof CircleCheck }> = {
-  fit: { label: "You fit", Icon: CircleCheck },
-  maybe: { label: "Worth a try", Icon: CircleDashed },
-  no: { label: "Not a fit", Icon: CircleX },
+export const VERDICT_ICONS: Record<Verdict, typeof CircleCheck> = {
+  fit: CircleCheck,
+  maybe: CircleDashed,
+  no: CircleX,
 };
 
 const MISSING_LIMIT = 5;
@@ -34,18 +35,21 @@ const MISSING_LIMIT = 5;
 type Props = {
   item: FeedItem;
   country: string;
+  lang: Lang;
   onOpen: (item: FeedItem, trigger: HTMLElement) => void;
 };
 
 /** One vacancy as a card: cover tone, verdict badge, mark, meta, chips, source. */
-export function JobCard({ item, country, onOpen }: Props) {
+export function JobCard({ item, country, lang, onOpen }: Props) {
   const { job, result } = item;
-  const { label, Icon } = VERDICTS[result.verdict];
+  const t = messages(lang);
+  const Icon = VERDICT_ICONS[result.verdict];
+  const label = t.card[result.verdict];
 
   const shownMissing = result.missingRequired.slice(0, MISSING_LIMIT);
   const hiddenMissing = result.missingRequired.length - shownMissing.length;
-  const salary = salaryText(job.salary);
-  const blockedCountry = countryName(country) ?? country;
+  const salary = salaryText(job.salary, lang);
+  const blockedCountry = countryName(country, lang) ?? country;
 
   return (
     <article className="job-card">
@@ -67,7 +71,7 @@ export function JobCard({ item, country, onOpen }: Props) {
         <button
           type="button"
           className="card-open"
-          aria-label={`Why this verdict: ${job.title}`}
+          aria-label={t.card.openWhy(job.title)}
           onClick={(event) => onOpen(item, event.currentTarget)}
         />
 
@@ -80,7 +84,7 @@ export function JobCard({ item, country, onOpen }: Props) {
         <div className="meta">
           <span className="meta-item">
             <MapPin size={16} strokeWidth={1.75} aria-hidden />
-            {locationText(job.location)}
+            {locationText(job.location, lang)}
           </span>
           {job.seniority.length > 0 && (
             <span className="meta-item">
@@ -96,14 +100,14 @@ export function JobCard({ item, country, onOpen }: Props) {
           )}
           <span className="meta-item">
             <Clock size={16} strokeWidth={1.75} aria-hidden />
-            {postedText(job.publishedAt)}
+            {postedText(job.publishedAt, lang)}
           </span>
         </div>
 
         {result.countryBlocked && (
           <p className="blocked">
             <CircleX size={14} strokeWidth={1.75} aria-hidden />
-            {blockedCountry} not eligible
+            {t.card.notEligible(blockedCountry)}
           </p>
         )}
 
@@ -120,7 +124,7 @@ export function JobCard({ item, country, onOpen }: Props) {
               {skill}
             </li>
           ))}
-          {hiddenMissing > 0 && <li className="chip chip-more">+{hiddenMissing} more</li>}
+          {hiddenMissing > 0 && <li className="chip chip-more">{t.card.more(hiddenMissing)}</li>}
           {result.missingOptional.map((skill) => (
             <li className="chip chip-opt" key={`nice-${skill}`}>
               {skill}
@@ -128,7 +132,7 @@ export function JobCard({ item, country, onOpen }: Props) {
           ))}
         </ul>
 
-        <p className="job-foot">via {SOURCE_LABELS[job.source]}</p>
+        <p className="job-foot">{t.card.via(SOURCE_LABELS[job.source])}</p>
       </div>
     </article>
   );

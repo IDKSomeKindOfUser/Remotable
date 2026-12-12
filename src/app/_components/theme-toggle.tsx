@@ -1,6 +1,7 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
+import { type Lang, messages } from "@/i18n/messages";
 import { THEME_COOKIE, type Theme } from "./theme";
 
 const YEAR_SECONDS = 60 * 60 * 24 * 365;
@@ -12,7 +13,9 @@ function currentTheme(): Theme {
 }
 
 /** Switches light and dark. The choice goes to a cookie the layout reads, so the page loads without a flash. */
-export function ThemeToggle() {
+export function ThemeToggle({ lang }: { lang: Lang }) {
+  const t = messages(lang);
+
   const toggle = () => {
     const next: Theme = currentTheme() === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
@@ -21,7 +24,7 @@ export function ThemeToggle() {
   };
 
   return (
-    <button type="button" className="theme-toggle" onClick={toggle} aria-label="Switch theme">
+    <button type="button" className="theme-toggle" onClick={toggle} aria-label={t.theme.toggle}>
       <Moon className="theme-moon" size={18} strokeWidth={1.75} aria-hidden />
       <Sun className="theme-sun" size={18} strokeWidth={1.75} aria-hidden />
     </button>

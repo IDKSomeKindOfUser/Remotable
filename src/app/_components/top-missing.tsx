@@ -1,13 +1,15 @@
+import { type Lang, messages } from "@/i18n/messages";
 import type { MissingSkill } from "@/jobs/feed";
 
 /** The missing skills that appear in the most jobs, as a short sidebar list. */
-export function TopMissing({ skills }: { skills: MissingSkill[] }) {
+export function TopMissing({ lang, skills }: { lang: Lang; skills: MissingSkill[] }) {
   if (skills.length === 0) return null;
+  const t = messages(lang);
 
   return (
     <section className="top-missing">
-      <h2 className="top-missing-title">Skills you are missing</h2>
-      <p className="top-missing-hint">Most common gaps in the jobs shown</p>
+      <h2 className="top-missing-title">{t.topMissing.title}</h2>
+      <p className="top-missing-hint">{t.topMissing.hint}</p>
       <ol className="top-missing-list">
         {skills.map((skill) => (
           <li key={skill.name}>

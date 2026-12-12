@@ -1,15 +1,13 @@
 import { SlidersHorizontal } from "lucide-react";
+import { type Lang, messages } from "@/i18n/messages";
 import type { Verdict } from "@/jobs/verdict";
-import { COUNTRY_OPTIONS } from "./countries";
+import { countryOptions } from "./countries";
 import { SkillsEditor } from "./skills-editor";
 
-const VERDICT_OPTIONS: { value: Verdict; label: string }[] = [
-  { value: "fit", label: "You fit" },
-  { value: "maybe", label: "Worth a try" },
-  { value: "no", label: "Not a fit" },
-];
+const VERDICT_OPTIONS: Verdict[] = ["fit", "maybe", "no"];
 
 type Props = {
+  lang: Lang;
   country: string;
   verdicts: Verdict[];
   verdictCounts: Record<Verdict, number>;
@@ -20,6 +18,7 @@ type Props = {
 
 /** Country, verdict, seniority and skills, inside a native details for phones. */
 export function FeedFilters({
+  lang,
   country,
   verdicts,
   verdictCounts,
@@ -27,19 +26,21 @@ export function FeedFilters({
   seniority,
   skills,
 }: Props) {
+  const t = messages(lang);
+
   return (
     <details className="filters-details">
       <summary className="filters-summary">
         <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden />
-        Filters
+        {t.filters.title}
       </summary>
       <div className="filters-body">
         <div className="fgroup">
           <label className="flabel" htmlFor="country">
-            Country
+            {t.filters.country}
           </label>
           <select className="select" id="country" name="country" defaultValue={country}>
-            {COUNTRY_OPTIONS.map((option) => (
+            {countryOptions(lang).map((option) => (
               <option key={option.code} value={option.code}>
                 {option.name}
               </option>
@@ -48,24 +49,24 @@ export function FeedFilters({
         </div>
 
         <fieldset className="fgroup">
-          <legend className="flabel">Verdict</legend>
+          <legend className="flabel">{t.filters.verdict}</legend>
           {VERDICT_OPTIONS.map((option) => (
-            <label className="checkrow" key={option.value}>
+            <label className="checkrow" key={option}>
               <input
                 type="checkbox"
                 name="verdict"
-                value={option.value}
-                defaultChecked={verdicts.includes(option.value)}
+                value={option}
+                defaultChecked={verdicts.includes(option)}
               />
-              {option.label}
-              <span className="count">{verdictCounts[option.value]}</span>
+              {t.filters[option]}
+              <span className="count">{verdictCounts[option]}</span>
             </label>
           ))}
         </fieldset>
 
         {levels.length > 0 && (
           <fieldset className="fgroup">
-            <legend className="flabel">Seniority</legend>
+            <legend className="flabel">{t.filters.seniority}</legend>
             {levels.map((level) => (
               <label className="checkrow" key={level}>
                 <input
@@ -81,12 +82,12 @@ export function FeedFilters({
         )}
 
         <div className="fgroup">
-          <span className="flabel">Your skills</span>
-          <SkillsEditor skills={skills} />
+          <span className="flabel">{t.filters.yourSkills}</span>
+          <SkillsEditor lang={lang} skills={skills} />
         </div>
 
         <button className="btn-primary apply-button" type="submit">
-          Apply
+          {t.filters.apply}
         </button>
       </div>
     </details>

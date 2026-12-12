@@ -1,12 +1,14 @@
 import { Search } from "lucide-react";
 import { cookies } from "next/headers";
 import { openDatabase } from "@/db/client";
+import { LANG_COOKIE, type Lang, messages, parseLang } from "@/i18n/messages";
 import { buildFeed, loadFeedJobs } from "@/jobs/feed";
 import type { Verdict } from "@/jobs/verdict";
 import { parseUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
 import { countryName } from "./_components/countries";
 import { FeedFilters } from "./_components/feed-filters";
 import { JobList } from "./_components/job-list";
+import { LangToggle } from "./_components/lang-toggle";
 import { ThemeToggle } from "./_components/theme-toggle";
 import { TopMissing } from "./_components/top-missing";
 
@@ -26,9 +28,9 @@ function many(value: string | string[] | undefined): string[] {
 }
 
 /** Two letters and known to the country list, otherwise Kyrgyzstan. */
-function parseCountry(raw: string | undefined): string {
+function parseCountry(raw: string | undefined, lang: Lang): string {
   const code = (raw ?? "").trim().toUpperCase();
-  if (!/^[A-Z]{2}$/.test(code) || countryName(code) === undefined) return DEFAULT_COUNTRY;
+  if (!/^[A-Z]{2}$/.test(code) || countryName(code, lang) === undefined) return DEFAULT_COUNTRY;
   return code;
 }
 
@@ -56,11 +58,15 @@ function pageHref(params: Record<string, string | string[] | undefined>, page: n
 export default async function Home({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
 
+  const cookieStore = await cookies();
+  const lang = parseLang(cookieStore.get(LANG_COOKIE)?.value);
+  const t = messages(lang);
+
   const query = (first(params.q) ?? "").trim();
-  const country = parseCountry(first(params.country));
+  const country = parseCountry(first(params.country), lang);
   const verdicts = parseVerdicts(many(params.verdict));
   const seniority = [...new Set(many(params.level).filter((level) => level !== ""))];
-  const skills = parseUserSkills((await cookies()).get(USER_SKILLS_COOKIE)?.value);
+  const skills = parseUserSkills(cookieStore.get(USER_SKILLS_COOKIE)?.value);
   const sort = first(params.sort) === "fit" ? "fit" : "new";
 
   const requested = Number.parseInt(first(params.page) ?? "1", 10);
@@ -80,32 +86,31 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <a className="wordmark" href="/">
             Remotable
           </a>
-          <ThemeToggle />
+          <LangToggle lang={lang} />
+          <ThemeToggle lang={lang} />
         </div>
       </header>
 
       <form className="page-form" method="get" action="/">
         <section className="hero">
           <div className="wrap hero-inner">
-            <h1 className="hero-title">Remote tech jobs that fit your stack</h1>
-            <p className="hero-sub">
-              <span className="num">{feed.total}</span> jobs from {SOURCES}
-            </p>
+            <h1 className="hero-title">{t.page.heroTitle}</h1>
+            <p className="hero-sub">{t.page.jobsFrom(feed.total, SOURCES)}</p>
 
             <div className="search-field">
               <Search className="search-icon" size={18} strokeWidth={1.75} aria-hidden />
               <label className="visually-hidden" htmlFor="q">
-                Search by job title or company
+                {t.page.searchLabel}
               </label>
               <input
                 id="q"
                 type="search"
                 name="q"
                 defaultValue={query}
-                placeholder="Search title or company"
+                placeholder={t.page.searchPlaceholder}
               />
               <button className="btn-primary search-button" type="submit">
-                Search
+                {t.page.searchButton}
               </button>
             </div>
           </div>
@@ -115,6 +120,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <div className="layout">
             <aside className="sidebar">
               <FeedFilters
+                lang={lang}
                 country={country}
                 verdicts={verdicts}
                 verdictCounts={feed.verdictCounts}
@@ -122,54 +128,54 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 seniority={seniority}
                 skills={skills}
               />
-              <TopMissing skills={feed.topMissing} />
+              <TopMissing lang={lang} skills={feed.topMissing} />
             </aside>
 
             <div className="main-col">
               <div className="results">
                 <span className="results-count">
-                  {feed.items.length} of {feed.total} jobs
+                  {t.page.results(feed.items.length, feed.total)}
                 </span>
                 <div className="sort-control">
                   <label className="sort-label" htmlFor="sort">
-                    Sort
+                    {t.page.sortLabel}
                   </label>
                   <select className="sort-select" id="sort" name="sort" defaultValue={sort}>
-                    <option value="new">Newest</option>
-                    <option value="fit">Best match</option>
+                    <option value="new">{t.page.sortNewest}</option>
+                    <option value="fit">{t.page.sortBest}</option>
                   </select>
-                  <button className="sort-apply" type="submit" aria-label="Apply sort order">
-                    Apply
+                  <button className="sort-apply" type="submit" aria-label={t.page.applySort}>
+                    {t.page.apply}
                   </button>
                 </div>
               </div>
 
               {feed.items.length > 0 ? (
                 <>
-                  <JobList items={shown} country={country} />
+                  <JobList items={shown} country={country} lang={lang} />
                   {pages > 1 && (
-                    <nav className="pager" aria-label="Pages">
-                      {page > 1 && <a href={pageHref(params, page - 1)}>Previous</a>}
-                      <span className="num">
-                        Page {page} of {pages}
-                      </span>
-                      {page < pages && <a href={pageHref(params, page + 1)}>Next</a>}
+                    <nav className="pager" aria-label={t.page.pagesLabel}>
+                      {page > 1 && <a href={pageHref(params, page - 1)}>{t.page.previous}</a>}
+                      <span className="num">{t.page.pageOf(page, pages)}</span>
+                      {page < pages && <a href={pageHref(params, page + 1)}>{t.page.next}</a>}
                     </nav>
                   )}
                 </>
               ) : jobs.length === 0 ? (
                 <div className="empty">
-                  <h2 className="empty-title">No jobs yet</h2>
+                  <h2 className="empty-title">{t.page.emptyTitle}</h2>
                   <p className="empty-text">
-                    Run <code>npm run collect</code> to fill the database.
+                    {t.page.emptyText.split("npm run collect")[0]}
+                    <code>npm run collect</code>
+                    {t.page.emptyText.split("npm run collect")[1]}
                   </p>
                 </div>
               ) : (
                 <div className="empty">
-                  <h2 className="empty-title">No jobs match</h2>
-                  <p className="empty-text">Try clearing the search or the filters.</p>
+                  <h2 className="empty-title">{t.page.noMatchTitle}</h2>
+                  <p className="empty-text">{t.page.noMatchText}</p>
                   <a className="clear-link" href="/">
-                    Clear filters
+                    {t.page.clearFilters}
                   </a>
                 </div>
               )}

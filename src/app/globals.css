@@ -1313,3 +1313,32 @@ html[data-theme="dark"] .theme-sun {
     display: block;
   }
 }
+
+/* Language toggle */
+
+.lang-toggle {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  margin-left: auto;
+  margin-right: 8px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in oklab, var(--band-ink) 25%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: var(--band-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.lang-toggle:hover {
+  border-color: var(--band-ink);
+}
+
+.lang-toggle + .theme-toggle {
+  margin-left: 0;
+}

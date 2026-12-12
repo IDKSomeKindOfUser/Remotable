@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import type { Lang } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
 import { JobCard } from "./job-card";
 import { VerdictDrawer } from "./verdict-drawer";
 
-type Props = { items: FeedItem[]; country: string };
+type Props = { items: FeedItem[]; country: string; lang: Lang };
 
 /** The job cards and the "Why this verdict" drawer they open. */
-export function JobList({ items, country }: Props) {
+export function JobList({ items, country, lang }: Props) {
   const [selected, setSelected] = useState<FeedItem | null>(null);
   const trigger = useRef<HTMLElement | null>(null);
 
@@ -31,11 +32,12 @@ export function JobList({ items, country }: Props) {
             key={`${item.job.source}-${item.job.externalId}`}
             item={item}
             country={country}
+            lang={lang}
             onOpen={onOpen}
           />
         ))}
       </div>
-      <VerdictDrawer item={selected} country={country} onClose={onClose} />
+      <VerdictDrawer item={selected} country={country} lang={lang} onClose={onClose} />
     </>
   );
 }

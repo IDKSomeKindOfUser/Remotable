@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geologica, Onest } from "next/font/google";
 import { cookies } from "next/headers";
+import { LANG_COOKIE, messages, parseLang } from "@/i18n/messages";
 import { parseTheme, THEME_COOKIE } from "./_components/theme";
 import "./globals.css";
 
@@ -18,16 +19,21 @@ const body = Onest({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Remotable",
-  description: "Remote tech jobs matched to your stack.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = parseLang((await cookies()).get(LANG_COOKIE)?.value);
+  return {
+    title: "Remotable",
+    description: messages(lang).meta.description,
+  };
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const store = await cookies();
+  const theme = parseTheme(store.get(THEME_COOKIE)?.value);
+  const lang = parseLang(store.get(LANG_COOKIE)?.value);
 
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`} data-theme={theme}>
+    <html lang={lang} className={`${display.variable} ${body.variable}`} data-theme={theme}>
       <body>{children}</body>
     </html>
   );
