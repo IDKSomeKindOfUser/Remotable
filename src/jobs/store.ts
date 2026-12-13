@@ -1,4 +1,4 @@
-import { and, desc, eq, lte, ne, sql } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, lte, ne, sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { jobs } from "@/db/schema";
 import type { Job } from "./job";
@@ -75,6 +75,18 @@ export async function saveJobs(db: Database, found: Job[]): Promise<void> {
 export async function listJobs(db: Database): Promise<Job[]> {
   const rows = await db.select().from(jobs).orderBy(desc(jobs.publishedAt));
   return rows.map(toJob);
+}
+
+/** Jobs for the feed. Descriptions are left in the database: they are most of the bytes and the feed never shows them. */
+export async function listJobsWithoutDescription(
+  db: Database,
+): Promise<Omit<Job, "description">[]> {
+  const { description: _, ...columns } = getTableColumns(jobs);
+  const rows = await db.select(columns).from(jobs).orderBy(desc(jobs.publishedAt));
+  return rows.map((row) => {
+    const { description: _, ...job } = toJob({ ...row, description: "" });
+    return job;
+  });
 }
 
 export async function deleteExpiredJobs(db: Database, now: Date): Promise<void> {

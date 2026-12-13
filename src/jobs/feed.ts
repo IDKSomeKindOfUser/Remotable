@@ -2,11 +2,12 @@ import type { Database } from "@/db/client";
 import type { FoundSkill } from "@/skills/extract";
 import { listJobSkills } from "@/skills/store";
 import type { Job } from "./job";
-import { listJobs } from "./store";
+import { listJobsWithoutDescription } from "./store";
 import { judgeJob, type Verdict, type VerdictResult } from "./verdict";
 
 /** A vacancy with the skills found in its text. */
-export type FeedJob = Job & { skills: FoundSkill[] };
+/** A feed job. The description is optional: loadFeedJobs leaves it in the database. */
+export type FeedJob = Omit<Job, "description"> & { description?: string; skills: FoundSkill[] };
 
 export type FeedFilters = {
   query: string;
@@ -188,7 +189,10 @@ function jobKey(source: string, externalId: string): string {
 
 /** Reads every stored job together with the skills found in it. */
 export async function loadFeedJobs(db: Database): Promise<FeedJob[]> {
-  const [jobs, skillsByJob] = await Promise.all([listJobs(db), listJobSkills(db)]);
+  const [jobs, skillsByJob] = await Promise.all([
+    listJobsWithoutDescription(db),
+    listJobSkills(db),
+  ]);
 
   const skills = new Map<string, FoundSkill[]>();
   for (const entry of skillsByJob) {

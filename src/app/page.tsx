@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { cookies } from "next/headers";
-import { openDatabase } from "@/db/client";
+import { sharedDatabase } from "@/db/client";
 import { LANG_COOKIE, type Lang, messages, parseLang } from "@/i18n/messages";
 import { buildFeed, loadFeedJobs } from "@/jobs/feed";
 import type { Verdict } from "@/jobs/verdict";
@@ -79,7 +79,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   const requested = Number.parseInt(first(params.page) ?? "1", 10);
 
-  const db = await openDatabase(".data/pglite");
+  const db = await sharedDatabase();
   const jobs = await loadFeedJobs(db);
   const feed = buildFeed(
     jobs,
