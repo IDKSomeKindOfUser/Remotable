@@ -24,6 +24,7 @@ test("a job is converted to the common format", async () => {
     salary: { min: 185000, max: 261000, currency: "USD", period: "annual" },
     publishedAt: new Date("2026-12-09T21:11:14Z"),
     expiresAt: new Date("2027-02-07T21:11:12Z"),
+    logo: "https://cdn-images.himalayas.app/9r9jqvxywz8w3ljxty374dk9njep",
   });
 });
 

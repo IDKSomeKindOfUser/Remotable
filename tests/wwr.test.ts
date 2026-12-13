@@ -24,6 +24,7 @@ test("a job is converted to the common format", async () => {
     salary: null,
     publishedAt: new Date("2026-12-03T14:40:16Z"),
     expiresAt: expect.any(Date),
+    logo: "https://wwr-pro.s3.amazonaws.com/logos/0171/7344/logo.gif",
   });
   expect(description).not.toMatch(/<\w|&\w+;/);
 });

@@ -41,6 +41,7 @@ test("an AI Dev Jobs vacancy is converted to the common format", async () => {
     salary: { min: 230000, max: 322000, currency: "USD", period: "annual" },
     publishedAt: new Date("2026-12-11T15:50:22Z"),
     expiresAt: new Date("2027-01-11T14:32:49.703904Z"),
+    logo: "https://www.google.com/s2/favicons?domain=www.reddit.com&sz=128",
   });
   expect(description).toContain("Reddit is a community of communities");
 });
