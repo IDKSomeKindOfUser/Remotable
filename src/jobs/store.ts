@@ -1,4 +1,4 @@
-import { and, desc, eq, getTableColumns, lte, ne, sql } from "drizzle-orm";
+import { desc, getTableColumns, lte, sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { jobs } from "@/db/schema";
 import type { Job } from "./job";
@@ -46,29 +46,50 @@ function toJob(row: JobRow): Job {
   };
 }
 
-async function isInAnotherSource(db: Database, job: Job): Promise<boolean> {
-  const [copy] = await db
-    .select({ id: jobs.id })
-    .from(jobs)
-    .where(
-      and(
-        ne(jobs.source, job.source),
-        eq(sql`lower(${jobs.company})`, job.company.toLowerCase()),
-        eq(sql`lower(${jobs.title})`, job.title.toLowerCase()),
-      ),
-    )
-    .limit(1);
-  return copy !== undefined;
+/** Rows per insert: few queries to a far server, and well under the parameter limit. */
+const CHUNK = 200;
+
+/** Company and title, case ignored: the same vacancy posted in several sources. */
+function vacancyKey(company: string, title: string): string {
+  return `${company.toLowerCase()}\n${title.toLowerCase()}`;
 }
 
+/**
+ * Saves jobs in a few queries. A vacancy already held by another source is skipped,
+ * and so is a later copy from another source in the same call. A repeated id keeps the later copy.
+ */
 export async function saveJobs(db: Database, found: Job[]): Promise<void> {
+  const held = await db
+    .selectDistinct({ source: jobs.source, company: jobs.company, title: jobs.title })
+    .from(jobs);
+  const sourcesByVacancy = new Map<string, Set<Job["source"]>>();
+  for (const row of held) {
+    const key = vacancyKey(row.company, row.title);
+    const sources = sourcesByVacancy.get(key) ?? new Set();
+    sources.add(row.source);
+    sourcesByVacancy.set(key, sources);
+  }
+
+  const kept = new Map<string, Job>();
   for (const job of found) {
-    if (await isInAnotherSource(db, job)) continue;
-    const row = toRow(job);
+    const key = vacancyKey(job.company, job.title);
+    const sources = sourcesByVacancy.get(key) ?? new Set();
+    if ([...sources].some((source) => source !== job.source)) continue;
+    sources.add(job.source);
+    sourcesByVacancy.set(key, sources);
+    kept.set(`${job.source}\n${job.externalId}`, job);
+  }
+
+  const { id: _, ...columns } = getTableColumns(jobs);
+  const fromInsert = Object.fromEntries(
+    Object.entries(columns).map(([key, column]) => [key, sql.raw(`excluded."${column.name}"`)]),
+  );
+  const rows = [...kept.values()].map(toRow);
+  for (let i = 0; i < rows.length; i += CHUNK) {
     await db
       .insert(jobs)
-      .values(row)
-      .onConflictDoUpdate({ target: [jobs.source, jobs.externalId], set: row });
+      .values(rows.slice(i, i + CHUNK))
+      .onConflictDoUpdate({ target: [jobs.source, jobs.externalId], set: fromInsert });
   }
 }
 

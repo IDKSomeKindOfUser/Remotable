@@ -21,19 +21,17 @@ export async function updateJobSkills(db: Database): Promise<void> {
       .select({ id: jobs.id, title: jobs.title, description: jobs.description })
       .from(jobs);
 
-    for (const job of jobRows) {
-      await tx.delete(jobSkills).where(eq(jobSkills.jobId, job.id));
-
-      const found = extractSkills(job.title, job.description);
-      if (found.length === 0) continue;
-
-      await tx.insert(jobSkills).values(
-        found.map((skill) => ({
-          jobId: job.id,
-          skillId: idByName.get(skill.name) as number,
-          required: skill.required,
-        })),
-      );
+    // Every job is refreshed, so old links go in one delete and new ones in a few inserts.
+    await tx.delete(jobSkills);
+    const links = jobRows.flatMap((job) =>
+      extractSkills(job.title, job.description).map((skill) => ({
+        jobId: job.id,
+        skillId: idByName.get(skill.name) as number,
+        required: skill.required,
+      })),
+    );
+    for (let i = 0; i < links.length; i += 1000) {
+      await tx.insert(jobSkills).values(links.slice(i, i + 1000));
     }
   });
 }
