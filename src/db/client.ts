@@ -36,7 +36,9 @@ export async function openTargetDatabase(
 ): Promise<Database> {
   if (!isServerAddress(target)) return openDatabase(target);
   // prepare: false keeps the connection usable through a transaction pooler.
-  const db = drizzlePostgres(postgres(target, { prepare: false, max: 1 }), { schema });
+  const db = drizzlePostgres(postgres(target, { prepare: false, max: 1, onnotice: () => {} }), {
+    schema,
+  });
   if (options.migrate) await migratePostgres(db, { migrationsFolder: "drizzle" });
   return db as unknown as Database;
 }
