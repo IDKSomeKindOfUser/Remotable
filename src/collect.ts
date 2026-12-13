@@ -6,13 +6,19 @@ import type { FetchText, Source } from "@/sources/source";
 
 export type SourceReport = { source: string; found: number } | { source: string; error: string };
 
-/** Runs every source in turn. A failed source is reported and does not stop the others. */
+/**
+ * Runs every source in turn. A failed source is reported and does not stop the others.
+ * `log` gets a line with the time of every step, so a slow run shows where the time went.
+ */
 export async function collectAll(
   db: Database,
   sources: Record<string, Source>,
   fetchText: FetchText,
   now: Date,
+  log: (line: string) => void = () => {},
 ): Promise<SourceReport[]> {
+  const started = Date.now();
+  const seconds = () => `${((Date.now() - started) / 1000).toFixed(1)} s`;
   const report: SourceReport[] = [];
   const convertSalary = createSalaryConverter(fetchText);
   for (const [source, collect] of Object.entries(sources)) {
@@ -26,8 +32,10 @@ export async function collectAll(
     } catch (error) {
       report.push({ source, error: error instanceof Error ? error.message : String(error) });
     }
+    log(`${source} done at ${seconds()}`);
   }
   await deleteExpiredJobs(db, now);
   await updateJobSkills(db);
+  log(`skills done at ${seconds()}`);
   return report;
 }
