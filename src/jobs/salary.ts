@@ -60,9 +60,13 @@ export function createSalaryConverter(fetchText: FetchText) {
       };
     }
 
-    const table = await rates();
-    const rate = table.get(salary.currency);
-    if (rate === undefined) throw new Error(`Frankfurter has no rate for ${salary.currency}`);
+    // Without a rate the salary is dropped, never the job: a missing currency
+    // or a Frankfurter outage must not cost a source its vacancies.
+    const rate = await rates().then(
+      (table) => table.get(salary.currency),
+      () => undefined,
+    );
+    if (rate === undefined) return null;
 
     return {
       min: convertAmount(salary.min, multiplier, rate),
