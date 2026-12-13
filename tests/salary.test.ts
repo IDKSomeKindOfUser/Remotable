@@ -127,20 +127,51 @@ test("null salary never requests rates", async () => {
   await db.$client.close();
 });
 
-test("a missing exchange rate is an explicit source error", async () => {
+test("a missing exchange rate drops only that salary, the job is kept", async () => {
   const db = await openDatabase();
   const report = await collectAll(
     db,
     {
       himalayas: async () => [
         withSalary("himalayas", { min: 100, max: null, currency: "XXX", period: "annual" }),
+        withSalary("wwr", { min: 1000, max: null, currency: "USD", period: "monthly" }),
       ],
     },
     async () => rates,
     now,
   );
 
-  expect(report).toEqual([{ source: "himalayas", error: "Frankfurter has no rate for XXX" }]);
-  expect(await listJobs(db)).toEqual([]);
+  expect(report).toEqual([{ source: "himalayas", found: 2 }]);
+  const jobs = await listJobs(db);
+  expect(jobs.find((job) => job.externalId === "himalayas")?.salary).toBeNull();
+  expect(jobs.find((job) => job.externalId === "wwr")?.salary).toEqual({
+    min: 12000,
+    max: null,
+    currency: "USD",
+    period: "annual",
+  });
+  await db.$client.close();
+});
+
+test("when Frankfurter is down, jobs are kept and only non-USD salaries are dropped", async () => {
+  const db = await openDatabase();
+  const report = await collectAll(
+    db,
+    {
+      himalayas: async () => [
+        withSalary("himalayas", { min: 100, max: null, currency: "EUR", period: "annual" }),
+        withSalary("wwr", { min: 50000, max: null, currency: "USD", period: "annual" }),
+      ],
+    },
+    async () => {
+      throw new Error("network down");
+    },
+    now,
+  );
+
+  expect(report).toEqual([{ source: "himalayas", found: 2 }]);
+  const jobs = await listJobs(db);
+  expect(jobs.find((job) => job.externalId === "himalayas")?.salary).toBeNull();
+  expect(jobs.find((job) => job.externalId === "wwr")?.salary?.min).toBe(50000);
   await db.$client.close();
 });
