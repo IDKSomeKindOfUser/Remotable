@@ -27,12 +27,18 @@ type Widen<T> = T extends string
     : { [Key in keyof T]: Widen<T[Key]> };
 
 const en = {
+  footer: {
+    title: "Where the jobs come from",
+    rest: ", company career pages and the Telegram channels",
+    originals: "Every job links to its original posting.",
+  },
   meta: {
     description: "Remote tech jobs matched to your stack.",
   },
   page: {
     heroTitle: "Remote tech jobs that fit your stack",
     jobsFrom: (jobs: number, sources: string) => `${jobs} jobs from ${sources}`,
+    sourceCount: (count: number) => `${count} sources`,
     searchLabel: "Search by job title or company",
     searchPlaceholder: "Search title or company",
     searchButton: "Search",
@@ -127,6 +133,11 @@ const en = {
 export type Messages = Widen<typeof en>;
 
 const ru: Messages = {
+  footer: {
+    title: "Откуда вакансии",
+    rest: ", сайты компаний и Telegram-каналы",
+    originals: "Каждая вакансия ведёт на исходное объявление.",
+  },
   meta: {
     description: "Удалённая работа в IT под ваш стек.",
   },
@@ -134,6 +145,7 @@ const ru: Messages = {
     heroTitle: "Удалённая работа в IT под ваш стек",
     jobsFrom: (jobs, sources) =>
       `${jobs} ${pluralRu(jobs, "вакансия", "вакансии", "вакансий")} из ${sources}`,
+    sourceCount: (count) => `${count} ${pluralRu(count, "источника", "источников", "источников")}`,
     searchLabel: "Поиск по названию вакансии или компании",
     searchPlaceholder: "Название или компания",
     searchButton: "Найти",

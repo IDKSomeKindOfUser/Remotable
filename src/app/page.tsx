@@ -1,5 +1,6 @@
 import { Search } from "lucide-react";
 import { cookies } from "next/headers";
+import { Fragment } from "react";
 import { sharedDatabase } from "@/db/client";
 import { LANG_COOKIE, type Lang, messages, parseLang } from "@/i18n/messages";
 import { buildFeed, loadFeedJobs } from "@/jobs/feed";
@@ -7,6 +8,7 @@ import type { Verdict } from "@/jobs/verdict";
 import { parseUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
 import { countryName } from "./_components/countries";
 import { FeedFilters } from "./_components/feed-filters";
+import { SOURCE_HOMES, SOURCE_LABELS } from "./_components/format";
 import { JobList } from "./_components/job-list";
 import { LangToggle } from "./_components/lang-toggle";
 import { ThemeToggle } from "./_components/theme-toggle";
@@ -15,7 +17,11 @@ import { TopMissing } from "./_components/top-missing";
 export const dynamic = "force-dynamic";
 
 const DEFAULT_COUNTRY = "KG";
-const SOURCES = "Himalayas, We Work Remotely, Hacker News";
+const BOARDS = (Object.keys(SOURCE_HOMES) as (keyof typeof SOURCE_HOMES)[]).flatMap((source) => {
+  const home = SOURCE_HOMES[source];
+  return home ? [{ source, home }] : [];
+});
+const TELEGRAM_CHANNELS = ["Remoteit", "remotejobss"];
 const VERDICTS: Verdict[] = ["fit", "maybe", "no"];
 
 function first(value: string | string[] | undefined): string | undefined {
@@ -107,7 +113,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <section className="hero">
           <div className="wrap hero-inner">
             <h1 className="hero-title">{t.page.heroTitle}</h1>
-            <p className="hero-sub">{t.page.jobsFrom(feed.total, SOURCES)}</p>
+            <p className="hero-sub">
+              {t.page.jobsFrom(feed.total, t.page.sourceCount(Object.keys(SOURCE_LABELS).length))}
+            </p>
 
             <div className="search-field">
               <Search className="search-icon" size={18} strokeWidth={1.75} aria-hidden />
@@ -198,6 +206,26 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </div>
         </main>
       </form>
+
+      <footer className="wrap site-footer">
+        <h2 className="footer-title">{t.footer.title}</h2>
+        <p className="footer-text">
+          {BOARDS.map(({ source, home }, index) => (
+            <Fragment key={source}>
+              {index > 0 && ", "}
+              <a href={home}>{SOURCE_LABELS[source]}</a>
+            </Fragment>
+          ))}
+          {t.footer.rest}{" "}
+          {TELEGRAM_CHANNELS.map((channel, index) => (
+            <Fragment key={channel}>
+              {index > 0 && ", "}
+              <a href={`https://t.me/${channel}`}>@{channel}</a>
+            </Fragment>
+          ))}
+          . {t.footer.originals}
+        </p>
+      </footer>
     </>
   );
 }

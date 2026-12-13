@@ -15,6 +15,20 @@ export const SOURCE_LABELS: Record<Job["source"], string> = {
   telegram: "Telegram",
 };
 
+/** Home page of every job board, for the credit the boards ask for. Company sites and Telegram have none. */
+export const SOURCE_HOMES: Record<Job["source"], string | null> = {
+  himalayas: "https://himalayas.app",
+  wwr: "https://weworkremotely.com",
+  hn: "https://news.ycombinator.com",
+  remoteok: "https://remoteok.com",
+  company: null,
+  arbeitnow: "https://www.arbeitnow.com",
+  aidevjobs: "https://aidevboard.com",
+  level: "https://jobsbylevel.com",
+  aijobs: "https://artificialintelligencejobs.co",
+  telegram: null,
+};
+
 const CURRENCY_SYMBOLS: Record<string, string> = { USD: "$", EUR: "€", GBP: "£" };
 
 const PERIOD_LABELS: Record<string, string> = {
