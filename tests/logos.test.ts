@@ -55,15 +55,18 @@ test("Remote OK: the plain logo field is used when the company logo is empty", a
 
 test("company sites: a board with a domain gives every job a logo from that domain", async () => {
   const favicon = "https://www.google.com/s2/favicons?domain=example.com&sz=128";
-  const greenhouse = await collectGreenhouse(async () => fixture("greenhouse.json"), [
-    { token: "gitlab", name: "GitLab", domain: "example.com" },
-  ]);
-  const lever = await collectLever(async () => fixture("lever.json"), [
-    { token: "ro", name: "Ro", domain: "example.com" },
-  ]);
-  const ashby = await collectAshby(async () => fixture("ashby.json"), [
-    { token: "Ashby", name: "Ashby", domain: "example.com" },
-  ]);
+  const greenhouse = await collectGreenhouse(
+    async () => fixture("greenhouse.json"),
+    [{ token: "gitlab", name: "GitLab", domain: "example.com" }],
+  );
+  const lever = await collectLever(
+    async () => fixture("lever.json"),
+    [{ token: "ro", name: "Ro", domain: "example.com" }],
+  );
+  const ashby = await collectAshby(
+    async () => fixture("ashby.json"),
+    [{ token: "Ashby", name: "Ashby", domain: "example.com" }],
+  );
   const found = [...greenhouse, ...lever, ...ashby];
 
   expect(greenhouse.length).toBeGreaterThan(0);
@@ -73,9 +76,10 @@ test("company sites: a board with a domain gives every job a logo from that doma
 });
 
 test("company sites: a board without a domain gives no logo", async () => {
-  const found = await collectGreenhouse(async () => fixture("greenhouse.json"), [
-    { token: "gitlab", name: "GitLab" },
-  ]);
+  const found = await collectGreenhouse(
+    async () => fixture("greenhouse.json"),
+    [{ token: "gitlab", name: "GitLab" }],
+  );
 
   expect(found.length).toBeGreaterThan(0);
   expect(found.every((job) => job.logo === undefined)).toBe(true);
