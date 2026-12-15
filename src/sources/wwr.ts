@@ -14,7 +14,7 @@ const CATEGORIES = [
   "devops-sysadmin",
 ];
 
-const parser = new XMLParser({
+export const parser = new XMLParser({
   ignoreAttributes: false,
   parseTagValue: false,
   isArray: (name) => name === "item",
@@ -26,7 +26,7 @@ const feedSchema = z.object({
   rss: z.object({ channel: z.object({ item: z.array(z.unknown()) }) }),
 });
 
-const itemSchema = z.object({
+export const itemSchema = z.object({
   guid: z.string(),
   link: z.url({ protocol: /^https?$/ }),
   title: z.string(),
@@ -81,7 +81,7 @@ function logoOf(value: unknown): string | undefined {
   return typeof url === "string" && url !== "" ? url : undefined;
 }
 
-function toJob(item: Item): Job {
+export function toJob(item: Item): Job {
   const [company = "", ...title] = item.title.split(": ");
   const logo = logoOf(item["media:content"]);
   return {

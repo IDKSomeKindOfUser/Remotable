@@ -1,0 +1,17 @@
+{
+  "min": {
+    "skillsPrecision": 0.8,
+    "skillsRecall": 0.93,
+    "skillsFlag": 0.71,
+    "salaryExact": 0.79,
+    "levelExact": 0.73,
+    "locationExact": 0.73,
+    "kgExact": 0.79,
+    "verdictSame": 0.91
+  },
+  "max": {
+    "salaryInvented": 0,
+    "kgFalseYes": 1,
+    "verdictFalseMatch": 0
+  }
+}

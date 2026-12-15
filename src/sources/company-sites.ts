@@ -18,7 +18,7 @@ function boardLogo(board: Board): string | undefined {
 // A board lists only open jobs and is re-collected on every run.
 const EXPIRES_IN_MS = 7 * 24 * 60 * 60 * 1000;
 
-const GREENHOUSE_BOARDS: Board[] = [
+export const GREENHOUSE_BOARDS: Board[] = [
   { token: "gitlab", name: "GitLab", domain: "gitlab.com" },
   { token: "wikimedia", name: "Wikimedia Foundation", domain: "wikimediafoundation.org" },
   { token: "dropbox", name: "Dropbox", domain: "dropbox.com" },
@@ -31,12 +31,12 @@ const GREENHOUSE_BOARDS: Board[] = [
   { token: "samsara", name: "Samsara", domain: "samsara.com" },
 ];
 
-const LEVER_BOARDS: Board[] = [
+export const LEVER_BOARDS: Board[] = [
   { token: "ro", name: "Ro", domain: "ro.co" },
   { token: "binance", name: "Binance", domain: "binance.com" },
 ];
 
-const ASHBY_BOARDS: Board[] = [
+export const ASHBY_BOARDS: Board[] = [
   { token: "ashby", name: "Ashby", domain: "ashbyhq.com" },
   { token: "linear", name: "Linear", domain: "linear.app" },
   { token: "notion", name: "Notion", domain: "notion.so" },
@@ -53,7 +53,7 @@ const ASHBY_BOARDS: Board[] = [
 
 const greenhouseFeedSchema = z.object({ jobs: z.array(z.unknown()) });
 
-const greenhouseJobSchema = z.object({
+export const greenhouseJobSchema = z.object({
   id: z.number(),
   absolute_url: z.url({ protocol: /^https?$/ }),
   title: z.string(),
@@ -62,7 +62,7 @@ const greenhouseJobSchema = z.object({
   first_published: z.coerce.date(),
 });
 
-type GreenhouseJob = z.infer<typeof greenhouseJobSchema>;
+export type GreenhouseJob = z.infer<typeof greenhouseJobSchema>;
 
 export async function collectGreenhouse(fetchText: FetchText, boards: Board[]): Promise<Job[]> {
   const jobs: Job[] = [];
@@ -90,7 +90,7 @@ function decodeHtml(html: string): string {
   return convert(html, { wordwrap: false });
 }
 
-function toGreenhouseJob(job: GreenhouseJob, board: Board): Job {
+export function toGreenhouseJob(job: GreenhouseJob, board: Board): Job {
   const logo = boardLogo(board);
   return {
     source: "company",
@@ -110,7 +110,7 @@ function toGreenhouseJob(job: GreenhouseJob, board: Board): Job {
 
 const leverFeedSchema = z.array(z.unknown());
 
-const leverJobSchema = z.object({
+export const leverJobSchema = z.object({
   id: z.string(),
   hostedUrl: z.url({ protocol: /^https?$/ }),
   text: z.string(),
@@ -124,7 +124,7 @@ const leverJobSchema = z.object({
   createdAt: z.number(),
 });
 
-type LeverJob = z.infer<typeof leverJobSchema>;
+export type LeverJob = z.infer<typeof leverJobSchema>;
 
 export async function collectLever(fetchText: FetchText, boards: Board[]): Promise<Job[]> {
   const jobs: Job[] = [];
@@ -143,7 +143,7 @@ export async function collectLever(fetchText: FetchText, boards: Board[]): Promi
   return jobs;
 }
 
-function toLeverJob(job: LeverJob, board: Board): Job {
+export function toLeverJob(job: LeverJob, board: Board): Job {
   const allLocations = job.categories.allLocations ?? [];
   const place = allLocations.length > 0 ? allLocations.join("; ") : (job.categories.location ?? "");
   const logo = boardLogo(board);
@@ -165,7 +165,7 @@ function toLeverJob(job: LeverJob, board: Board): Job {
 
 const ashbyFeedSchema = z.object({ jobs: z.array(z.unknown()) });
 
-const ashbyJobSchema = z.object({
+export const ashbyJobSchema = z.object({
   id: z.string(),
   jobUrl: z.url({ protocol: /^https?$/ }),
   title: z.string(),
@@ -176,7 +176,7 @@ const ashbyJobSchema = z.object({
   publishedAt: z.coerce.date(),
 });
 
-type AshbyJob = z.infer<typeof ashbyJobSchema>;
+export type AshbyJob = z.infer<typeof ashbyJobSchema>;
 
 export async function collectAshby(fetchText: FetchText, boards: Board[]): Promise<Job[]> {
   const jobs: Job[] = [];
@@ -195,7 +195,7 @@ export async function collectAshby(fetchText: FetchText, boards: Board[]): Promi
   return jobs;
 }
 
-function toAshbyJob(job: AshbyJob, board: Board): Job {
+export function toAshbyJob(job: AshbyJob, board: Board): Job {
   const place = [job.location, ...job.secondaryLocations.map((item) => item.location)].join("; ");
   const logo = boardLogo(board);
   return {

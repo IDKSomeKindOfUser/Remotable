@@ -8,7 +8,7 @@ import type { FetchText } from "./source";
 
 const feedSchema = z.array(z.unknown());
 
-const jobSchema = z.object({
+export const jobSchema = z.object({
   id: z.string(),
   url: z.url({ protocol: /^https?$/ }),
   position: z.string(),
@@ -52,7 +52,7 @@ function logoOf(value: unknown): string | undefined {
   return typeof value === "string" && value !== "" ? value : undefined;
 }
 
-function toJob(job: RemoteOkJob): Job {
+export function toJob(job: RemoteOkJob): Job {
   const publishedAt = new Date(job.epoch * 1000);
   const logo = logoOf(job.company_logo) ?? logoOf(job.logo);
   return {

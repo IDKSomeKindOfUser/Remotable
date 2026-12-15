@@ -15,13 +15,17 @@ const searchSchema = z.object({
   hits: z.array(z.object({ objectID: z.string(), title: z.string() })),
 });
 
-const threadSchema = z.object({
-  children: z.array(
-    z.object({ id: z.number(), created_at: z.coerce.date(), text: z.string().nullable() }),
-  ),
+export const commentSchema = z.object({
+  id: z.number(),
+  created_at: z.coerce.date(),
+  text: z.string().nullable(),
 });
 
-type Comment = { id: number; created_at: Date; text: string };
+const threadSchema = z.object({
+  children: z.array(commentSchema),
+});
+
+export type Comment = { id: number; created_at: Date; text: string };
 
 export async function collectHn(fetchText: FetchText): Promise<Job[]> {
   const search = await fetchText(`${API}/search_by_date?tags=story,author_whoishiring`);
@@ -38,7 +42,7 @@ export async function collectHn(fetchText: FetchText): Promise<Job[]> {
 }
 
 /** Expects the customary first line: "Company | Job title | Place | REMOTE (who can apply) | …". */
-function toJob({ id, created_at, text }: Comment): Job | null {
+export function toJob({ id, created_at, text }: Comment): Job | null {
   const [header = ""] = htmlToText(text.split("<p>")[0] ?? "").split("\n");
   const [first = "", ...parts] = header
     .split(header.includes("|") ? "|" : /\s[–—-]{1,2}\s/)

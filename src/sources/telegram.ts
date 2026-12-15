@@ -31,10 +31,10 @@ const NOT_COUNTRY_CODES = new Set([
   "UP",
 ]);
 
-type Message = { id: string; date: string; text: string; applyUrl: string | null };
+export type Message = { id: string; date: string; text: string; applyUrl: string | null };
 
 /** Splits a Telegram web-preview page into its message blocks. */
-function messages(body: string): Message[] {
+export function messages(body: string): Message[] {
   return body
     .split(/data-post="/)
     .slice(1)
@@ -80,7 +80,7 @@ function build(post: Message, title: string, company: string, location: JobLocat
 }
 
 /** @Remoteit posts look like "TITLE | LOCATION | COMPANY". */
-function fromRemoteit(post: Message): Job | null {
+export function fromRemoteit(post: Message): Job | null {
   const firstLine = post.text.split("\n")[0] ?? "";
   const match = /^(.+?)\s*\|\s*(.+?)\s*\|\s*(.+)$/.exec(firstLine);
   if (!match) return null;
@@ -91,7 +91,7 @@ function fromRemoteit(post: Message): Job | null {
 }
 
 /** @remotejobss posts have a "JOB OPPORTUNITY" card and an "Apply Now" button. */
-function fromRemotejobss(post: Message): Job | null {
+export function fromRemotejobss(post: Message): Job | null {
   const title = /🚀\s*(.+?)\s*\n/.exec(post.text)?.[1]?.trim();
   const company = /🏢\s*Company:\s*(.+?)\s*\n/.exec(post.text)?.[1]?.trim();
   if (!title || !company || !isTechTitle(title)) return null;

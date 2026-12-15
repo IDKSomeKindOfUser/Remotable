@@ -42,3 +42,7 @@ next-env.d.ts
 
 # local database
 /.data/
+
+# eval run results (keep the latest one)
+evals/results/*
+!evals/results/latest.json

@@ -10,7 +10,7 @@ const EXPIRES_IN_MS = 7 * 24 * 60 * 60 * 1000;
 
 const feedSchema = z.object({ jobs: z.array(z.unknown()) });
 
-const jobSchema = z.object({
+export const jobSchema = z.object({
   title: z.string(),
   company: z.string(),
   location: z.string().nullable().optional(),
@@ -95,7 +95,7 @@ function toSalary(text: string | null): Job["salary"] {
   };
 }
 
-function toJob(job: ArtificialIntelligenceJobsJob): Job {
+export function toJob(job: ArtificialIntelligenceJobsJob): Job {
   const segments = new URL(job.url).pathname.split("/").filter(Boolean);
   return {
     source: "aijobs",

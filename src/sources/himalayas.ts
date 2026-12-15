@@ -18,7 +18,7 @@ const OTHER_CATEGORIES = ["Customer Service", "Sales"];
 
 const pageSchema = z.object({ jobs: z.array(z.unknown()) });
 
-const jobSchema = z.object({
+export const jobSchema = z.object({
   guid: z.string(),
   applicationLink: z.url({ protocol: /^https?$/ }),
   title: z.string(),
@@ -76,7 +76,7 @@ function toLocation(names: string[]): JobLocation {
   return countries.length > 0 ? { kind: "countries", countries } : { kind: "unknown" };
 }
 
-function toJob(job: HimalayasJob): Job {
+export function toJob(job: HimalayasJob): Job {
   const hasSalary = job.minSalary !== null || job.maxSalary !== null;
   const logo =
     typeof job.companyLogo === "string" && job.companyLogo !== "" ? job.companyLogo : undefined;

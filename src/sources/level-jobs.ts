@@ -16,7 +16,7 @@ const listItemSchema = z.object({
   remote: z.boolean(),
 });
 
-const detailSchema = z.object({
+export const detailSchema = z.object({
   id: z.string(),
   url: z.url({ protocol: /^https?$/ }),
   company: z.string(),
@@ -102,7 +102,7 @@ function toSalary(job: LevelJob): Job["salary"] {
   return { min, max, currency, period: "annual" };
 }
 
-function toJob(job: LevelJob): Job {
+export function toJob(job: LevelJob): Job {
   return {
     source: "level",
     externalId: job.id,

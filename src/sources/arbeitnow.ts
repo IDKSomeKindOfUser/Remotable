@@ -12,7 +12,7 @@ const EXPIRES_IN_MS = 7 * 24 * 60 * 60 * 1000;
 
 const feedSchema = z.object({ data: z.array(z.unknown()) });
 
-const jobSchema = z.object({
+export const jobSchema = z.object({
   slug: z.string(),
   url: z.url({ protocol: /^https?$/ }),
   company_name: z.string(),
@@ -56,7 +56,7 @@ function toLocation(location: string): JobLocation {
   return countries.length > 0 ? { kind: "countries", countries } : { kind: "unknown" };
 }
 
-function toJob(job: ArbeitnowJob): Job {
+export function toJob(job: ArbeitnowJob): Job {
   return {
     source: "arbeitnow",
     externalId: job.slug,

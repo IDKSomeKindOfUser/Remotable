@@ -10,7 +10,7 @@ const feedSchema = z.object({
   has_next: z.boolean().optional(),
 });
 
-const jobSchema = z.object({
+export const jobSchema = z.object({
   id: z.string(),
   url: z.url({ protocol: /^https?$/ }),
   company_name: z.string(),
@@ -68,7 +68,7 @@ function toSalary(job: AiDevJobsJob): Job["salary"] {
   return { min, max, currency: "USD", period: "annual" };
 }
 
-function toJob(job: AiDevJobsJob): Job {
+export function toJob(job: AiDevJobsJob): Job {
   const logo =
     typeof job.company_logo_url === "string" && job.company_logo_url !== ""
       ? job.company_logo_url
