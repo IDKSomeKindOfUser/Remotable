@@ -18,6 +18,8 @@ const jobSchema = z.object({
   salary_min: z.number(),
   salary_max: z.number(),
   epoch: z.number(),
+  company_logo: z.unknown().optional(),
+  logo: z.unknown().optional(),
 });
 
 type RemoteOkJob = z.infer<typeof jobSchema>;
@@ -46,8 +48,13 @@ function toSalary({ salary_min, salary_max }: RemoteOkJob): Job["salary"] {
   };
 }
 
+function logoOf(value: unknown): string | undefined {
+  return typeof value === "string" && value !== "" ? value : undefined;
+}
+
 function toJob(job: RemoteOkJob): Job {
   const publishedAt = new Date(job.epoch * 1000);
+  const logo = logoOf(job.company_logo) ?? logoOf(job.logo);
   return {
     source: "remoteok",
     externalId: job.id,
@@ -61,5 +68,6 @@ function toJob(job: RemoteOkJob): Job {
     publishedAt,
     // Remote OK gives no expiry date; assume jobs stay up for 60 days.
     expiresAt: new Date(publishedAt.getTime() + 60 * 24 * 60 * 60 * 1000),
+    ...(logo ? { logo } : {}),
   };
 }

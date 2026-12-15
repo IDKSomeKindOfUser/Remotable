@@ -24,6 +24,7 @@ const jobSchema = z.object({
   experience_level: z.string().nullable().optional(),
   published_at: z.coerce.date(),
   expires_at: z.coerce.date(),
+  company_logo_url: z.unknown().optional(),
 });
 
 type AiDevJobsJob = z.infer<typeof jobSchema>;
@@ -68,6 +69,10 @@ function toSalary(job: AiDevJobsJob): Job["salary"] {
 }
 
 function toJob(job: AiDevJobsJob): Job {
+  const logo =
+    typeof job.company_logo_url === "string" && job.company_logo_url !== ""
+      ? job.company_logo_url
+      : undefined;
   return {
     source: "aidevjobs",
     externalId: job.id,
@@ -80,5 +85,6 @@ function toJob(job: AiDevJobsJob): Job {
     salary: toSalary(job),
     publishedAt: job.published_at,
     expiresAt: job.expires_at,
+    ...(logo ? { logo } : {}),
   };
 }

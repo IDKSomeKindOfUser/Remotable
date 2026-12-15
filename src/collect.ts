@@ -1,4 +1,6 @@
 import type { Database } from "@/db/client";
+import { updateLogoColors } from "@/jobs/logo-colors";
+import { readLogoColor } from "@/jobs/read-logo-color";
 import { createSalaryConverter } from "@/jobs/salary";
 import { deleteExpiredJobs, saveJobs } from "@/jobs/store";
 import { updateJobSkills } from "@/skills/store";
@@ -37,5 +39,11 @@ export async function collectAll(
   await deleteExpiredJobs(db, now);
   await updateJobSkills(db);
   log(`skills done at ${seconds()}`);
+  try {
+    await updateLogoColors(db, readLogoColor);
+    log(`logo colours done at ${seconds()}`);
+  } catch (error) {
+    log(`logo colours failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
   return report;
 }

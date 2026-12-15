@@ -33,6 +33,7 @@ const jobSchema = z.object({
   salaryPeriod: z.string().nullable(),
   pubDate: z.number(),
   expiryDate: z.number(),
+  companyLogo: z.unknown().optional(),
 });
 
 type HimalayasJob = z.infer<typeof jobSchema>;
@@ -77,6 +78,8 @@ function toLocation(names: string[]): JobLocation {
 
 function toJob(job: HimalayasJob): Job {
   const hasSalary = job.minSalary !== null || job.maxSalary !== null;
+  const logo =
+    typeof job.companyLogo === "string" && job.companyLogo !== "" ? job.companyLogo : undefined;
   return {
     source: "himalayas",
     externalId: job.guid,
@@ -97,5 +100,6 @@ function toJob(job: HimalayasJob): Job {
         : null,
     publishedAt: new Date(job.pubDate * 1000),
     expiresAt: new Date(job.expiryDate * 1000),
+    ...(logo ? { logo } : {}),
   };
 }

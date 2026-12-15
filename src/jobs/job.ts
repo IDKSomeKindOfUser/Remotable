@@ -30,4 +30,5 @@ export type Job = {
   salary: { min: number | null; max: number | null; currency: string; period: string } | null;
   publishedAt: Date;
   expiresAt: Date;
+  logo?: string;
 };

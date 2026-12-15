@@ -36,6 +36,13 @@
       "when": 1797107404544,
       "tag": "0004_late_arachne",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797354176546,
+      "tag": "0005_square_doctor_doom",
+      "breakpoints": true
     }
   ]
 }

@@ -1,13 +1,18 @@
+import { desc, eq, getTableColumns } from "drizzle-orm";
 import type { Database } from "@/db/client";
+import { jobs as jobsTable, logoColors } from "@/db/schema";
 import type { FoundSkill } from "@/skills/extract";
 import { listJobSkills } from "@/skills/store";
 import type { Job } from "./job";
-import { listJobsWithoutDescription } from "./store";
+import { toJob } from "./store";
 import { judgeJob, type Verdict, type VerdictResult } from "./verdict";
 
-/** A vacancy with the skills found in its text. */
 /** A feed job. The description is optional: loadFeedJobs leaves it in the database. */
-export type FeedJob = Omit<Job, "description"> & { description?: string; skills: FoundSkill[] };
+export type FeedJob = Omit<Job, "description"> & {
+  description?: string;
+  brandColor?: string;
+  skills: FoundSkill[];
+};
 
 export type FeedFilters = {
   query: string;
@@ -189,8 +194,13 @@ function jobKey(source: string, externalId: string): string {
 
 /** Reads every stored job together with the skills found in it. */
 export async function loadFeedJobs(db: Database): Promise<FeedJob[]> {
-  const [jobs, skillsByJob] = await Promise.all([
-    listJobsWithoutDescription(db),
+  const { description: _, ...columns } = getTableColumns(jobsTable);
+  const [rows, skillsByJob] = await Promise.all([
+    db
+      .select({ ...columns, brandColor: logoColors.color })
+      .from(jobsTable)
+      .leftJoin(logoColors, eq(logoColors.url, jobsTable.logoUrl))
+      .orderBy(desc(jobsTable.publishedAt)),
     listJobSkills(db),
   ]);
 
@@ -199,8 +209,12 @@ export async function loadFeedJobs(db: Database): Promise<FeedJob[]> {
     skills.set(jobKey(entry.source, entry.externalId), entry.skills);
   }
 
-  return jobs.map((job) => ({
-    ...job,
-    skills: skills.get(jobKey(job.source, job.externalId)) ?? [],
-  }));
+  return rows.map(({ brandColor, ...row }) => {
+    const { description: _, ...job } = toJob({ ...row, description: "" });
+    return {
+      ...job,
+      ...(brandColor ? { brandColor } : {}),
+      skills: skills.get(jobKey(job.source, job.externalId)) ?? [],
+    };
+  });
 }

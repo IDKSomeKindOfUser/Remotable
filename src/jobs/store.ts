@@ -6,9 +6,10 @@ import type { Job } from "./job";
 type JobRow = typeof jobs.$inferSelect;
 
 function toRow(job: Job): typeof jobs.$inferInsert {
-  const { location, salary, ...fields } = job;
+  const { location, salary, logo, ...fields } = job;
   return {
     ...fields,
+    logoUrl: logo || null,
     locationKind: location.kind,
     countries: location.kind === "countries" ? location.countries : [],
     salaryMin: salary?.min ?? null,
@@ -18,7 +19,7 @@ function toRow(job: Job): typeof jobs.$inferInsert {
   };
 }
 
-function toJob(row: JobRow): Job {
+export function toJob(row: JobRow): Job {
   const { source, externalId, url, title, company, description, seniority } = row;
   return {
     source,
@@ -43,6 +44,7 @@ function toJob(row: JobRow): Job {
         : null,
     publishedAt: row.publishedAt,
     expiresAt: row.expiresAt,
+    ...(row.logoUrl ? { logo: row.logoUrl } : {}),
   };
 }
 

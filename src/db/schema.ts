@@ -43,6 +43,7 @@ export const jobs = pgTable(
     salaryMax: doublePrecision("salary_max"),
     salaryCurrency: text("salary_currency"),
     salaryPeriod: text("salary_period"),
+    logoUrl: text("logo_url"),
     publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },
@@ -51,6 +52,11 @@ export const jobs = pgTable(
     index("jobs_published_at").on(table.publishedAt),
   ],
 );
+
+export const logoColors = pgTable("logo_colors", {
+  url: text().primaryKey(),
+  color: text(),
+});
 
 export const skills = pgTable("skills", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),

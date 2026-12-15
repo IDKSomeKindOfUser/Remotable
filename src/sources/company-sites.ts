@@ -7,42 +7,48 @@ import { htmlToText } from "./html";
 import { levelsFromTitle } from "./level";
 import type { FetchText } from "./source";
 
-export type Board = { token: string; name: string };
+export type Board = { token: string; name: string; domain?: string };
+
+function boardLogo(board: Board): string | undefined {
+  return board.domain
+    ? `https://www.google.com/s2/favicons?domain=${board.domain}&sz=128`
+    : undefined;
+}
 
 // A board lists only open jobs and is re-collected on every run.
 const EXPIRES_IN_MS = 7 * 24 * 60 * 60 * 1000;
 
 const GREENHOUSE_BOARDS: Board[] = [
-  { token: "gitlab", name: "GitLab" },
-  { token: "wikimedia", name: "Wikimedia Foundation" },
-  { token: "dropbox", name: "Dropbox" },
-  { token: "grafanalabs", name: "Grafana Labs" },
-  { token: "mozilla", name: "Mozilla" },
-  { token: "twilio", name: "Twilio" },
-  { token: "coinbase", name: "Coinbase" },
-  { token: "reddit", name: "Reddit" },
-  { token: "netlify", name: "Netlify" },
-  { token: "samsara", name: "Samsara" },
+  { token: "gitlab", name: "GitLab", domain: "gitlab.com" },
+  { token: "wikimedia", name: "Wikimedia Foundation", domain: "wikimediafoundation.org" },
+  { token: "dropbox", name: "Dropbox", domain: "dropbox.com" },
+  { token: "grafanalabs", name: "Grafana Labs", domain: "grafana.com" },
+  { token: "mozilla", name: "Mozilla", domain: "mozilla.org" },
+  { token: "twilio", name: "Twilio", domain: "twilio.com" },
+  { token: "coinbase", name: "Coinbase", domain: "coinbase.com" },
+  { token: "reddit", name: "Reddit", domain: "reddit.com" },
+  { token: "netlify", name: "Netlify", domain: "netlify.com" },
+  { token: "samsara", name: "Samsara", domain: "samsara.com" },
 ];
 
 const LEVER_BOARDS: Board[] = [
-  { token: "ro", name: "Ro" },
-  { token: "binance", name: "Binance" },
+  { token: "ro", name: "Ro", domain: "ro.co" },
+  { token: "binance", name: "Binance", domain: "binance.com" },
 ];
 
 const ASHBY_BOARDS: Board[] = [
-  { token: "ashby", name: "Ashby" },
-  { token: "linear", name: "Linear" },
-  { token: "notion", name: "Notion" },
-  { token: "ramp", name: "Ramp" },
-  { token: "supabase", name: "Supabase" },
-  { token: "posthog", name: "PostHog" },
-  { token: "clickhouse", name: "ClickHouse" },
-  { token: "vanta", name: "Vanta" },
-  { token: "zapier", name: "Zapier" },
-  { token: "cohere", name: "Cohere" },
-  { token: "temporal", name: "Temporal" },
-  { token: "openai", name: "OpenAI" },
+  { token: "ashby", name: "Ashby", domain: "ashbyhq.com" },
+  { token: "linear", name: "Linear", domain: "linear.app" },
+  { token: "notion", name: "Notion", domain: "notion.so" },
+  { token: "ramp", name: "Ramp", domain: "ramp.com" },
+  { token: "supabase", name: "Supabase", domain: "supabase.com" },
+  { token: "posthog", name: "PostHog", domain: "posthog.com" },
+  { token: "clickhouse", name: "ClickHouse", domain: "clickhouse.com" },
+  { token: "vanta", name: "Vanta", domain: "vanta.com" },
+  { token: "zapier", name: "Zapier", domain: "zapier.com" },
+  { token: "cohere", name: "Cohere", domain: "cohere.com" },
+  { token: "temporal", name: "Temporal", domain: "temporal.io" },
+  { token: "openai", name: "OpenAI", domain: "openai.com" },
 ];
 
 const greenhouseFeedSchema = z.object({ jobs: z.array(z.unknown()) });
@@ -85,6 +91,7 @@ function decodeHtml(html: string): string {
 }
 
 function toGreenhouseJob(job: GreenhouseJob, board: Board): Job {
+  const logo = boardLogo(board);
   return {
     source: "company",
     externalId: `greenhouse:${board.token}:${job.id}`,
@@ -97,6 +104,7 @@ function toGreenhouseJob(job: GreenhouseJob, board: Board): Job {
     salary: null,
     publishedAt: job.first_published,
     expiresAt: new Date(Date.now() + EXPIRES_IN_MS),
+    ...(logo ? { logo } : {}),
   };
 }
 
@@ -138,6 +146,7 @@ export async function collectLever(fetchText: FetchText, boards: Board[]): Promi
 function toLeverJob(job: LeverJob, board: Board): Job {
   const allLocations = job.categories.allLocations ?? [];
   const place = allLocations.length > 0 ? allLocations.join("; ") : (job.categories.location ?? "");
+  const logo = boardLogo(board);
   return {
     source: "company",
     externalId: `lever:${board.token}:${job.id}`,
@@ -150,6 +159,7 @@ function toLeverJob(job: LeverJob, board: Board): Job {
     salary: null,
     publishedAt: new Date(job.createdAt),
     expiresAt: new Date(Date.now() + EXPIRES_IN_MS),
+    ...(logo ? { logo } : {}),
   };
 }
 
@@ -187,6 +197,7 @@ export async function collectAshby(fetchText: FetchText, boards: Board[]): Promi
 
 function toAshbyJob(job: AshbyJob, board: Board): Job {
   const place = [job.location, ...job.secondaryLocations.map((item) => item.location)].join("; ");
+  const logo = boardLogo(board);
   return {
     source: "company",
     externalId: `ashby:${board.token}:${job.id}`,
@@ -199,6 +210,7 @@ function toAshbyJob(job: AshbyJob, board: Board): Job {
     salary: null,
     publishedAt: job.publishedAt,
     expiresAt: new Date(Date.now() + EXPIRES_IN_MS),
+    ...(logo ? { logo } : {}),
   };
 }
 

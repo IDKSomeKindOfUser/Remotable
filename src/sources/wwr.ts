@@ -15,6 +15,7 @@ const CATEGORIES = [
 ];
 
 const parser = new XMLParser({
+  ignoreAttributes: false,
   parseTagValue: false,
   isArray: (name) => name === "item",
   // Long descriptions hold far more entities than the default limit allows.
@@ -34,6 +35,7 @@ const itemSchema = z.object({
   description: z.string(),
   pubDate: z.coerce.date(),
   expires_at: z.coerce.date(),
+  "media:content": z.unknown().optional(),
 });
 
 type Item = z.infer<typeof itemSchema>;
@@ -73,8 +75,15 @@ function countryFlags(text: string): string[] {
   );
 }
 
+function logoOf(value: unknown): string | undefined {
+  if (value === null || typeof value !== "object") return undefined;
+  const url = (value as Record<string, unknown>)["@_url"];
+  return typeof url === "string" && url !== "" ? url : undefined;
+}
+
 function toJob(item: Item): Job {
   const [company = "", ...title] = item.title.split(": ");
+  const logo = logoOf(item["media:content"]);
   return {
     source: "wwr",
     externalId: item.guid,
@@ -87,5 +96,6 @@ function toJob(item: Item): Job {
     salary: null,
     publishedAt: item.pubDate,
     expiresAt: item.expires_at,
+    ...(logo ? { logo } : {}),
   };
 }
