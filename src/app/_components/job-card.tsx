@@ -11,6 +11,7 @@ import {
   Minus,
   Wallet,
 } from "lucide-react";
+import { useState } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
 import type { Verdict } from "@/jobs/verdict";
@@ -39,6 +40,29 @@ type Props = {
   onOpen: (item: FeedItem, trigger: HTMLElement) => void;
 };
 
+/** Company logo; the first letter shows when there is no logo or it fails to load. */
+function CompanyMark({ company, logo }: { company: string; logo?: string }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="mark card-mark" aria-hidden>
+      {logo && !failed ? (
+        // biome-ignore lint/performance/noImgElement: logos come from many hosts, Next image optimisation is not needed
+        <img
+          src={logo}
+          alt=""
+          width={52}
+          height={52}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        companyInitial(company)
+      )}
+    </span>
+  );
+}
+
 /** One vacancy as a card: cover tone, verdict badge, mark, meta, chips, source. */
 export function JobCard({ item, country, lang, onOpen }: Props) {
   const { job, result } = item;
@@ -53,7 +77,10 @@ export function JobCard({ item, country, lang, onOpen }: Props) {
 
   return (
     <article className="job-card">
-      <div className={`card-cover ${toneClass(job.company)}`}>
+      <div
+        className={`card-cover ${job.brandColor ? "card-cover-brand" : toneClass(job.company)}`}
+        style={job.brandColor ? ({ "--brand": job.brandColor } as React.CSSProperties) : undefined}
+      >
         <span className={`tag tag-${result.verdict}`}>
           <Icon size={16} strokeWidth={1.75} aria-hidden />
           {label}
@@ -61,9 +88,7 @@ export function JobCard({ item, country, lang, onOpen }: Props) {
       </div>
 
       <div className="card-company">
-        <span className="mark card-mark" aria-hidden>
-          {companyInitial(job.company)}
-        </span>
+        <CompanyMark company={job.company} logo={job.logo} />
         <span className="company-name">{job.company}</span>
       </div>
 

@@ -732,6 +732,17 @@ legend {
   background: var(--tone-6);
 }
 
+.card-cover-brand {
+  background: color-mix(in oklch, var(--brand) 35%, var(--surface));
+}
+
+.card-mark img {
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  object-fit: contain;
+}
+
 .card-cover .tag {
   position: absolute;
   top: 12px;
