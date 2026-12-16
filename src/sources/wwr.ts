@@ -1,3 +1,4 @@
+import { countries } from "countries-list";
 import { XMLParser } from "fast-xml-parser";
 import { z } from "zod";
 import type { Job, JobLocation } from "@/jobs/job";
@@ -58,7 +59,15 @@ export async function collectWwr(fetchText: FetchText): Promise<Job[]> {
   return [...found.values()];
 }
 
-function toLocation({ region, country }: Item): JobLocation {
+/** "Headquarters: Remote - US" in the text is a hiring rule and beats the region field. */
+function headquartersCountry(description: string): string[] {
+  const code = /Headquarters:\s*Remote\s*-\s*([A-Z]{2})\b/.exec(description)?.[1];
+  return code && code in countries ? [code] : [];
+}
+
+function toLocation({ region, country }: Item, description: string): JobLocation {
+  const restricted = headquartersCountry(description);
+  if (restricted.length > 0) return { kind: "countries", countries: restricted };
   const listed = countryFlags(country);
   if (listed.length > 0) return { kind: "countries", countries: listed };
   if (region === "Anywhere in the World") return { kind: "worldwide" };
@@ -93,7 +102,7 @@ export function toJob(item: Item): Job {
     title: title.join(": "),
     company,
     description,
-    location: toLocation(item),
+    location: toLocation(item, description),
     seniority: levelsFromTitle(title.join(": ")),
     salary: salaryFromText(description),
     publishedAt: item.pubDate,

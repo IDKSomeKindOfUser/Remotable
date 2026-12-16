@@ -24,7 +24,7 @@ export const jobSchema = z.object({
   created_at: z.number(),
 });
 
-type ArbeitnowJob = z.infer<typeof jobSchema>;
+export type ArbeitnowJob = z.infer<typeof jobSchema>;
 
 export async function collectArbeitnow(fetchText: FetchText): Promise<Job[]> {
   const jobs: Job[] = [];
@@ -51,10 +51,13 @@ function decodeHtml(html: string): string {
   return convert(html, { wordwrap: false });
 }
 
-function toLocation(location: string): JobLocation {
+function toLocation(location: string, description: string): JobLocation {
   if (/worldwide|anywhere|global/i.test(location)) return { kind: "worldwide" };
   const countries = countriesIn(location);
-  return countries.length > 0 ? { kind: "countries", countries } : { kind: "unknown" };
+  if (countries.length > 0) return { kind: "countries", countries };
+  return /\bchoose where you (?:live|work)\b/i.test(description)
+    ? { kind: "worldwide" }
+    : { kind: "unknown" };
 }
 
 export function toJob(job: ArbeitnowJob): Job {
@@ -66,7 +69,7 @@ export function toJob(job: ArbeitnowJob): Job {
     title: job.title,
     company: job.company_name,
     description,
-    location: toLocation(job.location),
+    location: toLocation(job.location, description),
     seniority: levelsFromTitle(job.title),
     salary: salaryFromText(description),
     publishedAt: new Date(job.created_at * 1000),

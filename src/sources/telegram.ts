@@ -1,5 +1,6 @@
 import { countries } from "countries-list";
 import type { Job, JobLocation } from "@/jobs/job";
+import { countriesIn } from "@/jobs/places";
 import { salaryFromText } from "@/jobs/salary-text";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
@@ -54,11 +55,12 @@ export function messages(body: string): Message[] {
 function toLocation(text: string): JobLocation {
   if (/global|worldwide|anywhere/i.test(text)) return { kind: "worldwide" };
   const codes = [
-    ...new Set(
-      [...text.matchAll(/\b[A-Z]{2}\b/g)]
+    ...new Set([
+      ...[...text.matchAll(/\b[A-Z]{2}\b/g)]
         .map((match) => match[0])
         .filter((code) => code in countries && !NOT_COUNTRY_CODES.has(code)),
-    ),
+      ...countriesIn(text),
+    ]),
   ].sort();
   return codes.length > 0 ? { kind: "countries", countries: codes } : { kind: "unknown" };
 }

@@ -9,9 +9,9 @@
     "salaryExact": 1,
     "salaryInvented": 0,
     "levelExact": 0.9117647058823529,
-    "locationExact": 0.8823529411764706,
-    "kgExact": 0.9411764705882353,
-    "kgFalseYes": 1,
+    "locationExact": 0.9411764705882353,
+    "kgExact": 1,
+    "kgFalseYes": 0,
     "verdictSame": 0.9411764705882353,
     "verdictFalseMatch": 0
   },
@@ -51,18 +51,6 @@
       "field": "level",
       "expected": "Staff",
       "got": ""
-    },
-    {
-      "id": "wwr-6",
-      "field": "location",
-      "expected": "1 countries: US",
-      "got": "worldwide"
-    },
-    {
-      "id": "wwr-6",
-      "field": "kg",
-      "expected": "no",
-      "got": "yes"
     },
     {
       "id": "hn-2",
@@ -125,18 +113,6 @@
       "got": "JavaScript, LLM, REST"
     },
     {
-      "id": "arbeitnow-3",
-      "field": "location",
-      "expected": "worldwide",
-      "got": "unknown"
-    },
-    {
-      "id": "arbeitnow-3",
-      "field": "kg",
-      "expected": "yes",
-      "got": "unclear"
-    },
-    {
       "id": "arbeitnow-4",
       "field": "skills",
       "expected": "Azure, C++*, CI/CD, Docker*, Linux*, Nginx*, REST*, React, SQL*",
@@ -188,7 +164,7 @@
       "id": "telegram-2",
       "field": "location",
       "expected": "27 countries: AT, BE, BG, CY, CZ, DE",
-      "got": "1 countries: GE"
+      "got": "28 countries: AT, BE, BG, CY, CZ, DE"
     },
     {
       "id": "telegram-4",
