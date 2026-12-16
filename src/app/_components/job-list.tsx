@@ -13,10 +13,17 @@ type Props = {
   lang: Lang;
   details?: LetterProfile;
   loadDescription?: (source: string, externalId: string) => Promise<string | null>;
+  improve?: (request: {
+    source: string;
+    externalId: string;
+    skills: string[];
+    about: string;
+    country: string;
+  }) => Promise<string | null>;
 };
 
 /** The job cards and the "Why this verdict" drawer they open. */
-export function JobList({ items, country, lang, details, loadDescription }: Props) {
+export function JobList({ items, country, lang, details, loadDescription, improve }: Props) {
   const [selected, setSelected] = useState<FeedItem | null>(null);
   const trigger = useRef<HTMLElement | null>(null);
 
@@ -51,6 +58,7 @@ export function JobList({ items, country, lang, details, loadDescription }: Prop
         onClose={onClose}
         details={details}
         loadDescription={loadDescription}
+        improve={improve}
       />
     </>
   );

@@ -36,6 +36,14 @@ type Props = {
   details?: LetterProfile;
   /** Loads the posting text so the letter can repeat an anti-spam word. */
   loadDescription?: (source: string, externalId: string) => Promise<string | null>;
+  /** Asks an external model for one extra paragraph of the letter. */
+  improve?: (request: {
+    source: string;
+    externalId: string;
+    skills: string[];
+    about: string;
+    country: string;
+  }) => Promise<string | null>;
 };
 
 type Group = { heading: string; skills: string[]; mode: "fit" | "miss" | "opt" };
@@ -48,6 +56,7 @@ function VerdictBody({
   close,
   details,
   loadDescription,
+  improve,
 }: {
   item: FeedItem;
   country: string;
@@ -56,6 +65,7 @@ function VerdictBody({
   close: () => void;
   details?: LetterProfile;
   loadDescription?: (source: string, externalId: string) => Promise<string | null>;
+  improve?: Props["improve"];
 }) {
   const { job, result } = item;
   const t = messages(lang);
@@ -64,11 +74,16 @@ function VerdictBody({
   const [loading, setLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [copyNotice, setCopyNotice] = useState("");
+  const [improving, setImproving] = useState(false);
+  const [improveUsed, setImproveUsed] = useState(false);
+  const [improveStatus, setImproveStatus] = useState("");
 
   const writeLetter = async () => {
     setLoading(true);
     setLoadFailed(false);
     setCopyNotice("");
+    setImproveUsed(false);
+    setImproveStatus("");
     let description: string | undefined;
     if (loadDescription !== undefined) {
       try {
@@ -99,6 +114,36 @@ function VerdictBody({
       setCopyNotice(t.drawer.copied);
     } catch {
       setCopyNotice(t.drawer.copyFailed);
+    }
+  };
+
+  const improveLetter = async () => {
+    if (letter === null || improve === undefined) return;
+    setImproving(true);
+    setImproveStatus(t.drawer.improving);
+    try {
+      const paragraph = await improve({
+        source: job.source,
+        externalId: job.externalId,
+        skills: result.matched,
+        about: (details ?? readDetails()).about,
+        country,
+      });
+      if (paragraph === null) {
+        setImproveStatus(t.drawer.improveFailed);
+      } else {
+        setLetter((current) => {
+          if (current === null) return current;
+          const parts = current.split("\n\n");
+          return [...parts.slice(0, 2), paragraph, ...parts.slice(2)].join("\n\n");
+        });
+        setImproveUsed(true);
+        setImproveStatus("");
+      }
+    } catch {
+      setImproveStatus(t.drawer.improveFailed);
+    } finally {
+      setImproving(false);
     }
   };
   const Icon = VERDICT_ICONS[result.verdict];
@@ -200,7 +245,7 @@ function VerdictBody({
           <button
             className="btn-secondary"
             type="button"
-            disabled={loading}
+            disabled={loading || improving}
             onClick={() => void writeLetter()}
           >
             {t.drawer.coverLetter}
@@ -226,8 +271,24 @@ function VerdictBody({
                 <button className="btn-secondary" type="button" onClick={() => void copyLetter()}>
                   {t.drawer.copyLetter}
                 </button>
+                {improve !== undefined && (
+                  <button
+                    className="btn-secondary"
+                    type="button"
+                    disabled={loading || improving || improveUsed}
+                    onClick={() => void improveLetter()}
+                  >
+                    {t.drawer.improve}
+                  </button>
+                )}
                 <output className="helper">{copyNotice}</output>
               </div>
+              {improve !== undefined && (
+                <>
+                  <p className="helper">{t.drawer.improveWarning}</p>
+                  <output className="helper">{improveStatus}</output>
+                </>
+              )}
             </div>
           )}
         </section>
@@ -236,7 +297,15 @@ function VerdictBody({
   );
 }
 
-export function VerdictDrawer({ item, country, lang, onClose, details, loadDescription }: Props) {
+export function VerdictDrawer({
+  item,
+  country,
+  lang,
+  onClose,
+  details,
+  loadDescription,
+  improve,
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -295,6 +364,7 @@ export function VerdictDrawer({ item, country, lang, onClose, details, loadDescr
           close={close}
           details={details}
           loadDescription={loadDescription}
+          improve={improve}
         />
       )}
     </dialog>

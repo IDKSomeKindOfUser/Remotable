@@ -9,6 +9,7 @@ import { sharedDatabase } from "@/db/client";
 import { sourceEnum } from "@/db/schema";
 import { jobDescription } from "@/jobs/feed";
 import { ABOUT_MAX } from "@/letters/details";
+import { improveForJob } from "@/letters/improve-job";
 import { USER_SKILLS_COOKIE } from "@/skills/user-skills";
 
 const letterDetails = z.object({
@@ -46,6 +47,11 @@ export async function jobDescriptionAction(
   const parsed = jobRefInput.safeParse({ source, externalId });
   if (!parsed.success) return null;
   return jobDescription(await sharedDatabase(), parsed.data.source, parsed.data.externalId);
+}
+
+/** Asks the model for one extra paragraph of the cover letter. Null on bad input or failure. */
+export async function improveLetterAction(input: unknown): Promise<string | null> {
+  return improveForJob(await sharedDatabase(), input, { fetch });
 }
 
 /** Ends the session and forgets the skills in this browser, so the next visitor starts clean. */

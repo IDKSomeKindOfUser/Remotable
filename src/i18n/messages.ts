@@ -82,6 +82,11 @@ const en = {
     copyFailed: "Could not copy. Select the text and copy it yourself.",
     letterLoadFailed:
       "Could not load the posting. Check it for special instructions before you send.",
+    improve: "Improve with AI",
+    improveWarning:
+      "Your matched skills, “About you”, country and this posting go to an external AI service (Kilo), which may store them.",
+    improving: "Waiting for the AI, up to 40 seconds…",
+    improveFailed: "The AI did not help this time. The letter is unchanged.",
   },
   filters: {
     title: "Filters",
@@ -215,6 +220,11 @@ const ru: Messages = {
     copyFailed: "Не удалось скопировать. Выделите текст и скопируйте сами.",
     letterLoadFailed:
       "Не удалось загрузить вакансию. Проверьте, нет ли в ней особых инструкций перед отправкой.",
+    improve: "Улучшить с ИИ",
+    improveWarning:
+      "Совпавшие навыки, «О себе», страна и эта вакансия уйдут во внешний ИИ-сервис (Kilo), он может их сохранить.",
+    improving: "Ждём ответ ИИ, до 40 секунд…",
+    improveFailed: "ИИ в этот раз не помог. Письмо не изменилось.",
   },
   filters: {
     title: "Фильтры",

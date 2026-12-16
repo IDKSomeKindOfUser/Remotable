@@ -23,12 +23,14 @@ import { ThemeToggle } from "./_components/theme-toggle";
 import { TopMissing } from "./_components/top-missing";
 import {
   deleteAccountAction,
+  improveLetterAction,
   jobDescriptionAction,
   saveProfileAction,
   signOutAction,
 } from "./actions";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const DEFAULT_COUNTRY = "KG";
 const BOARDS = (Object.keys(SOURCE_HOMES) as (keyof typeof SOURCE_HOMES)[]).flatMap((source) => {
@@ -228,6 +230,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                     lang={lang}
                     details={account ? (account.profile.details ?? EMPTY_DETAILS) : undefined}
                     loadDescription={jobDescriptionAction}
+                    improve={improveLetterAction}
                   />
                   {pages > 1 && (
                     <nav className="pager" aria-label={t.page.pagesLabel}>

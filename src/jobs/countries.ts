@@ -1,7 +1,7 @@
 import { countries } from "countries-list";
 
 /** ISO names that differ from the ones in countries-list. */
-const OTHER_NAMES: Record<string, string> = {
+export const OTHER_NAMES: Record<string, string> = {
   "Bonaire, Sint Eustatius and Saba": "BQ",
   "Brunei Darussalam": "BN",
   Congo: "CG",
