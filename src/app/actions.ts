@@ -22,11 +22,13 @@ export async function saveProfileAction(input: unknown): Promise<boolean> {
   return saveProfileForSession(await sharedDatabase(), token, parsed.data, settings.key);
 }
 
+/** Ends the session and forgets the skills in this browser, so the next visitor starts clean. */
 export async function signOutAction(): Promise<void> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (token) await deleteSession(await sharedDatabase(), token);
   store.delete(SESSION_COOKIE);
+  store.delete(USER_SKILLS_COOKIE);
 }
 
 /** Deletes the account, its sessions and profile, and the skills cookie of this browser. */
