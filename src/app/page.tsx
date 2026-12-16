@@ -1,12 +1,16 @@
 import { Search } from "lucide-react";
 import { cookies } from "next/headers";
 import { Fragment } from "react";
+import { profileForSession } from "@/account/profile";
+import { SESSION_COOKIE } from "@/account/session";
+import { accountSettings } from "@/account/settings";
 import { sharedDatabase } from "@/db/client";
 import { LANG_COOKIE, type Lang, messages, parseLang } from "@/i18n/messages";
 import { buildFeed } from "@/jobs/feed";
 import { cachedFeedJobs } from "@/jobs/feed-cache";
 import type { Verdict } from "@/jobs/verdict";
 import { parseUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
+import { AccountControls } from "./_components/account-controls";
 import { countryName } from "./_components/countries";
 import { FeedFilters } from "./_components/feed-filters";
 import { FeedForm } from "./_components/feed-form";
@@ -16,6 +20,7 @@ import { LangToggle } from "./_components/lang-toggle";
 import { SkillsEditor } from "./_components/skills-editor";
 import { ThemeToggle } from "./_components/theme-toggle";
 import { TopMissing } from "./_components/top-missing";
+import { deleteAccountAction, saveProfileAction, signOutAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -81,14 +86,32 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const country = parseCountry(first(params.country), lang);
   const verdicts = parseVerdicts(many(params.verdict));
   const seniority = [...new Set(many(params.level).filter((level) => level !== ""))];
-  const skills = parseUserSkills(cookieStore.get(USER_SKILLS_COOKIE)?.value);
+  const db = await sharedDatabase();
+  const settings = accountSettings();
+  const account = settings
+    ? await profileForSession(db, cookieStore.get(SESSION_COOKIE)?.value, settings.key).catch(
+        (error: unknown) => {
+          console.error("Could not read the signed-in profile", error);
+          return null;
+        },
+      )
+    : null;
+  const skillsAccount = account
+    ? {
+        resume: account.profile.resume,
+        onSave: saveProfileAction,
+        onDelete: deleteAccountAction,
+      }
+    : undefined;
+  const skills = account
+    ? account.profile.skills
+    : parseUserSkills(cookieStore.get(USER_SKILLS_COOKIE)?.value);
   const sortParam = first(params.sort);
   const sort = sortParam === "new" || sortParam === "salary" ? sortParam : "fit";
   const minSalary = parseSalary(first(params.salary));
 
   const requested = Number.parseInt(first(params.page) ?? "1", 10);
 
-  const db = await sharedDatabase();
   const jobs = await cachedFeedJobs(db);
   const feed = buildFeed(
     jobs,
@@ -107,10 +130,21 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <a className="wordmark" href="/">
             Remotable
           </a>
+          <AccountControls
+            lang={lang}
+            enabled={settings !== null}
+            login={account?.login ?? null}
+            signOut={signOutAction}
+          />
           <LangToggle lang={lang} />
           <ThemeToggle lang={lang} />
         </div>
       </header>
+      {first(params.signin) === "failed" && (
+        <p className="wrap account-error" role="alert">
+          {t.account.signInFailed}
+        </p>
+      )}
 
       <FeedForm>
         <section className="hero">
@@ -151,6 +185,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 seniority={seniority}
                 skills={skills}
                 minSalary={minSalary}
+                account={skillsAccount}
               >
                 <TopMissing lang={lang} skills={feed.topMissing} />
               </FeedFilters>
@@ -159,7 +194,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <div className="main-col">
               {skills.length === 0 && (
                 <div className="skills-hint">
-                  <SkillsEditor lang={lang} skills={skills} />
+                  <SkillsEditor lang={lang} skills={skills} account={skillsAccount} />
                 </div>
               )}
               <div className="results">

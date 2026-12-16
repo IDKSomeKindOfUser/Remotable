@@ -4,7 +4,7 @@ import { normalizeSkill } from "./normalize";
 export const USER_SKILLS_COOKIE = "remotable_skills";
 
 /** Canonical names in the given order, without unknown and repeated skills. */
-function canonical(raw: Iterable<string>): string[] {
+export function canonical(raw: Iterable<string>): string[] {
   const names = new Set<string>();
   for (const spelling of raw) {
     const name = normalizeSkill(spelling.trim());

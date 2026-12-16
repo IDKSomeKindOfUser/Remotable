@@ -17,5 +17,5 @@ English first. Russian as a second interface language.
 
 ## Constraints
 - Light and dark theme.
-- The resume is parsed in the browser and never sent to the server in the first version.
+- The resume is parsed in the browser. It reaches the server only for signed-in users, encrypted, and the user can delete it at any time.
 - Sources: Himalayas, We Work Remotely, Hacker News.

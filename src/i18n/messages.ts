@@ -115,6 +115,19 @@ const en = {
     wherePdf: "the PDF",
     whereText: "the text",
   },
+  account: {
+    signIn: "Sign in",
+    signInTitle: "Sign in with GitHub to keep your skills and resume",
+    signOut: "Sign out",
+    signInFailed: "Could not sign in with GitHub. Please try again.",
+    resumeSaved:
+      "Your resume is saved to your account, encrypted. Only you can see it. The skills are found in this browser.",
+    saveFailed: "Could not save. Sign in again and retry.",
+    deleteData: "Delete my data",
+    deleteConfirm: "This deletes your account, skills and saved resume. It cannot be undone.",
+    deleteYes: "Delete everything",
+    deleteNo: "Keep my data",
+  },
   topMissing: {
     title: "Skills you are missing",
     hint: "Most common gaps in the jobs shown",
@@ -218,6 +231,19 @@ const ru: Messages = {
     whereEntry: "вашей записи",
     wherePdf: "PDF",
     whereText: "тексте",
+  },
+  account: {
+    signIn: "Войти",
+    signInTitle: "Войдите через GitHub, чтобы сохранить навыки и резюме",
+    signOut: "Выйти",
+    signInFailed: "Не удалось войти через GitHub. Попробуйте ещё раз.",
+    resumeSaved:
+      "Резюме сохраняется в вашем аккаунте в зашифрованном виде. Видите его только вы. Навыки ищутся в этом браузере.",
+    saveFailed: "Не удалось сохранить. Войдите заново и повторите.",
+    deleteData: "Удалить мои данные",
+    deleteConfirm: "Будут удалены аккаунт, навыки и сохранённое резюме. Отменить нельзя.",
+    deleteYes: "Удалить всё",
+    deleteNo: "Оставить",
   },
   topMissing: {
     title: "Навыки, которых не хватает",

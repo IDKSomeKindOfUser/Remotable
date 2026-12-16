@@ -57,6 +57,13 @@
       "when": 1797414661990,
       "tag": "0007_robust_slyde",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797449323096,
+      "tag": "0008_accounts",
+      "breakpoints": true
     }
   ]
 }

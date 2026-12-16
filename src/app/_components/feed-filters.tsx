@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { Verdict } from "@/jobs/verdict";
 import { countryOptions } from "./countries";
-import { SkillsEditor } from "./skills-editor";
+import { type SkillsAccount, SkillsEditor } from "./skills-editor";
 
 const VERDICT_OPTIONS: Verdict[] = ["fit", "maybe", "no"];
 
@@ -16,6 +16,8 @@ type Props = {
   seniority: string[];
   skills: string[];
   minSalary?: number | null;
+  /** The signed-in user's resume and account actions. */
+  account?: SkillsAccount;
   /** Extra sidebar content that folds into the panel on phones. */
   children?: ReactNode;
 };
@@ -30,6 +32,7 @@ export function FeedFilters({
   seniority,
   skills,
   minSalary,
+  account,
   children,
 }: Props) {
   const t = messages(lang);
@@ -104,7 +107,7 @@ export function FeedFilters({
 
         <div className="fgroup">
           <span className="flabel">{t.filters.yourSkills}</span>
-          <SkillsEditor lang={lang} skills={skills} />
+          <SkillsEditor lang={lang} skills={skills} account={account} />
         </div>
 
         {children}

@@ -22,12 +22,28 @@ function merge(current: string[], found: string[]): { skills: string[]; added: n
   return { skills: [...current, ...added], added: added.length };
 }
 
+/** Present when the visitor is signed in: the saved resume and the account actions. */
+export type SkillsAccount = {
+  resume: string | null;
+  onSave: (profile: { skills: string[]; resume: string | null }) => Promise<boolean>;
+  onDelete: () => Promise<void>;
+};
+
 /**
  * The visitor's skills with an "Edit skills" dialog. Skills come from a pasted
- * resume, a PDF or one by one. The resume is read in the browser; only the
- * skill names are saved, in a cookie the page reads on the server.
+ * resume, a PDF or one by one. The resume is read in the browser. Skill names
+ * are saved in a cookie the page reads on the server; a signed-in user also
+ * saves skills and the resume text to the account.
  */
-export function SkillsEditor({ lang, skills }: { lang: Lang; skills: string[] }) {
+export function SkillsEditor({
+  lang,
+  skills,
+  account,
+}: {
+  lang: Lang;
+  skills: string[];
+  account?: SkillsAccount;
+}) {
   const t = messages(lang);
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -37,6 +53,8 @@ export function SkillsEditor({ lang, skills }: { lang: Lang; skills: string[] })
   const [skillInput, setSkillInput] = useState("");
   const [status, setStatus] = useState("");
   const [reading, setReading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const ids = useId();
 
   useEffect(() => setMounted(true), []);
@@ -61,7 +79,8 @@ export function SkillsEditor({ lang, skills }: { lang: Lang; skills: string[] })
 
   const open = () => {
     setDraft(skills);
-    setResume("");
+    setResume(account?.resume ?? "");
+    setConfirmDelete(false);
     setSkillInput("");
     setStatus("");
     dialogRef.current?.showModal();
@@ -101,6 +120,7 @@ export function SkillsEditor({ lang, skills }: { lang: Lang; skills: string[] })
       if (text === "") {
         setStatus(t.skills.pdfNoText);
       } else {
+        if (account) setResume(text);
         addFound(skillsFromResume(text), t.skills.wherePdf);
       }
     } catch {
@@ -110,8 +130,28 @@ export function SkillsEditor({ lang, skills }: { lang: Lang; skills: string[] })
     }
   };
 
-  const save = () => {
+  const save = async () => {
+    if (account) {
+      setSaving(true);
+      const saved = await account
+        .onSave({ skills: draft, resume: resume.trim() === "" ? null : resume })
+        .catch(() => false);
+      setSaving(false);
+      if (!saved) {
+        setStatus(t.account.saveFailed);
+        return;
+      }
+    }
     saveSkills(draft);
+    close();
+    router.refresh();
+  };
+
+  const deleteData = async () => {
+    if (!account) return;
+    setSaving(true);
+    await account.onDelete();
+    setSaving(false);
     close();
     router.refresh();
   };
@@ -212,8 +252,35 @@ export function SkillsEditor({ lang, skills }: { lang: Lang; skills: string[] })
             />
           </label>
         </div>
-        <p className="helper">{t.skills.privacy}</p>
+        <p className="helper">{account ? t.account.resumeSaved : t.skills.privacy}</p>
       </div>
+
+      {account &&
+        (confirmDelete ? (
+          <div className="skills-delete">
+            <p className="helper">{t.account.deleteConfirm}</p>
+            <div className="skills-row">
+              <button className="btn-danger" type="button" disabled={saving} onClick={deleteData}>
+                {t.account.deleteYes}
+              </button>
+              <button
+                className="btn-secondary"
+                type="button"
+                onClick={() => setConfirmDelete(false)}
+              >
+                {t.account.deleteNo}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            className="linkbtn linkbtn-danger"
+            type="button"
+            onClick={() => setConfirmDelete(true)}
+          >
+            {t.account.deleteData}
+          </button>
+        ))}
 
       <output className="skills-status">{status}</output>
 
@@ -221,7 +288,7 @@ export function SkillsEditor({ lang, skills }: { lang: Lang; skills: string[] })
         <button className="btn-secondary" type="button" onClick={close}>
           {t.skills.cancel}
         </button>
-        <button className="btn-primary" type="button" onClick={save}>
+        <button className="btn-primary" type="button" disabled={saving} onClick={save}>
           {t.skills.save}
         </button>
       </div>

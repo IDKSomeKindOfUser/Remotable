@@ -1363,3 +1363,90 @@ html[data-theme="dark"] .theme-sun {
 .lang-toggle + .theme-toggle {
   margin-left: 0;
 }
+
+/* Account */
+
+.account,
+.account-signin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  margin-right: 8px;
+  min-width: 0;
+}
+
+.account + .lang-toggle,
+.account-signin + .lang-toggle {
+  margin-left: 0;
+}
+
+.account-signin,
+.account-signout {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in oklab, var(--band-ink) 25%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: var(--band-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.account-signin:hover,
+.account-signout:hover {
+  border-color: var(--band-ink);
+}
+
+.account-login {
+  overflow: hidden;
+  max-width: 16ch;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-error {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  color: var(--no-ink);
+  font-size: 14px;
+}
+
+.linkbtn-danger {
+  color: var(--no-ink);
+  text-decoration-color: var(--no-ink);
+}
+
+.skills-delete {
+  margin-top: 12px;
+}
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--no-ink);
+  color: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn-danger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 719px) {
+  .account-login {
+    display: none;
+  }
+}

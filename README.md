@@ -4,7 +4,7 @@ Remote tech jobs from boards around the world, checked against your own stack.
 
 I made it for developers outside the US and EU. Too many "remote" jobs turn out to be US-only once you read the whole posting, and skimming fifty of them a day to find that out gets old.
 
-Pick your country and the skills you have. Every job gets one of three verdicts, "You fit", "Worth a try" or "Not a fit", with the matching and missing skills shown next to it. A job that does not hire in your country is always "Not a fit", however good the skill match is. No account is needed: your skills are kept in a cookie and the filters in the page address.
+Pick your country and the skills you have. Every job gets one of three verdicts, "You fit", "Worth a try" or "Not a fit", with the matching and missing skills shown next to it. A job that does not hire in your country is always "Not a fit", however good the skill match is. No account is needed: your skills are kept in a cookie and the filters in the page address. Signing in with GitHub is optional and keeps your skills on any device.
 
 The site is in English and Russian, with a light and a dark theme.
 
@@ -17,7 +17,7 @@ The site is in English and Russian, with a light and a dark theme.
 
 There is no language model in the loop yet. Everything above is rules and a catalog, so the same job always gets the same verdict.
 
-You can also paste your resume or drop a PDF to fill in your skills. It is read in the browser and never sent to the server.
+You can also paste your resume or drop a PDF to fill in your skills. Without an account the text is read in the browser and never sent to the server. If you are signed in, the site saves the resume text with your skills so you don't have to paste it again. It is encrypted with AES-256-GCM before it reaches the database, and only your own session can read it back. "Delete my data" in the skills dialog removes the account, the skills and the resume in one go.
 
 ## Sources
 
@@ -40,6 +40,8 @@ npm run dev       # http://localhost:3000
 ```
 
 Without `DATABASE_URL` the app uses PGlite, an in-process Postgres stored in `.data/`, so no database server is needed. With `DATABASE_URL` set, both the collector and the site use that server. Only the collector creates or changes tables.
+
+Sign-in stays off until three variables are set: `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` from a GitHub OAuth App, and `RESUME_KEY`, 32 random bytes in base64 (`openssl rand -base64 32`). The OAuth App's callback URL is `<site>/auth/github/callback`, so local development needs a second app pointing at `http://localhost:3000/auth/github/callback`. If `RESUME_KEY` changes, resumes saved with the old key can no longer be read.
 
 ```sh
 npm test          # Vitest, on saved responses from every source, no network

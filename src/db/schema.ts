@@ -1,4 +1,5 @@
 import {
+  bigint,
   boolean,
   doublePrecision,
   index,
@@ -92,4 +93,35 @@ export const jobModelSkills = pgTable("job_model_skills", {
     .primaryKey()
     .references(() => jobs.id, { onDelete: "cascade" }),
   skills: jsonb().$type<FoundSkill[]>().notNull(),
+});
+
+/** A person who signed in with GitHub. */
+export const users = pgTable("users", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  githubId: bigint("github_id", { mode: "number" }).notNull().unique(),
+  login: text().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    /** SHA-256 of the cookie token, so a leaked table does not sign anyone in. */
+    id: text().primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index("sessions_user_id").on(table.userId)],
+);
+
+/** The user's skills and resume. The resume is encrypted with RESUME_KEY. */
+export const profiles = pgTable("profiles", {
+  userId: integer("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  skills: text().array().notNull(),
+  resume: text(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
