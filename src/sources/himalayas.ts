@@ -3,6 +3,7 @@ import { countryCode } from "@/jobs/countries";
 import type { Job, JobLocation } from "@/jobs/job";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
+import { levelsFromSourceList } from "./level";
 import type { FetchText } from "./source";
 
 // Search by country also returns jobs open to the whole world.
@@ -88,7 +89,7 @@ export function toJob(job: HimalayasJob): Job {
     company: job.companyName,
     description: htmlToText(job.description),
     location: toLocation(job.locationRestrictions),
-    seniority: job.seniority,
+    seniority: levelsFromSourceList(job.seniority),
     salary:
       hasSalary && job.currency && job.salaryPeriod
         ? {

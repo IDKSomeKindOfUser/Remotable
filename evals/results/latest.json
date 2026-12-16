@@ -8,7 +8,7 @@
     "skillsFlag": 0.7467532467532467,
     "salaryExact": 1,
     "salaryInvented": 0,
-    "levelExact": 0.8529411764705882,
+    "levelExact": 0.9117647058823529,
     "locationExact": 0.8823529411764706,
     "kgExact": 0.9411764705882353,
     "kgFalseYes": 1,
@@ -16,18 +16,6 @@
     "verdictFalseMatch": 0
   },
   "mismatches": [
-    {
-      "id": "himalayas-1",
-      "field": "level",
-      "expected": "Mid",
-      "got": "Mid-level"
-    },
-    {
-      "id": "himalayas-2",
-      "field": "level",
-      "expected": "Mid, Senior",
-      "got": "Mid-level, Senior"
-    },
     {
       "id": "himalayas-4",
       "field": "skills",

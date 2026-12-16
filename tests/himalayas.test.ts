@@ -20,7 +20,7 @@ test("a job is converted to the common format", async () => {
     description:
       "Please note that we are unable to consider applications from candidates based in France, Italy, or Germany for this r",
     location: { kind: "countries", countries: ["AF", "KG", "TR"] },
-    seniority: ["Mid-level"],
+    seniority: ["Mid"],
     salary: { min: 185000, max: 261000, currency: "USD", period: "annual" },
     publishedAt: new Date("2026-12-09T21:11:14Z"),
     expiresAt: new Date("2027-02-07T21:11:12Z"),

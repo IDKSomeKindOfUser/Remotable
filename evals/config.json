@@ -4,7 +4,7 @@
     "skillsRecall": 0.93,
     "skillsFlag": 0.71,
     "salaryExact": 0.97,
-    "levelExact": 0.82,
+    "levelExact": 0.88,
     "locationExact": 0.85,
     "kgExact": 0.91,
     "verdictSame": 0.91
