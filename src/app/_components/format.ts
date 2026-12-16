@@ -66,7 +66,7 @@ export function locationText(location: JobLocation, lang: Lang = "en"): string {
     if (location.kind === "unknown" || location.countries.length === 0) return "Место не указано";
     if (location.countries.length === 1) {
       const [code] = location.countries;
-      return countryName(code, "ru") ?? code;
+      if (code !== undefined) return countryName(code, "ru") ?? code;
     }
     const count = location.countries.length;
     return `${count} ${pluralRu(count, "страна", "страны", "стран")}`;
@@ -76,7 +76,7 @@ export function locationText(location: JobLocation, lang: Lang = "en"): string {
   if (location.kind === "unknown" || location.countries.length === 0) return "Location not stated";
   if (location.countries.length === 1) {
     const [code] = location.countries;
-    return countryName(code) ?? code;
+    if (code !== undefined) return countryName(code) ?? code;
   }
   return `${location.countries.length} countries`;
 }

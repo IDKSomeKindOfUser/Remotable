@@ -93,10 +93,14 @@ export function fromRemoteit(post: Message): Job | null {
   const firstLine = post.text.split("\n")[0] ?? "";
   const match = /^(.+?)\s*\|\s*(.+?)\s*\|\s*(.+)$/.exec(firstLine);
   if (!match) return null;
-  const title = match[1].trim();
+  const [, rawTitle, rawLocation, rawCompany] = match;
+  if (rawTitle === undefined || rawLocation === undefined || rawCompany === undefined) return null;
+  const title = rawTitle.trim();
   if (!isTechTitle(title)) return null;
-  const company = match[3].split(/\s+#|\s+https?:\/\//)[0].trim();
-  return build(post, title, company, toLocation(match[2].trim()));
+  const [companyPart] = rawCompany.split(/\s+#|\s+https?:\/\//);
+  if (companyPart === undefined) return null;
+  const company = companyPart.trim();
+  return build(post, title, company, toLocation(rawLocation.trim()));
 }
 
 /** @remotejobss posts have a "JOB OPPORTUNITY" card and an "Apply Now" button. */

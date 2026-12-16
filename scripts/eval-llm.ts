@@ -94,8 +94,10 @@ const ratioKeys: (keyof EvalSummary)[] = [
 ];
 const countKeys: (keyof EvalSummary)[] = ["salaryInvented", "kgFalseYes", "verdictFalseMatch"];
 
+type VariantName = "model" | "hybrid";
+
 const variants: {
-  name: string;
+  name: VariantName;
   build: (model: ProgramAnswer | null, rules: ProgramAnswer) => ProgramAnswer | null;
 }[] = [
   { name: "model", build: (answer) => answer },
@@ -107,7 +109,7 @@ const variants: {
 ];
 
 const safeModel = model.replace(/[^\w.-]+/g, "_");
-const perRun: Record<string, { summary: EvalSummary; broken: number }[]> = {
+const perRun: Record<VariantName, { summary: EvalSummary; broken: number }[]> = {
   model: [],
   hybrid: [],
 };
@@ -119,7 +121,8 @@ for (let run = 1; run <= runs; run += 1) {
     ? JSON.parse(readFileSync(file, "utf8"))
     : {};
   for (const [index, record] of chosen.entries()) {
-    if (cache[record.id] !== undefined && cache[record.id].error === undefined) continue;
+    const cached = cache[record.id];
+    if (cached !== undefined && cached.error === undefined) continue;
     const result = await ask(buildMessages(record.input));
     cache[record.id] = result;
     writeFileSync(file, JSON.stringify(cache, null, 2));
@@ -129,13 +132,20 @@ for (let run = 1; run <= runs; run += 1) {
     );
     await sleep(provider.gapMs);
   }
-  for (const record of chosen) times.push(cache[record.id].ms);
+  for (const record of chosen) {
+    const cached = cache[record.id];
+    if (cached === undefined) continue;
+    times.push(cached.ms);
+  }
 
   const ids = new Set(chosen.map((record) => record.id));
   const subset = records.filter((record) => ids.has(record.id));
   for (const variant of variants) {
-    const answerFor: AnswerFor = (record, rules) =>
-      variant.build(parseModelReply(cache[record.id].reply), rules);
+    const answerFor: AnswerFor = (record, rules) => {
+      const cached = cache[record.id];
+      if (cached === undefined) return null;
+      return variant.build(parseModelReply(cached.reply), rules);
+    };
     const result = runEvalWith(subset, part, answerFor);
     perRun[variant.name].push({ summary: result.summary, broken: result.broken });
   }

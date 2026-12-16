@@ -10,6 +10,7 @@ export function brandColor(rgba: Uint8Array): string | null {
     const g = rgba[i + 1];
     const b = rgba[i + 2];
     const a = rgba[i + 3];
+    if (r === undefined || g === undefined || b === undefined || a === undefined) continue;
     if (a < 128) continue;
     counted += 1;
     if (Math.max(r, g, b) - Math.min(r, g, b) < 40) continue;

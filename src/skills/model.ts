@@ -103,14 +103,13 @@ export async function updateModelSkills(db: Database, options: ModelOptions): Pr
   let lastError = "";
   let stopped: string | null = null;
 
-  for (let i = 0; i < rows.length; i += 1) {
+  for (const [i, job] of rows.entries()) {
     if (i > 0 && pauseMs > 0) await sleep(pauseMs);
     if (Date.now() - started >= budgetMs) {
       stopped = "budget spent";
       break;
     }
 
-    const job = rows[i];
     asked += 1;
     const reply = await ask(fetchFn, job, timeoutMs);
 
