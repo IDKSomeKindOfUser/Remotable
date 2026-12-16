@@ -2,9 +2,17 @@
 
 import { FileUp, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useId, useRef, useState } from "react";
+import { type DragEvent, type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { type Lang, messages } from "@/i18n/messages";
+import {
+  ABOUT_MAX,
+  clearDetails,
+  EMPTY_DETAILS,
+  readDetails,
+  writeDetails,
+} from "@/letters/details";
+import type { LetterProfile } from "@/letters/template";
 import { SKILLS } from "@/skills/catalog";
 import { normalizeSkill } from "@/skills/normalize";
 import { skillsFromResume } from "@/skills/resume";
@@ -25,7 +33,12 @@ function merge(current: string[], found: string[]): { skills: string[]; added: n
 /** Present when the visitor is signed in: the saved resume and the account actions. */
 export type SkillsAccount = {
   resume: string | null;
-  onSave: (profile: { skills: string[]; resume: string | null }) => Promise<boolean>;
+  details?: LetterProfile;
+  onSave: (profile: {
+    skills: string[];
+    resume: string | null;
+    details?: LetterProfile;
+  }) => Promise<boolean>;
   onDelete: () => Promise<void>;
 };
 
@@ -50,6 +63,7 @@ export function SkillsEditor({
   const [mounted, setMounted] = useState(false);
   const [draft, setDraft] = useState(skills);
   const [resume, setResume] = useState("");
+  const [fields, setFields] = useState<LetterProfile>(EMPTY_DETAILS);
   const [skillInput, setSkillInput] = useState("");
   const [status, setStatus] = useState("");
   const [reading, setReading] = useState(false);
@@ -80,6 +94,7 @@ export function SkillsEditor({
   const open = () => {
     setDraft(skills);
     setResume(account?.resume ?? "");
+    setFields(account?.details ?? readDetails());
     setConfirmDelete(false);
     setSkillInput("");
     setStatus("");
@@ -133,14 +148,27 @@ export function SkillsEditor({
   const save = async () => {
     if (account) {
       setSaving(true);
+      const hasDetails =
+        account.details !== undefined ||
+        fields.name.trim() !== "" ||
+        fields.about.trim() !== "" ||
+        fields.github.trim() !== "" ||
+        fields.portfolio.trim() !== "";
       const saved = await account
-        .onSave({ skills: draft, resume: resume.trim() === "" ? null : resume })
+        .onSave({
+          skills: draft,
+          resume: resume.trim() === "" ? null : resume,
+          ...(hasDetails ? { details: fields } : {}),
+        })
         .catch(() => false);
       setSaving(false);
       if (!saved) {
         setStatus(t.account.saveFailed);
         return;
       }
+      clearDetails();
+    } else {
+      writeDetails(fields);
     }
     saveSkills(draft);
     close();
@@ -151,9 +179,32 @@ export function SkillsEditor({
     if (!account) return;
     setSaving(true);
     await account.onDelete();
+    clearDetails();
     setSaving(false);
     close();
     router.refresh();
+  };
+
+  const setField = (key: keyof LetterProfile, value: string) => {
+    setFields((current) => ({ ...current, [key]: value }));
+  };
+
+  const onDragOver = (event: DragEvent<HTMLDialogElement>) => {
+    const transfer = event.dataTransfer;
+    const types = transfer ? Array.from(transfer.types ?? []) : [];
+    if (types.includes("Files") || (transfer?.files?.length ?? 0) > 0) event.preventDefault();
+  };
+
+  const onDrop = (event: DragEvent<HTMLDialogElement>) => {
+    event.preventDefault();
+    const file = event.dataTransfer?.files?.[0];
+    if (file === undefined || reading) return;
+    const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+    if (!isPdf) {
+      setStatus(t.skills.pdfNotPdf);
+      return;
+    }
+    void readPdf(file);
   };
 
   const dialog = (
@@ -161,6 +212,8 @@ export function SkillsEditor({
       ref={dialogRef}
       className="skills-dialog"
       aria-labelledby={`${ids}-title`}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
       {...{ closedby: "any" }}
     >
       <div className="skills-dialog-head">
@@ -252,8 +305,64 @@ export function SkillsEditor({
             />
           </label>
         </div>
+        <p className="helper">{t.skills.dropHint}</p>
         <p className="helper">{account ? t.account.resumeSaved : t.skills.privacy}</p>
       </div>
+
+      <fieldset className="skills-details">
+        <legend className="skills-section-title">{t.skills.forCoverLetters}</legend>
+        <div className="skills-field">
+          <label className="flabel" htmlFor={`${ids}-name`}>
+            {t.skills.letterName}
+          </label>
+          <input
+            className="text-input"
+            id={`${ids}-name`}
+            value={fields.name}
+            maxLength={100}
+            autoComplete="name"
+            onChange={(event) => setField("name", event.target.value)}
+          />
+        </div>
+        <div className="skills-field">
+          <label className="flabel" htmlFor={`${ids}-about`}>
+            {t.skills.letterAbout}
+          </label>
+          <textarea
+            className="textarea"
+            id={`${ids}-about`}
+            value={fields.about}
+            maxLength={ABOUT_MAX}
+            rows={3}
+            onChange={(event) => setField("about", event.target.value)}
+          />
+        </div>
+        <div className="skills-field">
+          <label className="flabel" htmlFor={`${ids}-github`}>
+            {t.skills.letterGithub}
+          </label>
+          <input
+            className="text-input"
+            id={`${ids}-github`}
+            value={fields.github}
+            maxLength={200}
+            onChange={(event) => setField("github", event.target.value)}
+          />
+        </div>
+        <div className="skills-field">
+          <label className="flabel" htmlFor={`${ids}-portfolio`}>
+            {t.skills.letterPortfolio}
+          </label>
+          <input
+            className="text-input"
+            id={`${ids}-portfolio`}
+            value={fields.portfolio}
+            maxLength={200}
+            onChange={(event) => setField("portfolio", event.target.value)}
+          />
+        </div>
+        <p className="helper">{account ? t.skills.detailsAccount : t.skills.detailsVisitor}</p>
+      </fieldset>
 
       {account &&
         (confirmDelete ? (

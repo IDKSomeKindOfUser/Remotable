@@ -116,12 +116,14 @@ export const sessions = pgTable(
   (table) => [index("sessions_user_id").on(table.userId)],
 );
 
-/** The user's skills and resume. The resume is encrypted with RESUME_KEY. */
+/** The user's skills, resume and letter details. The resume and details are encrypted with RESUME_KEY. */
 export const profiles = pgTable("profiles", {
   userId: integer("user_id")
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   skills: text().array().notNull(),
   resume: text(),
+  /** JSON of LetterProfile, encrypted. */
+  details: text(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -527,6 +527,7 @@ legend {
   border-radius: 16px;
   background: var(--surface);
   color: var(--ink);
+  overflow-y: auto;
   overscroll-behavior: contain;
 }
 
@@ -590,6 +591,33 @@ legend {
 
 .skills-resume {
   margin-top: 20px;
+}
+
+.skills-details {
+  min-width: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.skills-section-title {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.skills-field {
+  margin-top: 12px;
+}
+
+.skills-field .flabel {
+  margin-bottom: 6px;
+}
+
+.skills-field .textarea {
+  margin-bottom: 0;
 }
 
 .textarea {
@@ -1269,6 +1297,25 @@ body:has(dialog.drawer[open]) {
   margin-top: 8px;
   font-size: 14px;
   color: var(--ink);
+}
+
+.drawer-letter > .btn-secondary {
+  margin-top: 10px;
+}
+
+.drawer-letter-box {
+  margin-top: 12px;
+}
+
+.drawer-letter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.drawer-letter-actions .helper {
+  margin-top: 0;
 }
 
 @media (max-width: 719px) {

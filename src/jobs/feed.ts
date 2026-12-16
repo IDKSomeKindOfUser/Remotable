@@ -1,4 +1,4 @@
-import { desc, eq, getTableColumns } from "drizzle-orm";
+import { and, desc, eq, getTableColumns } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { jobs as jobsTable, logoColors } from "@/db/schema";
 import type { FoundSkill } from "@/skills/extract";
@@ -190,6 +190,20 @@ export function buildFeed(
 
 function jobKey(source: string, externalId: string): string {
   return `${source}\u0000${externalId}`;
+}
+
+/** The description of one stored job, or null when it is not found. */
+export async function jobDescription(
+  db: Database,
+  source: Job["source"],
+  externalId: string,
+): Promise<string | null> {
+  const [row] = await db
+    .select({ description: jobsTable.description })
+    .from(jobsTable)
+    .where(and(eq(jobsTable.source, source), eq(jobsTable.externalId, externalId)))
+    .limit(1);
+  return row?.description ?? null;
 }
 
 /** Reads every stored job together with the skills found in it. */

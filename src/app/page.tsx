@@ -9,6 +9,7 @@ import { LANG_COOKIE, type Lang, messages, parseLang } from "@/i18n/messages";
 import { buildFeed } from "@/jobs/feed";
 import { cachedFeedJobs } from "@/jobs/feed-cache";
 import type { Verdict } from "@/jobs/verdict";
+import { EMPTY_DETAILS } from "@/letters/details";
 import { parseUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
 import { AccountControls } from "./_components/account-controls";
 import { countryName } from "./_components/countries";
@@ -20,7 +21,12 @@ import { LangToggle } from "./_components/lang-toggle";
 import { SkillsEditor } from "./_components/skills-editor";
 import { ThemeToggle } from "./_components/theme-toggle";
 import { TopMissing } from "./_components/top-missing";
-import { deleteAccountAction, saveProfileAction, signOutAction } from "./actions";
+import {
+  deleteAccountAction,
+  jobDescriptionAction,
+  saveProfileAction,
+  signOutAction,
+} from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -99,6 +105,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const skillsAccount = account
     ? {
         resume: account.profile.resume,
+        details: account.profile.details,
         onSave: saveProfileAction,
         onDelete: deleteAccountAction,
       }
@@ -215,7 +222,13 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
               {feed.items.length > 0 ? (
                 <>
-                  <JobList items={shown} country={country} lang={lang} />
+                  <JobList
+                    items={shown}
+                    country={country}
+                    lang={lang}
+                    details={account ? (account.profile.details ?? EMPTY_DETAILS) : undefined}
+                    loadDescription={jobDescriptionAction}
+                  />
                   {pages > 1 && (
                     <nav className="pager" aria-label={t.page.pagesLabel}>
                       {page > 1 && <a href={pageHref(params, page - 1)}>{t.page.previous}</a>}

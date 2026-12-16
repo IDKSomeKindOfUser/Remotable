@@ -1,11 +1,34 @@
 import { eq, sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { profiles, users } from "@/db/schema";
+import type { LetterProfile } from "@/letters/template";
 import { canonical } from "@/skills/user-skills";
 import { decryptText, encryptText } from "./crypto";
 import { validateSession } from "./session";
 
-export type Profile = { skills: string[]; resume: string | null };
+export type Profile = { skills: string[]; resume: string | null; details?: LetterProfile };
+
+function readDetails(value: string, key: Buffer): LetterProfile {
+  const parsed: unknown = JSON.parse(decryptText(value, key));
+  const data =
+    parsed !== null && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
+  const text = (field: unknown) => (typeof field === "string" ? field : "");
+  return {
+    name: text(data.name),
+    about: text(data.about),
+    github: text(data.github),
+    portfolio: text(data.portfolio),
+  };
+}
+
+function cleanDetails(details: LetterProfile): LetterProfile {
+  return {
+    name: details.name.trim(),
+    about: details.about.trim(),
+    github: details.github.trim(),
+    portfolio: details.portfolio.trim(),
+  };
+}
 
 /** The user for a GitHub account, created on the first sign-in. The login follows renames. */
 export async function upsertGithubUser(
@@ -47,13 +70,12 @@ export async function profileForSession(
   const session = await validateSession(db, token);
   if (session === null) return null;
   const [row] = await db.select().from(profiles).where(eq(profiles.userId, session.userId));
-  return {
-    login: session.login,
-    profile: {
-      skills: row?.skills ?? [],
-      resume: row?.resume ? decryptText(row.resume, key) : null,
-    },
+  const profile: Profile = {
+    skills: row?.skills ?? [],
+    resume: row?.resume ? decryptText(row.resume, key) : null,
   };
+  if (row?.details) profile.details = readDetails(row.details, key);
+  return { login: session.login, profile };
 }
 
 /** Replaces the signed-in user's skills and resume. False without a valid session. */
@@ -66,10 +88,19 @@ export async function saveProfileForSession(
   const session = await validateSession(db, token);
   if (session === null) return false;
   const text = profile.resume?.trim() ?? "";
-  const values = {
+  const values: { skills: string[]; resume: string | null; details?: string | null } = {
     skills: canonical(profile.skills),
     resume: text === "" ? null : encryptText(text, key),
   };
+  if (profile.details !== undefined) {
+    const cleaned = cleanDetails(profile.details);
+    const blank =
+      cleaned.name === "" &&
+      cleaned.about === "" &&
+      cleaned.github === "" &&
+      cleaned.portfolio === "";
+    values.details = blank ? null : encryptText(JSON.stringify(cleaned), key);
+  }
   await db
     .insert(profiles)
     .values({ userId: session.userId, ...values })

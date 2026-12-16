@@ -6,11 +6,27 @@ import { deleteAccountForSession, saveProfileForSession } from "@/account/profil
 import { deleteSession, SESSION_COOKIE } from "@/account/session";
 import { accountSettings } from "@/account/settings";
 import { sharedDatabase } from "@/db/client";
+import { sourceEnum } from "@/db/schema";
+import { jobDescription } from "@/jobs/feed";
+import { ABOUT_MAX } from "@/letters/details";
 import { USER_SKILLS_COOKIE } from "@/skills/user-skills";
+
+const letterDetails = z.object({
+  name: z.string().max(100),
+  about: z.string().max(ABOUT_MAX),
+  github: z.string().max(200),
+  portfolio: z.string().max(200),
+});
 
 const profileInput = z.object({
   skills: z.array(z.string().max(80)).max(300),
   resume: z.string().max(100_000).nullable(),
+  details: letterDetails.optional(),
+});
+
+const jobRefInput = z.object({
+  source: z.enum(sourceEnum.enumValues),
+  externalId: z.string().min(1).max(200),
 });
 
 /** Saves the signed-in user's skills and resume. False when not signed in or the input is wrong. */
@@ -20,6 +36,16 @@ export async function saveProfileAction(input: unknown): Promise<boolean> {
   if (settings === null || !parsed.success) return false;
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   return saveProfileForSession(await sharedDatabase(), token, parsed.data, settings.key);
+}
+
+/** The posting text of one stored job for the cover letter, or null when the request is wrong. */
+export async function jobDescriptionAction(
+  source: unknown,
+  externalId: unknown,
+): Promise<string | null> {
+  const parsed = jobRefInput.safeParse({ source, externalId });
+  if (!parsed.success) return null;
+  return jobDescription(await sharedDatabase(), parsed.data.source, parsed.data.externalId);
 }
 
 /** Ends the session and forgets the skills in this browser, so the next visitor starts clean. */

@@ -11,9 +11,11 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
+import { readDetails } from "@/letters/details";
+import { type LetterProfile, templateLetter } from "@/letters/template";
 import { countryName } from "./countries";
 import {
   companyInitial,
@@ -25,7 +27,16 @@ import {
 } from "./format";
 import { VERDICT_ICONS } from "./job-card";
 
-type Props = { item: FeedItem | null; country: string; lang: Lang; onClose: () => void };
+type Props = {
+  item: FeedItem | null;
+  country: string;
+  lang: Lang;
+  onClose: () => void;
+  /** The signed-in user's details; absent for a visitor who keeps them in the browser. */
+  details?: LetterProfile;
+  /** Loads the posting text so the letter can repeat an anti-spam word. */
+  loadDescription?: (source: string, externalId: string) => Promise<string | null>;
+};
 
 type Group = { heading: string; skills: string[]; mode: "fit" | "miss" | "opt" };
 
@@ -35,15 +46,61 @@ function VerdictBody({
   lang,
   titleId,
   close,
+  details,
+  loadDescription,
 }: {
   item: FeedItem;
   country: string;
   lang: Lang;
   titleId: string;
   close: () => void;
+  details?: LetterProfile;
+  loadDescription?: (source: string, externalId: string) => Promise<string | null>;
 }) {
   const { job, result } = item;
   const t = messages(lang);
+  const letterId = useId();
+  const [letter, setLetter] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [copyNotice, setCopyNotice] = useState("");
+
+  const writeLetter = async () => {
+    setLoading(true);
+    setLoadFailed(false);
+    setCopyNotice("");
+    let description: string | undefined;
+    if (loadDescription !== undefined) {
+      try {
+        description = (await loadDescription(job.source, job.externalId)) ?? undefined;
+      } catch {
+        setLoadFailed(true);
+      }
+    }
+    const profile = details ?? readDetails();
+    setLetter(
+      templateLetter({
+        title: job.title,
+        company: job.company,
+        matched: result.matched,
+        missingRequired: result.missingRequired,
+        country: countryName(country, "en"),
+        profile,
+        description,
+      }),
+    );
+    setLoading(false);
+  };
+
+  const copyLetter = async () => {
+    if (letter === null) return;
+    try {
+      await navigator.clipboard.writeText(letter);
+      setCopyNotice(t.drawer.copied);
+    } catch {
+      setCopyNotice(t.drawer.copyFailed);
+    }
+  };
   const Icon = VERDICT_ICONS[result.verdict];
   const label = t.card[result.verdict];
   const salary = salaryText(job.salary, lang);
@@ -137,12 +194,49 @@ function VerdictBody({
             </p>
           )}
         </section>
+
+        <section className="drawer-group drawer-letter">
+          <h3>{t.drawer.coverLetter}</h3>
+          <button
+            className="btn-secondary"
+            type="button"
+            disabled={loading}
+            onClick={() => void writeLetter()}
+          >
+            {t.drawer.coverLetter}
+          </button>
+          {loadFailed && (
+            <p className="helper" role="alert">
+              {t.drawer.letterLoadFailed}
+            </p>
+          )}
+          {letter !== null && (
+            <div className="drawer-letter-box">
+              <label className="flabel" htmlFor={letterId}>
+                {t.drawer.letterText}
+              </label>
+              <textarea
+                className="textarea"
+                id={letterId}
+                value={letter}
+                rows={12}
+                onChange={(event) => setLetter(event.target.value)}
+              />
+              <div className="drawer-letter-actions">
+                <button className="btn-secondary" type="button" onClick={() => void copyLetter()}>
+                  {t.drawer.copyLetter}
+                </button>
+                <output className="helper">{copyNotice}</output>
+              </div>
+            </div>
+          )}
+        </section>
       </div>
     </>
   );
 }
 
-export function VerdictDrawer({ item, country, lang, onClose }: Props) {
+export function VerdictDrawer({ item, country, lang, onClose, details, loadDescription }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -192,7 +286,16 @@ export function VerdictDrawer({ item, country, lang, onClose }: Props) {
       {...{ closedby: "any" }}
     >
       {item !== null && (
-        <VerdictBody item={item} country={country} lang={lang} titleId={titleId} close={close} />
+        <VerdictBody
+          key={`${item.job.source}-${item.job.externalId}`}
+          item={item}
+          country={country}
+          lang={lang}
+          titleId={titleId}
+          close={close}
+          details={details}
+          loadDescription={loadDescription}
+        />
       )}
     </dialog>
   );

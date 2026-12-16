@@ -64,6 +64,13 @@
       "when": 1797449323096,
       "tag": "0008_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797455054816,
+      "tag": "0009_letter_details",
+      "breakpoints": true
     }
   ]
 }
