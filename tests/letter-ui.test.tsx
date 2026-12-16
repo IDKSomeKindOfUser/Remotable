@@ -70,14 +70,14 @@ describe("letter details in the browser", () => {
     localStorage.setItem(DETAILS_KEY, JSON.stringify({ name: 5, about: "ok" }));
     expect(readDetails()).toEqual({ ...empty, about: "ok" });
 
-    vi.spyOn(localStorage, "getItem").mockImplementation(() => {
+    const blocked = () => {
       throw new Error("blocked");
-    });
-    vi.spyOn(localStorage, "setItem").mockImplementation(() => {
-      throw new Error("blocked");
-    });
+    };
+    // A stub, not a spy: restoreAllMocks leaves spies on happy-dom's localStorage in place.
+    vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked, removeItem: blocked });
     expect(readDetails()).toEqual(empty);
     expect(() => writeDetails(details)).not.toThrow();
+    vi.unstubAllGlobals();
   });
 });
 
