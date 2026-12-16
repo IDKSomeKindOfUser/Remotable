@@ -70,11 +70,17 @@ export async function profileForSession(
   const session = await validateSession(db, token);
   if (session === null) return null;
   const [row] = await db.select().from(profiles).where(eq(profiles.userId, session.userId));
-  const profile: Profile = {
-    skills: row?.skills ?? [],
-    resume: row?.resume ? decryptText(row.resume, key) : null,
-  };
-  if (row?.details) profile.details = readDetails(row.details, key);
+  const profile: Profile = { skills: row?.skills ?? [], resume: null };
+  // A changed RESUME_KEY makes the old fields unreadable. The user stays signed in and
+  // sees them empty; the stored data is left as is, so the old key brings it back.
+  try {
+    if (row?.resume) profile.resume = decryptText(row.resume, key);
+    if (row?.details) profile.details = readDetails(row.details, key);
+  } catch (error) {
+    console.error("Could not decrypt the profile; is RESUME_KEY the same as before?", error);
+    profile.resume = null;
+    delete profile.details;
+  }
   return { login: session.login, profile };
 }
 

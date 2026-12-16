@@ -71,6 +71,13 @@
       "when": 1797455054816,
       "tag": "0009_letter_details",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797464845982,
+      "tag": "0010_ai_requests",
+      "breakpoints": true
     }
   ]
 }

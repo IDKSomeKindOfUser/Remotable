@@ -127,3 +127,16 @@ export const profiles = pgTable("profiles", {
   details: text(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** One "Improve with AI" request, kept for a day to limit how often the model is asked. */
+export const aiRequests = pgTable(
+  "ai_requests",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("ai_requests_created_at").on(table.createdAt)],
+);

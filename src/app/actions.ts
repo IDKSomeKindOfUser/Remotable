@@ -3,11 +3,12 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { deleteAccountForSession, saveProfileForSession } from "@/account/profile";
-import { deleteSession, SESSION_COOKIE } from "@/account/session";
+import { deleteSession, SESSION_COOKIE, validateSession } from "@/account/session";
 import { accountSettings } from "@/account/settings";
 import { sharedDatabase } from "@/db/client";
 import { sourceEnum } from "@/db/schema";
 import { jobDescription } from "@/jobs/feed";
+import { takeAiRequest } from "@/letters/ai-limit";
 import { ABOUT_MAX } from "@/letters/details";
 import { improveForJob } from "@/letters/improve-job";
 import { USER_SKILLS_COOKIE } from "@/skills/user-skills";
@@ -49,9 +50,15 @@ export async function jobDescriptionAction(
   return jobDescription(await sharedDatabase(), parsed.data.source, parsed.data.externalId);
 }
 
-/** Asks the model for one extra paragraph of the cover letter. Null on bad input or failure. */
+/**
+ * Asks the model for one extra paragraph of the cover letter. Only for a signed-in user
+ * within the AI limits. Null without a session, over the limit, on bad input or failure.
+ */
 export async function improveLetterAction(input: unknown): Promise<string | null> {
-  return improveForJob(await sharedDatabase(), input, { fetch });
+  const db = await sharedDatabase();
+  const session = await validateSession(db, (await cookies()).get(SESSION_COOKIE)?.value);
+  if (session === null || !(await takeAiRequest(db, session.userId))) return null;
+  return improveForJob(db, input, { fetch });
 }
 
 /** Ends the session and forgets the skills in this browser, so the next visitor starts clean. */

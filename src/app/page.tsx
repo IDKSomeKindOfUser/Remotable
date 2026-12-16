@@ -230,7 +230,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                     lang={lang}
                     details={account ? (account.profile.details ?? EMPTY_DETAILS) : undefined}
                     loadDescription={jobDescriptionAction}
-                    improve={improveLetterAction}
+                    improve={account ? improveLetterAction : undefined}
                   />
                   {pages > 1 && (
                     <nav className="pager" aria-label={t.page.pagesLabel}>
