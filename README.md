@@ -39,7 +39,7 @@ npm run collect   # fills a local database in .data/pglite
 npm run dev       # http://localhost:3000
 ```
 
-Without `DATABASE_URL` the app uses PGlite, an in-process Postgres stored in `.data/`, so no database server is needed. With `DATABASE_URL` set, both the collector and the site use that server. Only the collector creates or changes tables.
+Without `DATABASE_URL` the app uses PGlite, an in-process Postgres stored in `.data/`, so no database server is needed. With `DATABASE_URL` set, both the collector and the site use that server. Only the collector and `scripts/migrate.ts` create or change tables.
 
 Sign-in stays off until three variables are set: `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` from a GitHub OAuth App, and `RESUME_KEY`, 32 random bytes in base64 (`openssl rand -base64 32`). The OAuth App's callback URL is `<site>/auth/github/callback`, so local development needs a second app pointing at `http://localhost:3000/auth/github/callback`. If `RESUME_KEY` changes, resumes saved with the old key can no longer be read.
 
@@ -102,6 +102,7 @@ The nightly collection does this now. It asks `nvidia/nemotron-3.5-super-vl:free
 
 - `.github/workflows/ci.yml` runs lint, typecheck, tests and `npm run eval -- --check` on every push to `main` and on pull requests.
 - `.github/workflows/collect.yml` collects jobs every day at 03:17 UTC and on demand. It needs the `DATABASE_URL` repository secret. A source that fails is listed in the run log and marks the run red; jobs from the other sources are still saved.
+- `.github/workflows/migrate.yml` applies new migrations to that database when a push to `main` changes `drizzle/`.
 
 ## License
 

@@ -1,0 +1,31 @@
+name: Migrate database
+
+# Applies new migrations right after a push, so the site does not wait for the nightly collection.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "drizzle/**"
+      - ".github/workflows/migrate.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: |
+          if [ -z "$DATABASE_URL" ]; then echo "The DATABASE_URL secret is missing"; exit 1; fi
+          npx tsx scripts/migrate.ts
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
