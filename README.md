@@ -47,9 +47,36 @@ npm run lint      # Biome
 npm run typecheck
 ```
 
+## Evals
+
+Unit tests only cover cases I thought of myself. To see how often the parser is wrong on real postings, `evals/jobs.json` holds 50 jobs, five from each source. I read every one in full and wrote down the right answer: skills, salary, level, countries and whether it is US-only. The labeling rules are in [evals/README.md](evals/README.md).
+
+```sh
+npm run eval              # the 34 jobs used for tuning, with a table of mismatches
+npm run eval -- --holdout # the other 16, only to check that nothing got worse
+npm run eval -- --check   # fails if a metric drops below its threshold
+```
+
+CI runs `--check` on every push. The thresholds are in `evals/config.json`. The 16 held-out jobs are never used to decide what to change, so they show whether a fix helps in general or only on the jobs I looked at.
+
+Current scores on the tuning set:
+
+| Metric | Score |
+| --- | --- |
+| Skills, precision / recall | 83.7% / 96.3% |
+| Salary exact | 100% |
+| Level exact | 91.2% |
+| Countries exact | 88.2% |
+| "Can someone in Kyrgyzstan apply" | 94.1% |
+| Same verdict as the labeled answer | 94.1% |
+
+Two counts matter more than the percentages. On this set the program invents no salaries and shows no job as a match when the labeled answer excludes the candidate's country.
+
+Fifty jobs is a small set, so a single job moves a score by 2 to 3 points. I read the numbers as a direction, not as a precise accuracy.
+
 ## Automation
 
-- `.github/workflows/ci.yml` runs lint, typecheck and tests on every push to `main` and on pull requests.
+- `.github/workflows/ci.yml` runs lint, typecheck, tests and `npm run eval -- --check` on every push to `main` and on pull requests.
 - `.github/workflows/collect.yml` collects jobs every day at 03:17 UTC and on demand. It needs the `DATABASE_URL` repository secret. A source that fails is listed in the run log and marks the run red; jobs from the other sources are still saved.
 
 ## License
