@@ -15,7 +15,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "collect": "tsx scripts/collect.ts",
-    "eval": "tsx scripts/eval.ts"
+    "eval": "tsx scripts/eval.ts",
+    "eval:llm": "tsx scripts/eval-llm.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3",

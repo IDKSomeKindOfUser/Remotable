@@ -66,13 +66,33 @@ Current scores on the tuning set:
 | Skills, precision / recall | 83.7% / 96.3% |
 | Salary exact | 100% |
 | Level exact | 91.2% |
-| Countries exact | 88.2% |
-| "Can someone in Kyrgyzstan apply" | 94.1% |
+| Countries exact | 94.1% |
+| "Can someone in Kyrgyzstan apply" | 100% |
 | Same verdict as the labeled answer | 94.1% |
 
 Two counts matter more than the percentages. On this set the program invents no salaries and shows no job as a match when the labeled answer excludes the candidate's country.
 
 Fifty jobs is a small set, so a single job moves a score by 2 to 3 points. I read the numbers as a direction, not as a precise accuracy.
+
+### Rules vs. a free LLM
+
+I also checked whether a language model reads postings better than the hand-written rules. `npm run eval:llm` sends each job to a free model on [Kilo Gateway](https://kilo.ai) (no key needed) and scores the reply with the same metrics. Replies are cached in `.data/evals-llm`, so an interrupted run picks up where it stopped. "Hybrid" takes skills from the model and everything else from the rules.
+
+Tuning set, Nemotron 3.5 Super, three runs (± is half the spread between runs):
+
+| Metric | Rules | Model alone | Hybrid |
+| --- | --- | --- | --- |
+| Skills precision | 83.7% | 94.7 ± 2.2% | 91.8 ± 3.2% |
+| Skills recall | 96.3% | 86.7 ± 3.8% | 97.5% |
+| "Required" flag on skills | 74.7% | 93.1 ± 3.8% | 91.9 ± 4.8% |
+| Countries exact | 94.1% | 78.4% | 94.1% |
+| "Can someone in Kyrgyzstan apply" | 100% | 84.3% | 100% |
+| Same verdict | 94.1% | 92.2% | 98.0 ± 1.5% |
+| False "you match" | 0 | 2.7 | 0 |
+
+On its own the model is worse than the rules at places and shows a few jobs as a match when they aren't. For skills it is better, mostly at telling required skills from nice-to-have ones. On the held-out set (one run) the hybrid matched the rules on skills precision (77.1% vs. 76.5%) and got the verdict right on all 16 jobs, against 15 for the rules. Nemotron 3 Ultra did worse on skills precision (68.6% in the hybrid).
+
+The free model is slow and not always there. The median reply took 19 seconds, about 6% of replies came back empty, and Kilo allows 200 requests an hour per IP. That rules out calling it while someone waits for a page. It could work in the nightly collection job, for new postings only, falling back to the rules when a reply is broken.
 
 ## Automation
 

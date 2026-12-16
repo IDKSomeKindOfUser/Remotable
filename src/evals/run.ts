@@ -24,6 +24,18 @@ export type EvalRun = {
   summary: EvalSummary;
   scores: { id: string; score: JobScore }[];
   mismatches: Mismatch[];
+  /** Answers that could not be used and were scored as empty. */
+  broken: number;
+};
+
+/** Gives the answer to score for a record, or null when it is broken. */
+export type AnswerFor = (record: EvalRecord, rules: ProgramAnswer) => ProgramAnswer | null;
+
+const EMPTY_ANSWER: ProgramAnswer = {
+  skills: [],
+  salary: null,
+  level: [],
+  location: { kind: "unknown" },
 };
 
 function renderSkills(skills: string[]): string {
@@ -110,21 +122,34 @@ function mismatchesFor(
 }
 
 export function runEval(records: EvalRecord[], part: "work" | "holdout" | "all"): EvalRun {
+  return runEvalWith(records, part, (_record, rules) => rules);
+}
+
+/** Scores answers from any parser; the rules' own answer is passed in for hybrids. */
+export function runEvalWith(
+  records: EvalRecord[],
+  part: "work" | "holdout" | "all",
+  answerFor: AnswerFor,
+): EvalRun {
   const chosen = part === "all" ? records : records.filter((record) => record.part === part);
   const scores: { id: string; score: JobScore }[] = [];
   const mismatches: Mismatch[] = [];
+  let broken = 0;
 
   for (const record of chosen) {
     const job = parseRaw(record.source, record.raw);
     if (job === null) {
       throw new Error(`Record ${record.id} (${record.source}) could not be parsed`);
     }
-    const answer: ProgramAnswer = {
+    const rules: ProgramAnswer = {
       skills: extractSkills(job.title, job.description),
       salary: job.salary,
       level: job.seniority,
       location: job.location,
     };
+    const given = answerFor(record, rules);
+    if (given === null) broken += 1;
+    const answer = given ?? EMPTY_ANSWER;
     const score = scoreJob(record.expected, answer);
     scores.push({ id: record.id, score });
     mismatches.push(...mismatchesFor(record, record.expected, answer, score));
@@ -134,5 +159,6 @@ export function runEval(records: EvalRecord[], part: "work" | "holdout" | "all")
     summary: summarize(scores.map((entry) => entry.score)),
     scores,
     mismatches,
+    broken,
   };
 }
