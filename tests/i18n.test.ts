@@ -107,7 +107,9 @@ describe("formatting in Russian", () => {
     const en = countryOptions("en");
     const ru = countryOptions("ru");
     expect(ru).toHaveLength(en.length);
-    expect(en[0].name < en[en.length - 1].name).toBe(true);
+    const [first, last] = [en[0], en.at(-1)];
+    if (!first || !last) throw new Error("no countries");
+    expect(first.name < last.name).toBe(true);
     const names = ru.map((country) => country.name);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "ru")));
   });

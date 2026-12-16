@@ -56,6 +56,11 @@ const fake = (respond: (url: string, init: RequestInit) => Response | Promise<Re
   );
 
 const bodyOf = (init: RequestInit | undefined) => JSON.parse(String(init?.body));
+const firstCall = (fetch: ReturnType<typeof fake>) => {
+  const call = fetch.mock.calls[0];
+  if (!call) throw new Error("fetch was not called");
+  return call;
+};
 
 async function database(...jobs: Job[]): Promise<Database> {
   const db = await openDatabase();
@@ -79,7 +84,7 @@ test("the model's skills replace the rules", async () => {
   await run(db, fetch);
 
   expect(await skillsOf(db, "one")).toEqual(byModel);
-  const [url, init] = fetch.mock.calls[0];
+  const [url, init] = firstCall(fetch);
   expect(String(url)).toBe("https://api.kilo.ai/api/gateway/chat/completions");
   expect(init?.method).toBe("POST");
   expect(init?.signal).toBeInstanceOf(AbortSignal);
@@ -119,7 +124,7 @@ test("the newest jobs go first and the limit stops the run", async () => {
   await run(db, fetch, { limit: 1 });
 
   expect(fetch).toHaveBeenCalledTimes(1);
-  expect(bodyOf(fetch.mock.calls[0][1]).messages[1].content).toContain("React Developer");
+  expect(bodyOf(firstCall(fetch)[1]).messages[1].content).toContain("React Developer");
   expect(await skillsOf(db, "two")).toEqual(byModel);
   expect(await skillsOf(db, "one")).toEqual(byRules);
 });
@@ -257,6 +262,7 @@ test("collecting survives a model that is down", async () => {
 test("a stored skill that left the catalog is skipped", async () => {
   const db = await database(job);
   const [row] = await db.select({ id: jobs.id }).from(jobs);
+  if (!row) throw new Error("no job row");
   await db.insert(jobModelSkills).values({
     jobId: row.id,
     skills: [

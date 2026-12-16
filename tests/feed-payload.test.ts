@@ -25,7 +25,7 @@ test("the feed is loaded without job descriptions", async () => {
 
   const [loaded] = await loadFeedJobs(db);
 
-  expect(loaded.title).toBe("Full-stack Developer");
+  expect(loaded?.title).toBe("Full-stack Developer");
   expect(loaded).not.toHaveProperty("description");
   await db.$client.close();
 });

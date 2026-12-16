@@ -86,8 +86,8 @@ test("a country code in the post becomes the list of countries", async () => {
   const found = await collect({ [remoteitUrl]: page, [remotejobssUrl]: "<html></html>" });
 
   expect(found).toHaveLength(1);
-  expect(found[0].location).toEqual({ kind: "countries", countries: ["RU"] });
-  expect(found[0].company).toBe("FINTECH");
+  expect(found[0]?.location).toEqual({ kind: "countries", countries: ["RU"] });
+  expect(found[0]?.company).toBe("FINTECH");
 });
 
 test("a page without messages is an error", async () => {
