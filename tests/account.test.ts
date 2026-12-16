@@ -28,8 +28,7 @@ describe("resume encryption", () => {
 
   it("refuses a changed value and a wrong key", () => {
     const value = encryptText("secret resume", key);
-    const last = value.at(-2) === "A" ? "B" : "A";
-    const changed = `${value.slice(0, -2)}${last}${value.at(-1)}`;
+    const changed = `${value.slice(0, 20)}${value[20] === "A" ? "B" : "A"}${value.slice(21)}`;
     expect(() => decryptText(changed, key)).toThrow();
     expect(() => decryptText(value, randomBytes(32))).toThrow();
   });
