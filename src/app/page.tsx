@@ -9,9 +9,11 @@ import type { Verdict } from "@/jobs/verdict";
 import { parseUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
 import { countryName } from "./_components/countries";
 import { FeedFilters } from "./_components/feed-filters";
+import { FeedForm } from "./_components/feed-form";
 import { SOURCE_HOMES, SOURCE_LABELS } from "./_components/format";
 import { JobList } from "./_components/job-list";
 import { LangToggle } from "./_components/lang-toggle";
+import { SkillsEditor } from "./_components/skills-editor";
 import { ThemeToggle } from "./_components/theme-toggle";
 import { TopMissing } from "./_components/top-missing";
 
@@ -110,7 +112,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </div>
       </header>
 
-      <form className="page-form" method="get" action="/">
+      <FeedForm>
         <section className="hero">
           <div className="wrap hero-inner">
             <h1 className="hero-title">{t.page.heroTitle}</h1>
@@ -130,7 +132,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 defaultValue={query}
                 placeholder={t.page.searchPlaceholder}
               />
-              <button className="btn-primary search-button" type="submit">
+              <button className="visually-hidden" type="submit" tabIndex={-1}>
                 {t.page.searchButton}
               </button>
             </div>
@@ -155,6 +157,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </aside>
 
             <div className="main-col">
+              {skills.length === 0 && (
+                <div className="skills-hint">
+                  <SkillsEditor lang={lang} skills={skills} />
+                </div>
+              )}
               <div className="results">
                 <span className="results-count">
                   {t.page.results(feed.items.length, feed.total)}
@@ -168,9 +175,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                     <option value="new">{t.page.sortNewest}</option>
                     <option value="salary">{t.page.sortSalary}</option>
                   </select>
-                  <button className="sort-apply" type="submit" aria-label={t.page.applySort}>
-                    {t.page.apply}
-                  </button>
                 </div>
               </div>
 
@@ -206,7 +210,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </div>
           </div>
         </main>
-      </form>
+      </FeedForm>
 
       <footer className="wrap site-footer">
         <h2 className="footer-title">{t.footer.title}</h2>

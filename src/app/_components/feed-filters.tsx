@@ -107,9 +107,6 @@ export function FeedFilters({
           <SkillsEditor lang={lang} skills={skills} />
         </div>
 
-        <button className="btn-secondary apply-button" type="submit">
-          {t.filters.apply}
-        </button>
         {children}
       </div>
     </details>

@@ -47,8 +47,6 @@ const en = {
     sortNewest: "Newest",
     sortBest: "Best match",
     sortSalary: "Highest salary",
-    applySort: "Apply sort order",
-    apply: "Apply",
     pagesLabel: "Pages",
     previous: "Previous",
     pageOf: (page: number, pages: number) => `Page ${page} of ${pages}`,
@@ -88,7 +86,6 @@ const en = {
     seniority: "Seniority",
     minSalary: "Minimum yearly salary (USD)",
     yourSkills: "Your skills",
-    apply: "Apply",
   },
   skills: {
     title: "Your skills",
@@ -154,8 +151,6 @@ const ru: Messages = {
     sortNewest: "Сначала новые",
     sortBest: "Лучшее совпадение",
     sortSalary: "По зарплате",
-    applySort: "Применить сортировку",
-    apply: "Применить",
     pagesLabel: "Страницы",
     previous: "Назад",
     pageOf: (page, pages) => `Страница ${page} из ${pages}`,
@@ -195,7 +190,6 @@ const ru: Messages = {
     seniority: "Уровень",
     minSalary: "Минимальная зарплата ($ в год)",
     yourSkills: "Ваши навыки",
-    apply: "Применить",
   },
   skills: {
     title: "Ваши навыки",

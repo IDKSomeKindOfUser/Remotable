@@ -319,13 +319,6 @@ legend {
   outline: none;
 }
 
-.search-button {
-  flex: none;
-  height: 44px;
-  padding: 0 22px;
-  border-radius: 10px;
-}
-
 /* Buttons */
 
 .btn-primary {
@@ -444,12 +437,19 @@ legend {
   color: var(--ink-2);
 }
 
-.apply-button {
-  width: 100%;
-  margin-top: 24px;
+/* Your skills */
+
+/* On phones the sidebar is folded, so the hint repeats above the results. */
+.skills-hint {
+  display: none;
+  margin-bottom: 16px;
 }
 
-/* Your skills */
+@media (max-width: 719px) {
+  .skills-hint {
+    display: block;
+  }
+}
 
 .chips-user {
   margin-top: 0;
@@ -654,22 +654,6 @@ legend {
 
 .sort-select:hover {
   color: var(--ink);
-}
-
-.sort-apply {
-  height: 30px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.sort-apply:hover {
-  border-color: var(--ink-2);
 }
 
 /* Cards */
