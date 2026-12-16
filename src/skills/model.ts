@@ -1,4 +1,4 @@
-import { desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, ne } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { jobModelSkills, jobs } from "@/db/schema";
 import { buildMessages, parseModelReply } from "@/evals/llm";
@@ -93,7 +93,7 @@ export async function updateModelSkills(db: Database, options: ModelOptions): Pr
     })
     .from(jobs)
     .leftJoin(jobModelSkills, eq(jobModelSkills.jobId, jobs.id))
-    .where(isNull(jobModelSkills.jobId))
+    .where(and(isNull(jobModelSkills.jobId), ne(jobs.description, "")))
     .orderBy(desc(jobs.publishedAt), desc(jobs.id))
     .limit(limit);
 

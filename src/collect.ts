@@ -6,6 +6,7 @@ import { deleteExpiredJobs, saveJobs } from "@/jobs/store";
 import { isOpenApplication } from "@/jobs/tech-title";
 import { type ModelOptions, updateModelSkills } from "@/skills/model";
 import { updateJobSkills } from "@/skills/store";
+import { updateDescriptions } from "@/sources/artificialintelligencejobs-descriptions";
 import type { FetchText, Source } from "@/sources/source";
 
 export type SourceReport = { source: string; found: number } | { source: string; error: string };
@@ -40,6 +41,12 @@ export async function collectAll(
     log(`${source} done at ${seconds()}`);
   }
   await deleteExpiredJobs(db, now);
+  try {
+    await updateDescriptions(db, fetchText, { log });
+    log(`aijobs descriptions done at ${seconds()}`);
+  } catch (error) {
+    log(`aijobs descriptions failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
   if (model) {
     try {
       await updateModelSkills(db, { ...model, log });

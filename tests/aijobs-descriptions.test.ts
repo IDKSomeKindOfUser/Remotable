@@ -175,3 +175,16 @@ test("the model is not asked about a job without a description", async () => {
 
   expect(asked).toBe(0);
 });
+
+test("JobPosting inside @graph, as the live site serves it, is found", async () => {
+  const graph = readFileSync(
+    new URL("fixtures/artificialintelligencejobs-page-graph.html", import.meta.url),
+    "utf8",
+  );
+  const db = await openDatabase();
+  await saveJobs(db, [job("a")]);
+
+  await updateDescriptions(db, fetcher(() => graph).fetchText);
+
+  expect((await descriptions(db)).a).toContain("Requirements: Docker.");
+});

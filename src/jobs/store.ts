@@ -86,12 +86,16 @@ export async function saveJobs(db: Database, found: Job[]): Promise<void> {
   const fromInsert = Object.fromEntries(
     Object.entries(columns).map(([key, column]) => [key, sql.raw(`excluded."${column.name}"`)]),
   );
+  const onConflict = {
+    ...fromInsert,
+    description: sql`case when excluded."description" = '' then "jobs"."description" else excluded."description" end`,
+  };
   const rows = [...kept.values()].map(toRow);
   for (let i = 0; i < rows.length; i += CHUNK) {
     await db
       .insert(jobs)
       .values(rows.slice(i, i + CHUNK))
-      .onConflictDoUpdate({ target: [jobs.source, jobs.externalId], set: fromInsert });
+      .onConflictDoUpdate({ target: [jobs.source, jobs.externalId], set: onConflict });
   }
 }
 
