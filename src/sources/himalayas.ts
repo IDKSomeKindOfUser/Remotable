@@ -4,6 +4,7 @@ import type { Job, JobLocation } from "@/jobs/job";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
 import { levelsFromSourceList } from "./level";
+import { locationFromCountries, parseItems } from "./shared";
 import type { FetchText } from "./source";
 
 // Search by country also returns jobs open to the whole world.
@@ -53,11 +54,7 @@ export async function collectHimalayas(fetchText: FetchText): Promise<Job[]> {
       const items = pageSchema.parse(JSON.parse(body)).jobs;
       if (items.length === 0) break;
 
-      const jobs = items
-        .map((item) => jobSchema.safeParse(item))
-        .filter((result) => result.success);
-      if (jobs.length === 0) throw new Error("Himalayas changed its job format");
-      for (const { data } of jobs) {
+      for (const data of parseItems(items, jobSchema, "Himalayas")) {
         if (isTech(data)) found.set(data.guid, toJob(data));
       }
     }
@@ -74,7 +71,7 @@ function isTech({ parentCategories, title }: HimalayasJob): boolean {
 function toLocation(names: string[]): JobLocation {
   if (names.length === 0) return { kind: "worldwide" };
   const countries = names.map(countryCode).filter((code) => code !== undefined);
-  return countries.length > 0 ? { kind: "countries", countries } : { kind: "unknown" };
+  return locationFromCountries(countries);
 }
 
 export function toJob(job: HimalayasJob): Job {

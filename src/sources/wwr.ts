@@ -7,6 +7,7 @@ import { salaryFromText } from "@/jobs/salary-text";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
 import { levelsFromTitle } from "./level";
+import { locationFromCountries, parseItems } from "./shared";
 import type { FetchText } from "./source";
 
 const CATEGORIES = [
@@ -49,9 +50,8 @@ export async function collectWwr(fetchText: FetchText): Promise<Job[]> {
       `https://weworkremotely.com/categories/remote-${category}-jobs.rss`,
     );
     const items = feedSchema.parse(parser.parse(body)).rss.channel.item;
-    const jobs = items.map((item) => itemSchema.safeParse(item)).filter((result) => result.success);
-    if (jobs.length === 0) throw new Error("We Work Remotely changed its job format");
-    for (const { data } of jobs) {
+    const jobs = parseItems(items, itemSchema, "We Work Remotely", { requireItems: true });
+    for (const data of jobs) {
       const job = toJob(data);
       if (isTechTitle(job.title)) found.set(job.externalId, job);
     }
@@ -72,7 +72,7 @@ function toLocation({ region, country }: Item, description: string): JobLocation
   if (listed.length > 0) return { kind: "countries", countries: listed };
   if (region === "Anywhere in the World") return { kind: "worldwide" };
   const countries = countriesIn(region);
-  return countries.length > 0 ? { kind: "countries", countries } : { kind: "unknown" };
+  return locationFromCountries(countries);
 }
 
 /** A flag emoji is the country's ISO code written in special letters. */

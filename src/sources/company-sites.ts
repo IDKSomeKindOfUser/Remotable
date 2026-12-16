@@ -6,6 +6,7 @@ import { salaryFromText } from "@/jobs/salary-text";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
 import { levelsFromTitle } from "./level";
+import { collectPages, expiresInWeek, locationFromCountries } from "./shared";
 import type { FetchText } from "./source";
 
 export type Board = { token: string; name: string; domain?: string };
@@ -15,9 +16,6 @@ function boardLogo(board: Board): string | undefined {
     ? `https://www.google.com/s2/favicons?domain=${board.domain}&sz=128`
     : undefined;
 }
-
-// A board lists only open jobs and is re-collected on every run.
-const EXPIRES_IN_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const GREENHOUSE_BOARDS: Board[] = [
   { token: "gitlab", name: "GitLab", domain: "gitlab.com" },
@@ -68,20 +66,16 @@ export type GreenhouseJob = z.infer<typeof greenhouseJobSchema>;
 export async function collectGreenhouse(fetchText: FetchText, boards: Board[]): Promise<Job[]> {
   const jobs: Job[] = [];
   for (const board of boards) {
-    const body = await fetchText(
-      `https://boards-api.greenhouse.io/v1/boards/${board.token}/jobs?content=true`,
+    jobs.push(
+      ...(await collectPages(fetchText, {
+        name: "Greenhouse",
+        schema: greenhouseJobSchema,
+        urls: [`https://boards-api.greenhouse.io/v1/boards/${board.token}/jobs?content=true`],
+        page: (json) => ({ items: greenhouseFeedSchema.parse(json).jobs, done: true }),
+        keep: (data) => isTechTitle(data.title) && /remote/i.test(data.location.name),
+        toJob: (data) => toGreenhouseJob(data, board),
+      })),
     );
-    const items = greenhouseFeedSchema.parse(JSON.parse(body)).jobs;
-    const parsed = items
-      .map((item) => greenhouseJobSchema.safeParse(item))
-      .filter((result) => result.success);
-    if (items.length > 0 && parsed.length === 0) {
-      throw new Error("Greenhouse changed its job format");
-    }
-    for (const { data } of parsed) {
-      if (!isTechTitle(data.title) || !/remote/i.test(data.location.name)) continue;
-      jobs.push(toGreenhouseJob(data, board));
-    }
   }
   return jobs;
 }
@@ -105,7 +99,7 @@ export function toGreenhouseJob(job: GreenhouseJob, board: Board): Job {
     seniority: levelsFromTitle(job.title),
     salary: salaryFromText(description),
     publishedAt: job.first_published,
-    expiresAt: new Date(Date.now() + EXPIRES_IN_MS),
+    expiresAt: expiresInWeek(),
     ...(logo ? { logo } : {}),
   };
 }
@@ -131,16 +125,16 @@ export type LeverJob = z.infer<typeof leverJobSchema>;
 export async function collectLever(fetchText: FetchText, boards: Board[]): Promise<Job[]> {
   const jobs: Job[] = [];
   for (const board of boards) {
-    const body = await fetchText(`https://api.lever.co/v0/postings/${board.token}?mode=json`);
-    const items = leverFeedSchema.parse(JSON.parse(body));
-    const parsed = items
-      .map((item) => leverJobSchema.safeParse(item))
-      .filter((result) => result.success);
-    if (items.length > 0 && parsed.length === 0) throw new Error("Lever changed its job format");
-    for (const { data } of parsed) {
-      if (!isTechTitle(data.text) || data.workplaceType !== "remote") continue;
-      jobs.push(toLeverJob(data, board));
-    }
+    jobs.push(
+      ...(await collectPages(fetchText, {
+        name: "Lever",
+        schema: leverJobSchema,
+        urls: [`https://api.lever.co/v0/postings/${board.token}?mode=json`],
+        page: (json) => ({ items: leverFeedSchema.parse(json), done: true }),
+        keep: (data) => isTechTitle(data.text) && data.workplaceType === "remote",
+        toJob: (data) => toLeverJob(data, board),
+      })),
+    );
   }
   return jobs;
 }
@@ -160,7 +154,7 @@ export function toLeverJob(job: LeverJob, board: Board): Job {
     seniority: levelsFromTitle(job.text),
     salary: salaryFromText(job.descriptionPlain),
     publishedAt: new Date(job.createdAt),
-    expiresAt: new Date(Date.now() + EXPIRES_IN_MS),
+    expiresAt: expiresInWeek(),
     ...(logo ? { logo } : {}),
   };
 }
@@ -183,16 +177,16 @@ export type AshbyJob = z.infer<typeof ashbyJobSchema>;
 export async function collectAshby(fetchText: FetchText, boards: Board[]): Promise<Job[]> {
   const jobs: Job[] = [];
   for (const board of boards) {
-    const body = await fetchText(`https://api.ashbyhq.com/posting-api/job-board/${board.token}`);
-    const items = ashbyFeedSchema.parse(JSON.parse(body)).jobs;
-    const parsed = items
-      .map((item) => ashbyJobSchema.safeParse(item))
-      .filter((result) => result.success);
-    if (items.length > 0 && parsed.length === 0) throw new Error("Ashby changed its job format");
-    for (const { data } of parsed) {
-      if (!isTechTitle(data.title) || data.isRemote !== true) continue;
-      jobs.push(toAshbyJob(data, board));
-    }
+    jobs.push(
+      ...(await collectPages(fetchText, {
+        name: "Ashby",
+        schema: ashbyJobSchema,
+        urls: [`https://api.ashbyhq.com/posting-api/job-board/${board.token}`],
+        page: (json) => ({ items: ashbyFeedSchema.parse(json).jobs, done: true }),
+        keep: (data) => isTechTitle(data.title) && data.isRemote === true,
+        toJob: (data) => toAshbyJob(data, board),
+      })),
+    );
   }
   return jobs;
 }
@@ -212,16 +206,15 @@ export function toAshbyJob(job: AshbyJob, board: Board): Job {
     seniority: levelsFromTitle(job.title),
     salary: salaryFromText(description),
     publishedAt: job.publishedAt,
-    expiresAt: new Date(Date.now() + EXPIRES_IN_MS),
+    expiresAt: expiresInWeek(),
     ...(logo ? { logo } : {}),
   };
 }
 
 function toLocation(text: string): JobLocation {
   const countries = countriesIn(text);
-  if (countries.length > 0) return { kind: "countries", countries };
-  if (/anywhere|worldwide/i.test(text)) return { kind: "worldwide" };
-  return { kind: "unknown" };
+  if (countries.length > 0) return locationFromCountries(countries);
+  return /anywhere|worldwide/i.test(text) ? { kind: "worldwide" } : { kind: "unknown" };
 }
 
 export async function collectCompanySites(fetchText: FetchText): Promise<Job[]> {

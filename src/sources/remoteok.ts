@@ -5,6 +5,7 @@ import { salaryFromText } from "@/jobs/salary-text";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
 import { levelsFromTitle } from "./level";
+import { locationFromCountries, parseItems } from "./shared";
 import type { FetchText } from "./source";
 
 const feedSchema = z.array(z.unknown());
@@ -28,15 +29,14 @@ type RemoteOkJob = z.infer<typeof jobSchema>;
 export async function collectRemoteOk(fetchText: FetchText): Promise<Job[]> {
   const body = await fetchText("https://remoteok.com/api");
   const items = feedSchema.parse(JSON.parse(body));
-  const jobs = items.map((item) => jobSchema.safeParse(item)).filter((result) => result.success);
-  if (jobs.length === 0) throw new Error("Remote OK changed its job format");
-  return jobs.map(({ data }) => toJob(data)).filter((job) => isTechTitle(job.title));
+  const jobs = parseItems(items, jobSchema, "Remote OK", { requireItems: true });
+  return jobs.map(toJob).filter((job) => isTechTitle(job.title));
 }
 
 function toLocation(location: string): JobLocation {
   if (location === "Worldwide") return { kind: "worldwide" };
   const countries = countriesIn(location);
-  return countries.length > 0 ? { kind: "countries", countries } : { kind: "unknown" };
+  return locationFromCountries(countries);
 }
 
 function toSalary({ salary_min, salary_max }: RemoteOkJob): Job["salary"] {

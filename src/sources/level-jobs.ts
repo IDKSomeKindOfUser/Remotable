@@ -3,10 +3,8 @@ import type { Job, JobLocation } from "@/jobs/job";
 import { countriesIn } from "@/jobs/places";
 import { isTechTitle } from "@/jobs/tech-title";
 import { levelsFromTitleOrSource } from "./level";
+import { expiresInWeek, parseItems, positive } from "./shared";
 import type { FetchText } from "./source";
-
-// The list API has no expiry; a collected vacancy is kept for a week.
-const EXPIRES_IN_MS = 7 * 24 * 60 * 60 * 1000;
 
 const listSchema = z.object({ items: z.array(z.unknown()) });
 
@@ -44,13 +42,7 @@ export async function collectLevelJobs(fetchText: FetchText): Promise<Job[]> {
       `https://jobsbylevel.com/api/v1/jobs?remote=true&ai_level_min=3&posted_within_hours=168&per_page=20&page=${page}`,
     );
     const items = listSchema.parse(JSON.parse(body)).items;
-    const parsed = items
-      .map((item) => listItemSchema.safeParse(item))
-      .filter((result) => result.success);
-    if (items.length > 0 && parsed.length === 0) {
-      throw new Error("Level changed its job format");
-    }
-    for (const { data } of parsed) {
+    for (const data of parseItems(items, listItemSchema, "Level")) {
       if (data.remote !== true || !isTechTitle(data.title)) continue;
       try {
         const detailBody = await fetchText(`https://jobsbylevel.com/api/v1/jobs/${data.id}`);
@@ -90,10 +82,6 @@ function toLocation(
   return { kind: "unknown" };
 }
 
-function positive(value: number | null | undefined): number | null {
-  return value !== null && value !== undefined && value > 0 ? value : null;
-}
-
 function toSalary(job: LevelJob): Job["salary"] {
   const min = positive(job.salary_min);
   const max = positive(job.salary_max);
@@ -114,6 +102,6 @@ export function toJob(job: LevelJob): Job {
     seniority: levelsFromTitleOrSource(job.title, job.seniority),
     salary: toSalary(job),
     publishedAt: job.posted_at,
-    expiresAt: job.expires_at ?? new Date(Date.now() + EXPIRES_IN_MS),
+    expiresAt: job.expires_at ?? expiresInWeek(),
   };
 }

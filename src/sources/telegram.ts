@@ -5,12 +5,10 @@ import { salaryFromText } from "@/jobs/salary-text";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
 import { levelsFromTitle } from "./level";
+import { expiresInWeek, locationFromCountries } from "./shared";
 import type { FetchText } from "./source";
 
 const CHANNELS = ["Remoteit", "remotejobss"] as const;
-
-// Telegram posts have no stated expiry; keep a collected vacancy for a week.
-const EXPIRES_IN_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** English words that are also two-letter country codes and never mean a country here. */
 const NOT_COUNTRY_CODES = new Set([
@@ -62,7 +60,7 @@ function toLocation(text: string): JobLocation {
       ...countriesIn(text),
     ]),
   ].sort();
-  return codes.length > 0 ? { kind: "countries", countries: codes } : { kind: "unknown" };
+  return locationFromCountries(codes);
 }
 
 function build(
@@ -84,7 +82,7 @@ function build(
     seniority: levelsFromTitle(title),
     salary: salaryFromText(description),
     publishedAt,
-    expiresAt: new Date(publishedAt.getTime() + EXPIRES_IN_MS),
+    expiresAt: expiresInWeek(publishedAt),
   };
 }
 

@@ -3,6 +3,7 @@ import type { Job, JobLocation } from "@/jobs/job";
 import { countriesIn } from "@/jobs/places";
 import { isTechTitle } from "@/jobs/tech-title";
 import { levelsFromTitleOrSource } from "./level";
+import { collectPages, locationFromCountries, positive } from "./shared";
 import type { FetchText } from "./source";
 
 const feedSchema = z.object({
@@ -30,35 +31,25 @@ export const jobSchema = z.object({
 type AiDevJobsJob = z.infer<typeof jobSchema>;
 
 export async function collectAiDevJobs(fetchText: FetchText): Promise<Job[]> {
-  const jobs: Job[] = [];
-  for (let page = 1; page <= 5; page++) {
-    const body = await fetchText(
-      `https://aidevboard.com/api/v1/jobs?workplace=remote&limit=50&page=${page}`,
-    );
-    const feed = feedSchema.parse(JSON.parse(body));
-    const parsed = feed.jobs
-      .map((item) => jobSchema.safeParse(item))
-      .filter((result) => result.success);
-    if (feed.jobs.length > 0 && parsed.length === 0) {
-      throw new Error("AI Dev Jobs changed its job format");
-    }
-    for (const { data } of parsed) {
-      if (data.workplace !== "remote" || !isTechTitle(data.title)) continue;
-      jobs.push(toJob(data));
-    }
-    if (feed.has_next === false || feed.jobs.length < 50) break;
-  }
-  return jobs;
+  return collectPages(fetchText, {
+    name: "AI Dev Jobs",
+    schema: jobSchema,
+    urls: [1, 2, 3, 4, 5].map(
+      (page) => `https://aidevboard.com/api/v1/jobs?workplace=remote&limit=50&page=${page}`,
+    ),
+    page: (json) => {
+      const feed = feedSchema.parse(json);
+      return { items: feed.jobs, done: feed.has_next === false || feed.jobs.length < 50 };
+    },
+    keep: (data) => data.workplace === "remote" && isTechTitle(data.title),
+    toJob,
+  });
 }
 
 function toLocation(job: AiDevJobsJob): JobLocation {
   if (job.remote_scope === "global") return { kind: "worldwide" };
   const countries = countriesIn(job.location ?? "");
-  return countries.length > 0 ? { kind: "countries", countries } : { kind: "unknown" };
-}
-
-function positive(value: number | null | undefined): number | null {
-  return value !== null && value !== undefined && value > 0 ? value : null;
+  return locationFromCountries(countries);
 }
 
 function toSalary(job: AiDevJobsJob): Job["salary"] {

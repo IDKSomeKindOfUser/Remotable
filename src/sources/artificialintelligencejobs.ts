@@ -3,10 +3,8 @@ import type { Job, JobLocation } from "@/jobs/job";
 import { countriesIn } from "@/jobs/places";
 import { isTechTitle } from "@/jobs/tech-title";
 import { levelsFromTitleOrSource } from "./level";
+import { collectPages, expiresInWeek, locationFromCountries } from "./shared";
 import type { FetchText } from "./source";
-
-// The API has no expiry; a collected vacancy is kept for a week.
-const EXPIRES_IN_MS = 7 * 24 * 60 * 60 * 1000;
 
 const feedSchema = z.object({ jobs: z.array(z.unknown()) });
 
@@ -25,25 +23,20 @@ export const jobSchema = z.object({
 type ArtificialIntelligenceJobsJob = z.infer<typeof jobSchema>;
 
 export async function collectArtificialIntelligenceJobs(fetchText: FetchText): Promise<Job[]> {
-  const jobs: Job[] = [];
-  for (const offset of [0, 200, 400]) {
-    const body = await fetchText(
-      `https://artificialintelligencejobs.co/api/jobs?remote=true&category=Engineering&limit=200&offset=${offset}`,
-    );
-    const items = feedSchema.parse(JSON.parse(body)).jobs;
-    const parsed = items
-      .map((item) => jobSchema.safeParse(item))
-      .filter((result) => result.success);
-    if (items.length > 0 && parsed.length === 0) {
-      throw new Error("Artificial Intelligence Jobs changed its job format");
-    }
-    for (const { data } of parsed) {
-      if (data.remote !== true || !isTechTitle(data.title)) continue;
-      jobs.push(toJob(data));
-    }
-    if (items.length < 200) break;
-  }
-  return jobs;
+  return collectPages(fetchText, {
+    name: "Artificial Intelligence Jobs",
+    schema: jobSchema,
+    urls: [0, 200, 400].map(
+      (offset) =>
+        `https://artificialintelligencejobs.co/api/jobs?remote=true&category=Engineering&limit=200&offset=${offset}`,
+    ),
+    page: (json) => {
+      const items = feedSchema.parse(json).jobs;
+      return { items, done: items.length < 200 };
+    },
+    keep: (data) => data.remote === true && isTechTitle(data.title),
+    toJob,
+  });
 }
 
 function toLocation(
@@ -55,8 +48,7 @@ function toLocation(
     .join("; ");
   if (/worldwide|anywhere|global/i.test(text)) return { kind: "worldwide" };
   const countries = countriesIn(text);
-  if (countries.length > 0) return { kind: "countries", countries };
-  return { kind: "unknown" };
+  return locationFromCountries(countries);
 }
 
 const SALARY_CURRENCY = /CA\$|US\$|[$€£]/;
@@ -108,6 +100,6 @@ export function toJob(job: ArtificialIntelligenceJobsJob): Job {
     seniority: levelsFromTitleOrSource(job.title, job.level),
     salary: toSalary(job.salary ?? null),
     publishedAt: job.posted,
-    expiresAt: new Date(Date.now() + EXPIRES_IN_MS),
+    expiresAt: expiresInWeek(),
   };
 }
