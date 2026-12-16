@@ -69,8 +69,10 @@ function build(
   company: string,
   location: JobLocation,
   description = post.text,
-): Job {
+): Job | null {
+  // Without a date the job cannot be sorted or expired.
   const publishedAt = new Date(post.date);
+  if (Number.isNaN(publishedAt.getTime())) return null;
   return {
     source: "telegram",
     externalId: post.id,
@@ -113,15 +115,17 @@ export function fromRemotejobss(post: Message): Job | null {
 export async function collectTelegram(fetchText: FetchText): Promise<Job[]> {
   const jobs: Job[] = [];
   let messageCount = 0;
+  let datedCount = 0;
   for (const channel of CHANNELS) {
     const body = await fetchText(`https://t.me/s/${channel}`);
     const found = messages(body);
     messageCount += found.length;
+    datedCount += found.filter((post) => post.date !== "").length;
     for (const post of found) {
       const job = channel === "Remoteit" ? fromRemoteit(post) : fromRemotejobss(post);
       if (job) jobs.push(job);
     }
   }
-  if (messageCount === 0) throw new Error("Telegram changed its page format");
+  if (messageCount === 0 || datedCount === 0) throw new Error("Telegram changed its page format");
   return jobs;
 }

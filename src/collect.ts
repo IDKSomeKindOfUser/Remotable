@@ -3,6 +3,7 @@ import { updateLogoColors } from "@/jobs/logo-colors";
 import { readLogoColor } from "@/jobs/read-logo-color";
 import { createSalaryConverter } from "@/jobs/salary";
 import { deleteExpiredJobs, saveJobs } from "@/jobs/store";
+import { isOpenApplication } from "@/jobs/tech-title";
 import { type ModelOptions, updateModelSkills } from "@/skills/model";
 import { updateJobSkills } from "@/skills/store";
 import type { FetchText, Source } from "@/sources/source";
@@ -27,7 +28,7 @@ export async function collectAll(
   const convertSalary = createSalaryConverter(fetchText);
   for (const [source, collect] of Object.entries(sources)) {
     try {
-      const found = await collect(fetchText);
+      const found = (await collect(fetchText)).filter((job) => !isOpenApplication(job.title));
       const converted = await Promise.all(
         found.map(async (job) => ({ ...job, salary: await convertSalary(job.salary) })),
       );

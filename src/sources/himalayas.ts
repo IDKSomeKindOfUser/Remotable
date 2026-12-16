@@ -74,6 +74,11 @@ function toLocation(names: string[]): JobLocation {
   return locationFromCountries(countries);
 }
 
+/** Some listings label an hourly rate as yearly pay. */
+function periodOf(period: string, amount: number): string {
+  return period === "annual" && amount < 1000 ? "hourly" : period;
+}
+
 export function toJob(job: HimalayasJob): Job {
   const hasSalary = job.minSalary !== null || job.maxSalary !== null;
   const logo =
@@ -93,7 +98,7 @@ export function toJob(job: HimalayasJob): Job {
             min: job.minSalary,
             max: job.maxSalary,
             currency: job.currency,
-            period: job.salaryPeriod,
+            period: periodOf(job.salaryPeriod, job.maxSalary ?? job.minSalary ?? 0),
           }
         : null,
     publishedAt: new Date(job.pubDate * 1000),

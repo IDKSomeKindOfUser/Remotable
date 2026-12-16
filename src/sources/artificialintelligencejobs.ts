@@ -52,6 +52,8 @@ function toLocation(
 }
 
 const SALARY_CURRENCY = /CA\$|US\$|[$€£]/;
+/** "10%" and "10-15%" are bonus or equity shares, not pay. */
+const PERCENTAGE = /(?:\d+(?:\.\d+)?\s*[-–—]\s*)?\d+(?:\.\d+)?\s*%/g;
 const SALARY_AMOUNT = /(\d[\d,]*(?:\.\d+)?)\s*([KkMm])?/g;
 
 function currencyOf(text: string): string | null {
@@ -70,7 +72,7 @@ function toSalary(text: string | null): Job["salary"] {
   if (currency === null) return null;
 
   const amounts: number[] = [];
-  for (const match of text.matchAll(SALARY_AMOUNT)) {
+  for (const match of text.replace(PERCENTAGE, "").matchAll(SALARY_AMOUNT)) {
     const value = Number(match[1]?.replace(/,/g, ""));
     if (!Number.isFinite(value) || value <= 0) continue;
     const suffix = match[2]?.toLowerCase();
