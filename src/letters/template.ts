@@ -1,0 +1,98 @@
+export type LetterProfile = {
+  name: string;
+  /** One or two sentences the user writes about themselves. */
+  about: string;
+  github: string;
+  portfolio: string;
+};
+
+export type LetterInput = {
+  title: string;
+  company: string;
+  /** Skills the user has that the job asks for. */
+  matched: string[];
+  /** Required skills of the job the user does not have. Never named in the letter. */
+  missingRequired: string[];
+  /** The country chosen in the filter. */
+  country?: string;
+  profile?: LetterProfile;
+  /** The posting text, read only for the anti-spam word some boards ask for. */
+  description?: string;
+};
+
+const MAX_MATCHED = 5;
+
+/** Countries with one time zone and no daylight saving time. */
+const UTC_OFFSETS: Record<string, string> = {
+  Kyrgyzstan: "UTC+6",
+  Kazakhstan: "UTC+5",
+  Uzbekistan: "UTC+5",
+  Tajikistan: "UTC+5",
+  Turkmenistan: "UTC+5",
+  Armenia: "UTC+4",
+  Georgia: "UTC+4",
+  Azerbaijan: "UTC+4",
+  "United Arab Emirates": "UTC+4",
+  Belarus: "UTC+3",
+  Turkey: "UTC+3",
+  India: "UTC+5:30",
+  Pakistan: "UTC+5",
+  Bangladesh: "UTC+6",
+  Vietnam: "UTC+7",
+  Thailand: "UTC+7",
+  Philippines: "UTC+8",
+  Singapore: "UTC+8",
+  Malaysia: "UTC+8",
+  Argentina: "UTC-3",
+};
+
+/** RemoteOK: "Please mention the word **WORD** and tag TAG when applying". */
+const ANTI_SPAM = /Please mention the word \**([A-Za-z]+)\** and tag ([A-Za-z0-9+/=]+)/i;
+
+/** "A", "A and B", "A, B and C". */
+function joinList(items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/** A short cover letter built only from facts the site knows and the user wrote. */
+export function templateLetter(input: LetterInput): string {
+  const company = input.company.trim();
+  const matched = input.matched.slice(0, MAX_MATCHED);
+  const profile = input.profile;
+  const clean = (value: string | undefined) => value?.trim() ?? "";
+
+  const fit =
+    matched.length > 0
+      ? `In my work I use ${joinList(matched)}, which is what you list for this role.`
+      : "The work you describe is close to what I want to do next.";
+  // The author's choice: never list gaps, only say new tools are picked up fast.
+  const gap =
+    input.missingRequired.length > 0
+      ? " I pick up new tools quickly and can get productive with the rest of your stack fast."
+      : "";
+
+  const country = clean(input.country);
+  const offset = UTC_OFFSETS[country];
+  const where = country ? `I work remotely from ${country}${offset ? ` (${offset})` : ""}.` : "";
+  const aboutLine = [clean(profile?.about), where].filter(Boolean).join(" ");
+
+  const signature = [
+    clean(profile?.name) || "[Your name]",
+    clean(profile?.github),
+    clean(profile?.portfolio),
+  ].filter(Boolean);
+
+  const spam = input.description?.match(ANTI_SPAM);
+
+  return [
+    company ? `Hello ${company} team,` : "Hello,",
+    `I would like to apply for the ${input.title.trim()} position${company ? ` at ${company}` : ""}. ${fit}${gap}`,
+    aboutLine,
+    "I would be glad to talk about how I can help your team. Thank you for your time.",
+    `Best regards,\n${signature.join("\n")}`,
+    spam ? `P.S. ${spam[1]} #${spam[2]}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
