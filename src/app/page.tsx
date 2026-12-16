@@ -3,7 +3,8 @@ import { cookies } from "next/headers";
 import { Fragment } from "react";
 import { sharedDatabase } from "@/db/client";
 import { LANG_COOKIE, type Lang, messages, parseLang } from "@/i18n/messages";
-import { buildFeed, loadFeedJobs } from "@/jobs/feed";
+import { buildFeed } from "@/jobs/feed";
+import { cachedFeedJobs } from "@/jobs/feed-cache";
 import type { Verdict } from "@/jobs/verdict";
 import { parseUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
 import { countryName } from "./_components/countries";
@@ -86,7 +87,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const requested = Number.parseInt(first(params.page) ?? "1", 10);
 
   const db = await sharedDatabase();
-  const jobs = await loadFeedJobs(db);
+  const jobs = await cachedFeedJobs(db);
   const feed = buildFeed(
     jobs,
     { country, skills },

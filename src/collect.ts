@@ -1,4 +1,5 @@
 import type { Database } from "@/db/client";
+import { markCollected } from "@/jobs/feed-cache";
 import { updateLogoColors } from "@/jobs/logo-colors";
 import { readLogoColor } from "@/jobs/read-logo-color";
 import { createSalaryConverter } from "@/jobs/salary";
@@ -62,6 +63,12 @@ export async function collectAll(
     log(`logo colours: ${failed} of ${tried} failed, done at ${seconds()}`);
   } catch (error) {
     log(`logo colours failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  try {
+    await markCollected(db, new Date());
+    log(`collect stamped at ${seconds()}`);
+  } catch (error) {
+    log(`collect stamp failed: ${error instanceof Error ? error.message : String(error)}`);
   }
   return report;
 }

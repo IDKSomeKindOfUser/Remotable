@@ -60,6 +60,12 @@ export const logoColors = pgTable("logo_colors", {
   color: text(),
 });
 
+/** When the last collect finished, on the single row with id 1. */
+export const collectStamp = pgTable("collect_stamp", {
+  id: integer().primaryKey(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }).notNull(),
+});
+
 export const skills = pgTable("skills", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   name: text().notNull().unique(),

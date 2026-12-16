@@ -50,6 +50,13 @@
       "when": 1797410881919,
       "tag": "0006_light_shotgun",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797414661990,
+      "tag": "0007_robust_slyde",
+      "breakpoints": true
     }
   ]
 }
