@@ -1,5 +1,6 @@
 import { countries } from "countries-list";
 import type { Job, JobLocation } from "@/jobs/job";
+import { salaryFromText } from "@/jobs/salary-text";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
 import { levelsFromTitle } from "./level";
@@ -62,7 +63,13 @@ function toLocation(text: string): JobLocation {
   return codes.length > 0 ? { kind: "countries", countries: codes } : { kind: "unknown" };
 }
 
-function build(post: Message, title: string, company: string, location: JobLocation): Job {
+function build(
+  post: Message,
+  title: string,
+  company: string,
+  location: JobLocation,
+  description = post.text,
+): Job {
   const publishedAt = new Date(post.date);
   return {
     source: "telegram",
@@ -70,10 +77,10 @@ function build(post: Message, title: string, company: string, location: JobLocat
     url: `https://t.me/${post.id}`,
     title,
     company,
-    description: post.text,
+    description,
     location,
     seniority: levelsFromTitle(title),
-    salary: null,
+    salary: salaryFromText(description),
     publishedAt,
     expiresAt: new Date(publishedAt.getTime() + EXPIRES_IN_MS),
   };
@@ -95,9 +102,8 @@ export function fromRemotejobss(post: Message): Job | null {
   const title = /🚀\s*(.+?)\s*\n/.exec(post.text)?.[1]?.trim();
   const company = /🏢\s*Company:\s*(.+?)\s*\n/.exec(post.text)?.[1]?.trim();
   if (!title || !company || !isTechTitle(title)) return null;
-  const job = build(post, title, company, { kind: "unknown" });
-  job.description = post.applyUrl ? `${post.text}\nApply: ${post.applyUrl}` : post.text;
-  return job;
+  const description = post.applyUrl ? `${post.text}\nApply: ${post.applyUrl}` : post.text;
+  return build(post, title, company, { kind: "unknown" }, description);
 }
 
 export async function collectTelegram(fetchText: FetchText): Promise<Job[]> {

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Job, JobLocation } from "@/jobs/job";
 import { countriesIn } from "@/jobs/places";
+import { salaryFromText } from "@/jobs/salary-text";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
 import { levelsFromTitle } from "./level";
@@ -54,6 +55,7 @@ function logoOf(value: unknown): string | undefined {
 
 export function toJob(job: RemoteOkJob): Job {
   const publishedAt = new Date(job.epoch * 1000);
+  const description = htmlToText(job.description);
   const logo = logoOf(job.company_logo) ?? logoOf(job.logo);
   return {
     source: "remoteok",
@@ -61,10 +63,10 @@ export function toJob(job: RemoteOkJob): Job {
     url: job.url,
     title: job.position,
     company: job.company,
-    description: htmlToText(job.description),
+    description,
     location: toLocation(job.location),
     seniority: levelsFromTitle(job.position),
-    salary: toSalary(job),
+    salary: toSalary(job) ?? salaryFromText(description),
     publishedAt,
     // Remote OK gives no expiry date; assume jobs stay up for 60 days.
     expiresAt: new Date(publishedAt.getTime() + 60 * 24 * 60 * 60 * 1000),

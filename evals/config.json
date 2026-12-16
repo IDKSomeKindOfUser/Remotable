@@ -3,10 +3,10 @@
     "skillsPrecision": 0.8,
     "skillsRecall": 0.93,
     "skillsFlag": 0.71,
-    "salaryExact": 0.79,
-    "levelExact": 0.73,
-    "locationExact": 0.73,
-    "kgExact": 0.79,
+    "salaryExact": 0.97,
+    "levelExact": 0.82,
+    "locationExact": 0.85,
+    "kgExact": 0.91,
     "verdictSame": 0.91
   },
   "max": {

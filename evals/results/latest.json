@@ -6,11 +6,11 @@
     "skillsPrecision": 0.8369565217391305,
     "skillsRecall": 0.9625,
     "skillsFlag": 0.7467532467532467,
-    "salaryExact": 0.8235294117647058,
+    "salaryExact": 1,
     "salaryInvented": 0,
-    "levelExact": 0.7647058823529411,
-    "locationExact": 0.7647058823529411,
-    "kgExact": 0.8235294117647058,
+    "levelExact": 0.8529411764705882,
+    "locationExact": 0.8823529411764706,
+    "kgExact": 0.9411764705882353,
     "kgFalseYes": 1,
     "verdictSame": 0.9411764705882353,
     "verdictFalseMatch": 0
@@ -53,22 +53,10 @@
       "got": "AWS, CI/CD, Elasticsearch, Git, GitLab CI, Go, Grafana, Helm, Kubernetes, Microservices, MySQL, PostgreSQL, Prometheus, Python, React, React Native, Terraform, TypeScript"
     },
     {
-      "id": "wwr-5",
-      "field": "salary",
-      "expected": "5000-9500 USD/monthly",
-      "got": "none"
-    },
-    {
       "id": "wwr-6",
       "field": "skills",
       "expected": "AWS, Deep Learning*, LLM*, MLOps*, Machine Learning*, NLP, PyTorch, Python*, WebSockets",
       "got": "AWS, Deep Learning, LLM, MLOps, Machine Learning, NLP, PyTorch, Python, WebSockets"
-    },
-    {
-      "id": "wwr-6",
-      "field": "salary",
-      "expected": "211920-311700 USD/annual",
-      "got": "none"
     },
     {
       "id": "wwr-6",
@@ -119,40 +107,16 @@
       "got": "CSS, Figma, HTML, SQL"
     },
     {
-      "id": "remoteok-4",
-      "field": "salary",
-      "expected": "65600-82000 CAD/annual",
-      "got": "none"
-    },
-    {
       "id": "remoteok-5",
       "field": "skills",
       "expected": "AWS, Bash*, Python*, SQL*",
       "got": "AWS, Bash, LLM, Python, SQL"
     },
     {
-      "id": "company-2",
-      "field": "salary",
-      "expected": "184800-314400 USD/annual",
-      "got": "none"
-    },
-    {
-      "id": "company-2",
-      "field": "level",
-      "expected": "Staff",
-      "got": "Senior, Staff"
-    },
-    {
       "id": "company-3",
       "field": "skills",
       "expected": "",
       "got": "Grafana"
-    },
-    {
-      "id": "company-3",
-      "field": "salary",
-      "expected": "1555000-1865000 SEK/annual",
-      "got": "none"
     },
     {
       "id": "company-5",
@@ -167,34 +131,10 @@
       "got": "Docker, FastAPI, LLM, LangChain, Machine Learning, PostgreSQL, Python"
     },
     {
-      "id": "arbeitnow-1",
-      "field": "level",
-      "expected": "Junior",
-      "got": ""
-    },
-    {
-      "id": "arbeitnow-1",
-      "field": "location",
-      "expected": "1 countries: DE",
-      "got": "unknown"
-    },
-    {
-      "id": "arbeitnow-1",
-      "field": "kg",
-      "expected": "no",
-      "got": "unclear"
-    },
-    {
       "id": "arbeitnow-3",
       "field": "skills",
       "expected": "JavaScript, LLM, REST*",
       "got": "JavaScript, LLM, REST"
-    },
-    {
-      "id": "arbeitnow-3",
-      "field": "salary",
-      "expected": "80000-120000 USD/annual",
-      "got": "none"
     },
     {
       "id": "arbeitnow-3",
@@ -215,34 +155,10 @@
       "got": "Azure, C++, CI/CD, Docker, Linux, Nginx, REST, React, SQL"
     },
     {
-      "id": "arbeitnow-4",
-      "field": "location",
-      "expected": "1 countries: DE",
-      "got": "unknown"
-    },
-    {
-      "id": "arbeitnow-4",
-      "field": "kg",
-      "expected": "no",
-      "got": "unclear"
-    },
-    {
       "id": "aidevjobs-1",
       "field": "skills",
       "expected": "C, C++*, Linux*, Machine Learning*, PyTorch*, Python*",
       "got": "C, C++, Linux, Machine Learning, PyTorch, Python"
-    },
-    {
-      "id": "aidevjobs-1",
-      "field": "location",
-      "expected": "1 countries: US",
-      "got": "unknown"
-    },
-    {
-      "id": "aidevjobs-1",
-      "field": "kg",
-      "expected": "no",
-      "got": "unclear"
     },
     {
       "id": "aidevjobs-2",
@@ -255,18 +171,6 @@
       "field": "skills",
       "expected": "Airflow, FastAPI, Hugging Face, LLM, LlamaIndex, Machine Learning*, Pandas, Prompt Engineering*, PyTorch, Python, RAG*, Spark, pytest, scikit-learn",
       "got": "Airflow, Deep Learning, FastAPI, Hugging Face, LLM, LlamaIndex, Machine Learning, Pandas, Prompt Engineering, PyTorch, Python, RAG, Spark, pytest, scikit-learn"
-    },
-    {
-      "id": "aidevjobs-5",
-      "field": "location",
-      "expected": "1 countries: US",
-      "got": "unknown"
-    },
-    {
-      "id": "aidevjobs-5",
-      "field": "kg",
-      "expected": "no",
-      "got": "unclear"
     },
     {
       "id": "level-2",
@@ -291,12 +195,6 @@
       "field": "skills",
       "expected": "LLM, Python*, React*, TypeScript*",
       "got": "LLM, Python, React, TypeScript"
-    },
-    {
-      "id": "telegram-2",
-      "field": "level",
-      "expected": "Mid",
-      "got": ""
     },
     {
       "id": "telegram-2",

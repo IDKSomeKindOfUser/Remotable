@@ -2,6 +2,7 @@ import { convert } from "html-to-text";
 import { z } from "zod";
 import type { Job, JobLocation } from "@/jobs/job";
 import { countriesIn } from "@/jobs/places";
+import { salaryFromText } from "@/jobs/salary-text";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
 import { levelsFromTitle } from "./level";
@@ -91,6 +92,7 @@ function decodeHtml(html: string): string {
 }
 
 export function toGreenhouseJob(job: GreenhouseJob, board: Board): Job {
+  const description = htmlToText(decodeHtml(job.content));
   const logo = boardLogo(board);
   return {
     source: "company",
@@ -98,10 +100,10 @@ export function toGreenhouseJob(job: GreenhouseJob, board: Board): Job {
     url: job.absolute_url,
     title: job.title,
     company: board.name,
-    description: htmlToText(decodeHtml(job.content)),
+    description,
     location: toLocation(job.location.name),
     seniority: levelsFromTitle(job.title),
-    salary: null,
+    salary: salaryFromText(description),
     publishedAt: job.first_published,
     expiresAt: new Date(Date.now() + EXPIRES_IN_MS),
     ...(logo ? { logo } : {}),
@@ -156,7 +158,7 @@ export function toLeverJob(job: LeverJob, board: Board): Job {
     description: job.descriptionPlain,
     location: toLocation(place),
     seniority: levelsFromTitle(job.text),
-    salary: null,
+    salary: salaryFromText(job.descriptionPlain),
     publishedAt: new Date(job.createdAt),
     expiresAt: new Date(Date.now() + EXPIRES_IN_MS),
     ...(logo ? { logo } : {}),
@@ -197,6 +199,7 @@ export async function collectAshby(fetchText: FetchText, boards: Board[]): Promi
 
 export function toAshbyJob(job: AshbyJob, board: Board): Job {
   const place = [job.location, ...job.secondaryLocations.map((item) => item.location)].join("; ");
+  const description = htmlToText(job.descriptionHtml);
   const logo = boardLogo(board);
   return {
     source: "company",
@@ -204,10 +207,10 @@ export function toAshbyJob(job: AshbyJob, board: Board): Job {
     url: job.jobUrl,
     title: job.title,
     company: board.name,
-    description: htmlToText(job.descriptionHtml),
+    description,
     location: toLocation(place),
     seniority: levelsFromTitle(job.title),
-    salary: null,
+    salary: salaryFromText(description),
     publishedAt: job.publishedAt,
     expiresAt: new Date(Date.now() + EXPIRES_IN_MS),
     ...(logo ? { logo } : {}),

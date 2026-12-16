@@ -2,6 +2,7 @@ import { XMLParser } from "fast-xml-parser";
 import { z } from "zod";
 import type { Job, JobLocation } from "@/jobs/job";
 import { countriesIn } from "@/jobs/places";
+import { salaryFromText } from "@/jobs/salary-text";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
 import { levelsFromTitle } from "./level";
@@ -83,6 +84,7 @@ function logoOf(value: unknown): string | undefined {
 
 export function toJob(item: Item): Job {
   const [company = "", ...title] = item.title.split(": ");
+  const description = htmlToText(item.description);
   const logo = logoOf(item["media:content"]);
   return {
     source: "wwr",
@@ -90,10 +92,10 @@ export function toJob(item: Item): Job {
     url: item.link,
     title: title.join(": "),
     company,
-    description: htmlToText(item.description),
+    description,
     location: toLocation(item),
     seniority: levelsFromTitle(title.join(": ")),
-    salary: null,
+    salary: salaryFromText(description),
     publishedAt: item.pubDate,
     expiresAt: item.expires_at,
     ...(logo ? { logo } : {}),

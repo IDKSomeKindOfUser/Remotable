@@ -2,6 +2,7 @@ import { convert } from "html-to-text";
 import { z } from "zod";
 import type { Job, JobLocation } from "@/jobs/job";
 import { countriesIn } from "@/jobs/places";
+import { salaryFromText } from "@/jobs/salary-text";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
 import { levelsFromTitle } from "./level";
@@ -57,16 +58,17 @@ function toLocation(location: string): JobLocation {
 }
 
 export function toJob(job: ArbeitnowJob): Job {
+  const description = htmlToText(decodeHtml(job.description));
   return {
     source: "arbeitnow",
     externalId: job.slug,
     url: job.url,
     title: job.title,
     company: job.company_name,
-    description: htmlToText(decodeHtml(job.description)),
+    description,
     location: toLocation(job.location),
     seniority: levelsFromTitle(job.title),
-    salary: null,
+    salary: salaryFromText(description),
     publishedAt: new Date(job.created_at * 1000),
     expiresAt: new Date(Date.now() + EXPIRES_IN_MS),
   };

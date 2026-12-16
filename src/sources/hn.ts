@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Job, JobLocation } from "@/jobs/job";
 import { countriesIn } from "@/jobs/places";
+import { salaryFromText } from "@/jobs/salary-text";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
 import { levelsFromTitle } from "./level";
@@ -53,16 +54,17 @@ export function toJob({ id, created_at, text }: Comment): Job | null {
 
   const isRemote = remote !== "" && !/\b(no|not|non|part|potentially)[ -]remote\b/i.test(remote);
   if (!title || !isRemote || NOT_COMPANY.test(company)) return null;
+  const description = htmlToText(text);
   return {
     source: "hn",
     externalId: String(id),
     url: `https://news.ycombinator.com/item?id=${id}`,
     title,
     company,
-    description: htmlToText(text),
+    description,
     location: toLocation(remote),
     seniority: levelsFromTitle(title),
-    salary: null,
+    salary: salaryFromText(description),
     publishedAt: created_at,
     expiresAt: new Date(created_at.getTime() + LIFETIME_MS),
   };
