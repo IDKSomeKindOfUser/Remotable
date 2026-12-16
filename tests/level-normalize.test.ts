@@ -18,7 +18,10 @@ test.each([
 
 test.each([
   [["Mid-level"], ["Mid"]],
-  [["Mid-level", "Senior"], ["Mid", "Senior"]],
+  [
+    ["Mid-level", "Senior"],
+    ["Mid", "Senior"],
+  ],
   [["Entry-level"], ["Junior"]],
   [["Senior"], ["Senior"]],
   [["Manager"], ["Manager"]],
