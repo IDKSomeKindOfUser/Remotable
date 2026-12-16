@@ -188,3 +188,18 @@ test("JobPosting inside @graph, as the live site serves it, is found", async () 
 
   expect((await descriptions(db)).a).toContain("Requirements: Docker.");
 });
+
+test("removed vacancy pages do not stop the step", async () => {
+  const db = await openDatabase();
+  await saveJobs(db, dated(8));
+  const { asked, fetchText } = fetcher((url) => {
+    if (url.endsWith("j1")) return page;
+    throw new Error(`${url.endsWith("j2") ? 410 : 404} from ${url}`);
+  });
+  const log: string[] = [];
+
+  await updateDescriptions(db, fetchText, { log: (line) => log.push(line) });
+
+  expect(asked).toHaveLength(8);
+  expect(log).toEqual(["aijobs descriptions: filled 1 of 8"]);
+});

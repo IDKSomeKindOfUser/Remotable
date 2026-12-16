@@ -6,6 +6,8 @@ import { htmlToText } from "./html";
 import type { FetchText } from "./source";
 
 const PAGE_PREFIX = "https://artificialintelligencejobs.co/jobs/";
+/** The vacancy was taken down: says nothing about the health of the site. */
+const GONE_PATTERN = /^(404|410) /;
 const SCRIPT_PATTERN = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
 
 /** The live site keeps the posting inside "@graph" next to the breadcrumbs. */
@@ -38,6 +40,7 @@ function descriptionFromPage(html: string): string {
 /**
  * Fetches vacancy pages for aijobs jobs that have no description yet.
  * A failed page is skipped and left for the next run; five failures in a row stop the step.
+ * Removed pages (404, 410) do not count as failures.
  */
 export async function updateDescriptions(
   db: Database,
@@ -67,8 +70,9 @@ export async function updateDescriptions(
     try {
       description = descriptionFromPage(await fetchText(row.url));
     } catch (error) {
-      failures += 1;
       lastError = error instanceof Error ? error.message : String(error);
+      if (GONE_PATTERN.test(lastError)) continue;
+      failures += 1;
       if (failures >= 5) {
         stopped = `5 failures in a row (${lastError})`;
         break;
