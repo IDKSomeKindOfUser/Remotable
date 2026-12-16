@@ -261,3 +261,14 @@ test("a logo that fails to load does not stop the others and is tried again next
   expect(read).toEqual([LOGO_A]);
   expect((await feedById(db)).get("a")?.brandColor).toBe("#1e5ac8");
 });
+
+test("the run reports how many logos were tried and how many failed", async () => {
+  const db = await openDatabase();
+  await saveJobs(db, [job("a", LOGO_A), job("b", LOGO_B)]);
+  const reader = async (url: string) => {
+    if (url === LOGO_A) throw new Error("timeout");
+    return "#1e5ac8";
+  };
+
+  expect(await updateLogoColors(db, reader)).toEqual({ tried: 2, failed: 1 });
+});

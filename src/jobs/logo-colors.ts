@@ -9,7 +9,7 @@ export async function updateLogoColors(
   db: Database,
   readColor: (url: string) => Promise<string | null>,
   options: { limit?: number } = {},
-): Promise<void> {
+): Promise<{ tried: number; failed: number }> {
   const limit = options.limit ?? DEFAULT_LIMIT;
   const pending = await db
     .selectDistinct({ url: jobs.logoUrl })
@@ -19,6 +19,7 @@ export async function updateLogoColors(
     .orderBy(jobs.logoUrl)
     .limit(limit);
 
+  let failed = 0;
   // Several at once: one slow logo must not hold up the whole run.
   for (let i = 0; i < pending.length; i += CONCURRENCY) {
     await Promise.all(
@@ -29,8 +30,10 @@ export async function updateLogoColors(
           await db.insert(logoColors).values({ url: row.url, color }).onConflictDoNothing();
         } catch {
           // Retried on the next run.
+          failed++;
         }
       }),
     );
   }
+  return { tried: pending.length, failed };
 }

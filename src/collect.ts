@@ -50,8 +50,8 @@ export async function collectAll(
   await updateJobSkills(db);
   log(`skills done at ${seconds()}`);
   try {
-    await updateLogoColors(db, readLogoColor);
-    log(`logo colours done at ${seconds()}`);
+    const { tried, failed } = await updateLogoColors(db, readLogoColor);
+    log(`logo colours: ${failed} of ${tried} failed, done at ${seconds()}`);
   } catch (error) {
     log(`logo colours failed: ${error instanceof Error ? error.message : String(error)}`);
   }
