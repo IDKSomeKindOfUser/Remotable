@@ -3,6 +3,7 @@ import { updateLogoColors } from "@/jobs/logo-colors";
 import { readLogoColor } from "@/jobs/read-logo-color";
 import { createSalaryConverter } from "@/jobs/salary";
 import { deleteExpiredJobs, saveJobs } from "@/jobs/store";
+import { type ModelOptions, updateModelSkills } from "@/skills/model";
 import { updateJobSkills } from "@/skills/store";
 import type { FetchText, Source } from "@/sources/source";
 
@@ -18,6 +19,7 @@ export async function collectAll(
   fetchText: FetchText,
   now: Date,
   log: (line: string) => void = () => {},
+  model?: ModelOptions,
 ): Promise<SourceReport[]> {
   const started = Date.now();
   const seconds = () => `${((Date.now() - started) / 1000).toFixed(1)} s`;
@@ -37,6 +39,14 @@ export async function collectAll(
     log(`${source} done at ${seconds()}`);
   }
   await deleteExpiredJobs(db, now);
+  if (model) {
+    try {
+      await updateModelSkills(db, { ...model, log });
+      log(`model skills done at ${seconds()}`);
+    } catch (error) {
+      log(`model skills failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
   await updateJobSkills(db);
   log(`skills done at ${seconds()}`);
   try {

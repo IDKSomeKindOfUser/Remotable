@@ -43,6 +43,13 @@
       "when": 1797354176546,
       "tag": "0005_square_doctor_doom",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797410881919,
+      "tag": "0006_light_shotgun",
+      "breakpoints": true
     }
   ]
 }

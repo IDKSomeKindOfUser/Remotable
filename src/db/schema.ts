@@ -3,6 +3,7 @@ import {
   doublePrecision,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -10,6 +11,7 @@ import {
   timestamp,
   unique,
 } from "drizzle-orm/pg-core";
+import type { FoundSkill } from "@/skills/extract";
 
 export const sourceEnum = pgEnum("source", [
   "himalayas",
@@ -77,3 +79,11 @@ export const jobSkills = pgTable(
   },
   (table) => [primaryKey({ columns: [table.jobId, table.skillId] })],
 );
+
+/** Skills found by the model, kept apart from the rules so saveJobs never overwrites them. */
+export const jobModelSkills = pgTable("job_model_skills", {
+  jobId: integer("job_id")
+    .primaryKey()
+    .references(() => jobs.id, { onDelete: "cascade" }),
+  skills: jsonb().$type<FoundSkill[]>().notNull(),
+});

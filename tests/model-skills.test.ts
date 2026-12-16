@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { collectAll } from "@/collect";
 import { type Database, openDatabase } from "@/db/client";
+import { jobModelSkills, jobs } from "@/db/schema";
 import type { Job } from "@/jobs/job";
 import { saveJobs } from "@/jobs/store";
 import { updateModelSkills } from "@/skills/model";
@@ -251,4 +252,20 @@ test("collecting survives a model that is down", async () => {
 
   expect(report).toEqual([{ source: "himalayas", found: 1 }]);
   expect(await skillsOf(db, "one")).toEqual(byRules);
+});
+
+test("a stored skill that left the catalog is skipped", async () => {
+  const db = await database(job);
+  const [row] = await db.select({ id: jobs.id }).from(jobs);
+  await db.insert(jobModelSkills).values({
+    jobId: row.id,
+    skills: [
+      { name: "Gone From Catalog", required: true },
+      { name: "Docker", required: false },
+    ],
+  });
+
+  await updateJobSkills(db);
+
+  expect(await skillsOf(db, "one")).toEqual([{ name: "Docker", required: false }]);
 });

@@ -92,7 +92,9 @@ Tuning set, Nemotron 3.5 Super, three runs (± is half the spread between runs):
 
 On its own the model is worse than the rules at places and shows a few jobs as a match when they aren't. For skills it is better, mostly at telling required skills from nice-to-have ones. On the held-out set (one run) the hybrid matched the rules on skills precision (77.1% vs. 76.5%) and got the verdict right on all 16 jobs, against 15 for the rules. Nemotron 3 Ultra did worse on skills precision (68.6% in the hybrid).
 
-The free model is slow and not always there. The median reply took 19 seconds, about 6% of replies came back empty, and Kilo allows 200 requests an hour per IP. That rules out calling it while someone waits for a page. It could work in the nightly collection job, for new postings only, falling back to the rules when a reply is broken.
+The free model is slow and not always there. The median reply took 19 seconds, about 6% of replies came back empty, and Kilo allows 200 requests an hour per IP. That rules out calling it while someone waits for a page. It does fit the nightly collection job, with the rules as a fallback.
+
+The nightly collection does this now. It asks `nvidia/nemotron-3.5-super-vl:free` about jobs that have no stored answer, newest first, at most 150 a run and for no longer than 15 minutes. Each answer is saved and replaces the rule-based skills. A broken reply, a 429 or three failures in a row leave the rules in place, and collection carries on.
 
 ## Automation
 

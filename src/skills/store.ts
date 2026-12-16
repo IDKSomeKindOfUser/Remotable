@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Database } from "@/db/client";
-import { jobSkills, jobs, skills } from "@/db/schema";
+import { jobModelSkills, jobSkills, jobs, skills } from "@/db/schema";
 import { SKILLS } from "./catalog";
 import { extractSkills, type FoundSkill } from "./extract";
 
@@ -20,16 +20,24 @@ export async function updateJobSkills(db: Database): Promise<void> {
     const jobRows = await tx
       .select({ id: jobs.id, title: jobs.title, description: jobs.description })
       .from(jobs);
+    const modelRows = await tx
+      .select({ jobId: jobModelSkills.jobId, skills: jobModelSkills.skills })
+      .from(jobModelSkills);
+    const byJob = new Map(modelRows.map((row) => [row.jobId, row.skills]));
 
     // Every job is refreshed, so old links go in one delete and new ones in a few inserts.
     await tx.delete(jobSkills);
-    const links = jobRows.flatMap((job) =>
-      extractSkills(job.title, job.description).map((skill) => ({
-        jobId: job.id,
-        skillId: idByName.get(skill.name) as number,
-        required: skill.required,
-      })),
-    );
+    const links = jobRows.flatMap((job) => {
+      const found = byJob.get(job.id) ?? extractSkills(job.title, job.description);
+      // A stored model answer may name a skill that has since left the catalog.
+      return found
+        .filter((skill) => idByName.has(skill.name))
+        .map((skill) => ({
+          jobId: job.id,
+          skillId: idByName.get(skill.name) as number,
+          required: skill.required,
+        }));
+    });
     for (let i = 0; i < links.length; i += 1000) {
       await tx.insert(jobSkills).values(links.slice(i, i + 1000));
     }
