@@ -27,6 +27,7 @@ import {
   toneClass,
 } from "./format";
 import { VERDICT_ICONS } from "./job-card";
+import { Toast, type ToastMessage } from "./toast";
 import { useSheetDrag } from "./use-sheet-drag";
 import { canViewTransition } from "./view-transition";
 
@@ -85,6 +86,7 @@ function VerdictBody({
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(0);
+  const [toast, setToast] = useState<ToastMessage>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [improving, setImproving] = useState(false);
   const [improveUsed, setImproveUsed] = useState(false);
@@ -110,6 +112,7 @@ function VerdictBody({
     clearCopyTimer();
     setCopied(false);
     setCopyError(0);
+    setToast(null);
     setImproveUsed(false);
     setImproveFailed(false);
     let description: string | undefined;
@@ -142,6 +145,7 @@ function VerdictBody({
       clearCopyTimer();
       setCopied(true);
       setCopyError(0);
+      setToast((current) => ({ id: (current?.id ?? 0) + 1, text: t.drawer.letterCopied }));
       copyTimer.current = setTimeout(() => {
         copyTimer.current = null;
         setCopied(false);
@@ -380,6 +384,8 @@ function VerdictBody({
           )}
         </section>
       </div>
+
+      <Toast message={toast} />
     </>
   );
 }

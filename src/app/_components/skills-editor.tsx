@@ -17,6 +17,7 @@ import { SKILLS } from "@/skills/catalog";
 import { normalizeSkill } from "@/skills/normalize";
 import { skillsFromResume } from "@/skills/resume";
 import { serializeUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
+import { showToast } from "./toast";
 
 const YEAR_SECONDS = 60 * 60 * 24 * 365;
 
@@ -171,6 +172,7 @@ export function SkillsEditor({
       writeDetails(fields);
     }
     saveSkills(draft);
+    showToast(t.skills.saved);
     close();
     router.refresh();
   };

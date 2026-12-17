@@ -1908,7 +1908,54 @@ body:has(dialog.skills-dialog[open]) {
   }
 }
 
+/* Toast: a manual popover that slides in and fades out. */
+.toast {
+  /* Shown even when closed: a live region under display: none is often not announced. */
+  display: block;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  padding: 10px 16px;
+  overflow: visible;
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  max-width: calc(100vw - 48px);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.35);
+  opacity: 0;
+  transform: translateY(var(--toast-y, 16px)) scale(0.97);
+  filter: blur(2px);
+  transition:
+    opacity 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 250ms allow-discrete;
+}
+
+.toast.is-open {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+  transition-duration: 350ms;
+}
+
 @media (max-width: 719px) {
+  .toast {
+    --toast-y: -16px;
+    top: calc(8px + env(safe-area-inset-top));
+    bottom: auto;
+    left: 50%;
+    translate: -50% 0;
+  }
+
   .drawer-back {
     display: inline-flex;
   }
@@ -1972,7 +2019,8 @@ body:has(dialog.skills-dialog[open]) {
   .drawer,
   .drawer::backdrop,
   .skills-dialog,
-  .skills-dialog::backdrop {
+  .skills-dialog::backdrop,
+  .toast {
     transition: none;
   }
 

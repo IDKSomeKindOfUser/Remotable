@@ -1,0 +1,81 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+export const TOAST_MS = 3000;
+
+export type ToastMessage = { id: number; text: string } | null;
+
+type PopoverElement = HTMLElement & {
+  showPopover?: () => void;
+  hidePopover?: () => void;
+};
+
+const listeners = new Set<(text: string) => void>();
+
+export function showToast(text: string): void {
+  for (const listener of listeners) listener(text);
+}
+
+export function Toast({ message }: { message: ToastMessage }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+
+  useEffect(() => {
+    const element = ref.current as PopoverElement | null;
+    if (message === null) {
+      setOpen(false);
+      try {
+        element?.hidePopover?.();
+      } catch {
+        // The popover API may be missing or the element already hidden.
+      }
+      return;
+    }
+    setText(message.text);
+    setOpen(true);
+    try {
+      element?.showPopover?.();
+    } catch {
+      // The popover API may be missing or the element already open.
+    }
+    const timer = setTimeout(() => {
+      setOpen(false);
+      try {
+        element?.hidePopover?.();
+      } catch {
+        // The popover API may be missing or the element already hidden.
+      }
+    }, TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [message]);
+
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: the popover toast is a div live region by contract.
+    <div
+      ref={ref}
+      role="status"
+      popover="manual"
+      className={`toast t-toast${open ? " is-open" : ""}`}
+    >
+      {text}
+    </div>
+  );
+}
+
+export function Toaster() {
+  const [message, setMessage] = useState<ToastMessage>(null);
+
+  useEffect(() => {
+    const listener = (text: string) => {
+      setMessage((current) => ({ id: (current?.id ?? 0) + 1, text }));
+    };
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  }, []);
+
+  return <Toast message={message} />;
+}

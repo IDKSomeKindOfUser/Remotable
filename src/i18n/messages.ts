@@ -84,6 +84,7 @@ const en = {
     letterText: "Letter text",
     copyLetter: "Copy letter",
     copied: "Copied",
+    letterCopied: "Letter copied",
     copyFailed: "Could not copy. Select the text and copy it yourself.",
     letterLoadFailed:
       "Could not load the posting. Check it for special instructions before you send.",
@@ -118,6 +119,7 @@ const en = {
     privacy: "Your resume stays in this browser. Only the skill names are saved.",
     cancel: "Cancel",
     save: "Save skills",
+    saved: "Skills saved",
     cta: "Add your skills to see which jobs fit you.",
     editSkills: "Edit skills",
     addSkills: "Add skills",
@@ -224,6 +226,7 @@ const ru: Messages = {
     letterText: "Текст письма",
     copyLetter: "Скопировать письмо",
     copied: "Скопировано",
+    letterCopied: "Письмо скопировано",
     copyFailed: "Не удалось скопировать. Выделите текст и скопируйте сами.",
     letterLoadFailed:
       "Не удалось загрузить вакансию. Проверьте, нет ли в ней особых инструкций перед отправкой.",
@@ -258,6 +261,7 @@ const ru: Messages = {
     privacy: "Резюме остаётся в этом браузере. Сохраняются только названия навыков.",
     cancel: "Отмена",
     save: "Сохранить навыки",
+    saved: "Навыки сохранены",
     cta: "Добавьте навыки, чтобы видеть подходящие вакансии.",
     editSkills: "Изменить навыки",
     addSkills: "Добавить навыки",

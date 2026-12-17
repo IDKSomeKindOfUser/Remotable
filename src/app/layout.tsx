@@ -3,6 +3,7 @@ import { Geologica, Onest } from "next/font/google";
 import { cookies } from "next/headers";
 import { LANG_COOKIE, messages, parseLang } from "@/i18n/messages";
 import { parseTheme, THEME_COOKIE } from "./_components/theme";
+import { Toaster } from "./_components/toast";
 import "./globals.css";
 
 const display = Geologica({
@@ -34,7 +35,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     <html lang={lang} className={`${display.variable} ${body.variable}`} data-theme={theme}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Toaster />
+      </body>
     </html>
   );
 }
