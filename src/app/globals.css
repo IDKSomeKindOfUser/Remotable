@@ -388,7 +388,32 @@ legend {
   transition:
     opacity 120ms var(--ease-out),
     border-color 120ms var(--ease-out),
+    background-color 150ms var(--ease-out),
     scale 120ms var(--ease-out);
+}
+
+/* Round buttons get a light fill on hover; only with a real pointer, so a tap leaves no stuck fill. */
+@media (hover: hover) and (pointer: fine) {
+  :is(.theme-toggle, .lang-toggle, .account-signin, .account-signout):hover {
+    background-color: color-mix(in oklab, var(--band-ink) 8%, transparent);
+  }
+
+  :is(.icon-btn, .drawer-close, .drawer-back):hover {
+    background-color: color-mix(in oklab, var(--ink) 6%, var(--surface));
+  }
+}
+
+/* Plain links and small controls fade their colour instead of jumping. */
+.footer-text a,
+.linkbtn,
+.clear-link,
+.chip-remove,
+.sort-select,
+.pager a {
+  transition:
+    color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    text-decoration-color 150ms var(--ease-out);
 }
 
 :is(
@@ -681,6 +706,27 @@ legend {
   background: var(--line);
 }
 
+/* An added skill grows into place. */
+.chips-edit .chip {
+  transition:
+    opacity 150ms var(--ease-out),
+    scale 150ms var(--ease-out);
+}
+
+@starting-style {
+  .chips-edit .chip {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .chips-edit .chip {
+      scale: 0.9;
+    }
+  }
+}
+
 .skills-add {
   margin-top: 4px;
 }
@@ -814,7 +860,45 @@ legend {
   border-radius: 16px;
   background: var(--surface);
   color: var(--ink);
-  transition: border-color 160ms var(--ease-out);
+  transition:
+    border-color 160ms var(--ease-out),
+    opacity 180ms var(--ease-out),
+    translate 180ms var(--ease-out);
+}
+
+/* New results rise in one after another; only the first six wait, so the list is never held back. */
+@starting-style {
+  .job-card {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .job-card {
+      translate: 0 8px;
+    }
+  }
+}
+
+.job-card:nth-child(2) {
+  transition-delay: 0ms, 30ms, 30ms;
+}
+
+.job-card:nth-child(3) {
+  transition-delay: 0ms, 60ms, 60ms;
+}
+
+.job-card:nth-child(4) {
+  transition-delay: 0ms, 90ms, 90ms;
+}
+
+.job-card:nth-child(5) {
+  transition-delay: 0ms, 120ms, 120ms;
+}
+
+.job-card:nth-child(n + 6) {
+  transition-delay: 0ms, 150ms, 150ms;
 }
 
 .job-card:hover {
@@ -1164,6 +1248,25 @@ legend {
   }
 }
 
+/* On phones the filters slide open. Browsers without interpolate-size open them at once, as before. */
+@media (max-width: 719px) and (prefers-reduced-motion: no-preference) {
+  .filters-details {
+    interpolate-size: allow-keywords;
+  }
+
+  .filters-details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 250ms var(--ease-out),
+      content-visibility 250ms allow-discrete;
+  }
+
+  .filters-details[open]::details-content {
+    block-size: auto;
+  }
+}
+
 .pager {
   display: flex;
   align-items: center;
@@ -1471,23 +1574,58 @@ body:has(dialog.skills-dialog[open]) {
   border-color: var(--band-ink);
 }
 
+/* Both icons share one grid cell: the old one turns away, the new one turns in. */
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 200ms var(--ease-out),
+    rotate 200ms var(--ease-out),
+    scale 200ms var(--ease-out);
+}
+
 .theme-sun,
 html[data-theme="dark"] .theme-moon {
-  display: none;
+  opacity: 0;
 }
 
 html[data-theme="dark"] .theme-sun {
-  display: block;
+  opacity: 1;
+  rotate: 0deg;
+  scale: 1;
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) .theme-moon {
-    display: none;
+    opacity: 0;
   }
 
   html:not([data-theme="light"]) .theme-sun {
-    display: block;
+    opacity: 1;
+    rotate: 0deg;
+    scale: 1;
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-sun,
+  html[data-theme="dark"] .theme-moon {
+    rotate: -90deg;
+    scale: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .theme-moon {
+    rotate: -90deg;
+    scale: 0.6;
+  }
+}
+
+/* Theme change crossfades the whole page (see ThemeToggle). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-out);
 }
 
 /* Language toggle */
@@ -1513,6 +1651,12 @@ html[data-theme="dark"] .theme-sun {
 
 .lang-toggle:hover {
   border-color: var(--band-ink);
+}
+
+/* While the page reloads in the new language. */
+.lang-toggle[aria-busy="true"] {
+  opacity: 0.5;
+  cursor: progress;
 }
 
 .lang-toggle + .theme-toggle {
