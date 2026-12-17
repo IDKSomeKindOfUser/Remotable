@@ -27,6 +27,8 @@
   --tone-4: #c7d0d6;
   --tone-5: #d8ccd6;
   --tone-6: #e3dab8;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 html[data-theme="light"] {
@@ -342,6 +344,43 @@ legend {
   opacity: 0.92;
 }
 
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Hover and press feedback shared by buttons. */
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.icon-btn,
+.drawer-close,
+.drawer-back,
+.theme-toggle,
+.lang-toggle,
+.account-signin,
+.account-signout {
+  transition:
+    opacity 120ms var(--ease-out),
+    border-color 120ms var(--ease-out),
+    scale 120ms var(--ease-out);
+}
+
+:is(
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger,
+    .icon-btn,
+    .drawer-close,
+    .drawer-back,
+    .theme-toggle,
+    .lang-toggle,
+    .account-signin,
+    .account-signout
+  ):active:not(:disabled) {
+  scale: 0.97;
+}
+
 /* Layout */
 
 .layout {
@@ -475,6 +514,11 @@ legend {
   text-underline-offset: 3px;
 }
 
+.linkbtn:hover,
+.clear-link:hover {
+  text-decoration-color: var(--ink);
+}
+
 .btn-secondary {
   display: inline-flex;
   align-items: center;
@@ -518,6 +562,10 @@ legend {
   cursor: pointer;
 }
 
+.icon-btn:hover {
+  border-color: var(--ink-2);
+}
+
 .skills-dialog {
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
@@ -529,12 +577,46 @@ legend {
   color: var(--ink);
   overflow-y: auto;
   overscroll-behavior: contain;
+  opacity: 0;
+  scale: 0.97;
+  transition:
+    opacity 180ms var(--ease-out),
+    scale 180ms var(--ease-out),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+.skills-dialog[open] {
+  opacity: 1;
+  scale: 1;
+}
+
+@starting-style {
+  .skills-dialog[open] {
+    opacity: 0;
+    scale: 0.97;
+  }
 }
 
 .skills-dialog::backdrop {
   background: color-mix(in oklab, var(--ink) 40%, transparent);
   overflow: hidden;
   overscroll-behavior: contain;
+  opacity: 0;
+  transition:
+    opacity 180ms var(--ease-out),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+.skills-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .skills-dialog[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 .skills-dialog-head {
@@ -691,6 +773,13 @@ legend {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin-top: 16px;
+  transition: opacity 150ms var(--ease-out);
+}
+
+/* While new results load; the delay keeps fast answers from flashing. */
+.page-form[aria-busy="true"] .cards {
+  opacity: 0.55;
+  transition-delay: 150ms;
 }
 
 .job-card {
@@ -700,14 +789,11 @@ legend {
   border-radius: 16px;
   background: var(--surface);
   color: var(--ink);
-  transition:
-    border-color 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: border-color 160ms var(--ease-out);
 }
 
 .job-card:hover {
   border-color: color-mix(in oklab, var(--ink) 25%, var(--line));
-  transform: translateY(-2px);
 }
 
 .job-card:has(.job-title a:focus-visible) {
@@ -879,13 +965,14 @@ legend {
   color: var(--fit-ink);
 }
 
-.chip-miss {
+/* "+N more" counts hidden missing required skills, so it looks like them. */
+.chip-miss,
+.chip-more {
   border-color: color-mix(in oklab, var(--no-ink) 45%, transparent);
   color: var(--no-ink);
 }
 
-.chip-opt,
-.chip-more {
+.chip-opt {
   border-style: dashed;
   border-color: var(--line);
   color: var(--ink-2);
@@ -1052,16 +1139,6 @@ legend {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .job-card {
-    transition: none;
-  }
-
-  .job-card:hover {
-    transform: none;
-  }
-}
-
 .pager {
   display: flex;
   align-items: center;
@@ -1162,9 +1239,9 @@ legend {
   overscroll-behavior: contain;
   translate: 100% 0;
   transition:
-    translate 220ms ease,
-    overlay 220ms allow-discrete,
-    display 220ms allow-discrete;
+    translate 280ms var(--ease-drawer),
+    overlay 280ms allow-discrete,
+    display 280ms allow-discrete;
 }
 
 .drawer[open] {
@@ -1181,9 +1258,9 @@ legend {
   background: color-mix(in oklab, var(--ink) 40%, transparent);
   opacity: 0;
   transition:
-    opacity 220ms ease,
-    overlay 220ms allow-discrete,
-    display 220ms allow-discrete;
+    opacity 280ms var(--ease-out),
+    overlay 280ms allow-discrete,
+    display 280ms allow-discrete;
 }
 
 .drawer[open]::backdrop {
@@ -1196,7 +1273,8 @@ legend {
   }
 }
 
-body:has(dialog.drawer[open]) {
+body:has(dialog.drawer[open]),
+body:has(dialog.skills-dialog[open]) {
   overflow: hidden;
 }
 
@@ -1330,14 +1408,19 @@ body:has(dialog.drawer[open]) {
 
 @media (prefers-reduced-motion: reduce) {
   .drawer,
-  .drawer::backdrop {
+  .drawer::backdrop,
+  .skills-dialog,
+  .skills-dialog::backdrop {
     transition: none;
   }
 
   @starting-style {
     .drawer[open],
-    .drawer[open]::backdrop {
+    .drawer[open]::backdrop,
+    .skills-dialog[open],
+    .skills-dialog[open]::backdrop {
       translate: 0;
+      scale: 1;
       opacity: 1;
     }
   }

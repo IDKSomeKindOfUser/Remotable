@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { VerdictDrawer } from "@/app/_components/verdict-drawer";
 import type { FeedItem } from "@/jobs/feed";
@@ -77,5 +77,24 @@ describe("VerdictDrawer", () => {
     fireEvent.click(screen.getByRole("button", { name }));
 
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("keeps the job in the panel while it slides out, then clears it", () => {
+    vi.useFakeTimers();
+    try {
+      const { rerender } = render(
+        <VerdictDrawer item={item()} country="KG" lang="en" onClose={() => {}} />,
+      );
+
+      rerender(<VerdictDrawer item={null} country="KG" lang="en" onClose={() => {}} />);
+      expect(screen.getByText("Frontend Developer")).toBeTruthy();
+
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(screen.queryByText("Frontend Developer")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

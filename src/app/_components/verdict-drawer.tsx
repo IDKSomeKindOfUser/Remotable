@@ -27,6 +27,9 @@ import {
 } from "./format";
 import { VERDICT_ICONS } from "./job-card";
 
+/** Longer than the slide-out transition of .drawer in globals.css. */
+const CLEAR_AFTER_CLOSE_MS = 400;
+
 type Props = {
   item: FeedItem | null;
   country: string;
@@ -308,6 +311,15 @@ export function VerdictDrawer({
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  // The last opened job stays in the panel while it slides out, then it is cleared.
+  const [shown, setShown] = useState(item);
+  if (item !== null && item !== shown) setShown(item);
+
+  useEffect(() => {
+    if (item !== null) return;
+    const timer = setTimeout(() => setShown(null), CLEAR_AFTER_CLOSE_MS);
+    return () => clearTimeout(timer);
+  }, [item]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -351,13 +363,13 @@ export function VerdictDrawer({
     <dialog
       ref={dialogRef}
       className="drawer"
-      aria-labelledby={item === null ? undefined : titleId}
+      aria-labelledby={shown === null ? undefined : titleId}
       {...{ closedby: "any" }}
     >
-      {item !== null && (
+      {shown !== null && (
         <VerdictBody
-          key={`${item.job.source}-${item.job.externalId}`}
-          item={item}
+          key={`${shown.job.source}-${shown.job.externalId}`}
+          item={shown}
           country={country}
           lang={lang}
           titleId={titleId}

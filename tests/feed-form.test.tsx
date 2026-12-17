@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { ComponentProps } from "react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { type ComponentProps, Suspense, use, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FeedForm } from "@/app/_components/feed-form";
 
@@ -57,5 +57,41 @@ describe("FeedForm", () => {
 
     expect(form?.getAttribute("data-scroll")).toBe("false");
     expect(form?.getAttribute("data-replace")).toBe("true");
+  });
+  it("marks the form busy until the new results arrive", async () => {
+    let navigate: (next: Promise<void>) => void = () => {};
+    let finish: () => void = () => {};
+    function Results() {
+      const [pending, setPending] = useState<Promise<void> | null>(null);
+      navigate = setPending;
+      if (pending !== null) use(pending);
+      return <p>Results</p>;
+    }
+    // Like the router: the navigation suspends until the new page arrives.
+    vi.spyOn(HTMLFormElement.prototype, "requestSubmit").mockImplementation(() => {
+      navigate(
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+      );
+    });
+    render(
+      <FeedForm>
+        <input aria-label="Junior" type="checkbox" name="level" value="Junior" />
+        <Suspense fallback={<p>Loading</p>}>
+          <Results />
+        </Suspense>
+      </FeedForm>,
+    );
+    const form = screen.getByLabelText("Junior").closest("form");
+
+    await act(async () => {
+      fireEvent.click(screen.getByLabelText("Junior"));
+    });
+    expect(form?.getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByText("Results")).toBeTruthy();
+
+    await act(async () => finish());
+    await waitFor(() => expect(form?.hasAttribute("aria-busy")).toBe(false));
   });
 });
