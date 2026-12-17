@@ -18,6 +18,7 @@ import { SKILLS } from "@/skills/catalog";
 import { normalizeSkill } from "@/skills/normalize";
 import { skillsFromResume } from "@/skills/resume";
 import { serializeUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
+import { cancelDialogClose, closeDialogAnimated } from "./close-animated";
 import { showToast } from "./toast";
 import { Tooltip } from "./tooltip";
 
@@ -93,6 +94,11 @@ export function SkillsEditor({
 
   useEffect(() => setMounted(true), []);
 
+  // Toggled by hand: a rewritten className would drop `is-closing` in the middle of the exit.
+  useEffect(() => {
+    dialogRef.current?.classList.toggle("is-deleting", deleting);
+  }, [deleting]);
+
   // A long dialog scrolls, so a new message could otherwise stay out of sight.
   useEffect(() => {
     if (status !== "") statusRef.current?.scrollIntoView?.({ block: "nearest" });
@@ -102,6 +108,17 @@ export function SkillsEditor({
   useEffect(() => {
     if (confirmDelete || deleteFailed) deleteRef.current?.scrollIntoView?.({ block: "nearest" });
   }, [confirmDelete, deleteFailed]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!mounted || dialog === null) return;
+    const onCancel = (event: Event) => {
+      event.preventDefault();
+      closeDialogAnimated(dialog);
+    };
+    dialog.addEventListener("cancel", onCancel);
+    return () => dialog.removeEventListener("cancel", onCancel);
+  }, [mounted]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -115,7 +132,7 @@ export function SkillsEditor({
         event.clientY <= box.bottom &&
         box.left <= event.clientX &&
         event.clientX <= box.right;
-      if (!inside) dialog.close();
+      if (!inside) closeDialogAnimated(dialog);
     };
     dialog.addEventListener("click", onClick);
     return () => dialog.removeEventListener("click", onClick);
@@ -134,11 +151,19 @@ export function SkillsEditor({
     setCountChanged(false);
     setStatus("");
     setDragging(false);
-    dialogRef.current?.showModal();
+    const dialog = dialogRef.current;
+    if (dialog !== null) {
+      cancelDialogClose(dialog);
+      dialog.classList.remove("is-closing");
+      if (!dialog.open) dialog.showModal();
+    }
     document.getElementById(`${ids}-skill`)?.focus();
   };
 
-  const close = () => dialogRef.current?.close();
+  const close = () => {
+    const dialog = dialogRef.current;
+    if (dialog !== null) closeDialogAnimated(dialog);
+  };
 
   const updateDraft = (next: string[]) => {
     if (next.length !== draft.length) setCountChanged(true);
@@ -285,7 +310,7 @@ export function SkillsEditor({
   const dialog = (
     <dialog
       ref={dialogRef}
-      className={deleting ? "skills-dialog is-deleting" : "skills-dialog"}
+      className="skills-dialog"
       aria-labelledby={`${ids}-title`}
       onDragEnter={onDragEnter}
       onDragOver={onDragOver}

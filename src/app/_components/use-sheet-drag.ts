@@ -1,4 +1,5 @@
 import { type PointerEvent as ReactPointerEvent, useRef } from "react";
+import { closeDialogAnimated } from "./close-animated";
 
 const PHONE_QUERY = "(max-width: 719px)";
 const CLOSE_FRACTION = 0.3;
@@ -66,7 +67,7 @@ export function useSheetDrag() {
     const far = dy > height * CLOSE_FRACTION;
     const tap = current.fromGrab && Math.abs(rawDy) < TAP_SLOP;
     clearDragStyles(dialog);
-    if (far || fast || tap) dialog.close();
+    if (far || fast || tap) closeDialogAnimated(dialog);
   };
 
   const onPointerCancel = (event: ReactPointerEvent<HTMLDialogElement>) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { closeAnimated } from "./close-animated";
 
 export const TOAST_MS = 3000;
 
@@ -21,16 +22,13 @@ export function Toast({ message }: { message: ToastMessage }) {
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
+  const shown = useRef(false);
+  const cancelExit = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const element = ref.current as PopoverElement | null;
     if (message === null) {
       setOpen(false);
-      try {
-        element?.hidePopover?.();
-      } catch {
-        // The popover API may be missing or the element already hidden.
-      }
       return;
     }
     setText(message.text);
@@ -42,14 +40,36 @@ export function Toast({ message }: { message: ToastMessage }) {
     }
     const timer = setTimeout(() => {
       setOpen(false);
-      try {
-        element?.hidePopover?.();
-      } catch {
-        // The popover API may be missing or the element already hidden.
-      }
     }, TOAST_MS);
     return () => clearTimeout(timer);
   }, [message]);
+
+  useEffect(() => {
+    const element = ref.current as PopoverElement | null;
+    if (element === null) return;
+    if (open) {
+      // A new message cancels a pending exit.
+      cancelExit.current?.();
+      cancelExit.current = null;
+      shown.current = true;
+      return;
+    }
+    if (!shown.current) return;
+    shown.current = false;
+    const cancel = closeAnimated(element, () => {
+      cancelExit.current = null;
+      try {
+        element.hidePopover?.();
+      } catch {
+        // The popover API may be missing or the element already hidden.
+      }
+    });
+    cancelExit.current = cancel;
+    return () => {
+      cancel();
+      if (cancelExit.current === cancel) cancelExit.current = null;
+    };
+  }, [open]);
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: the popover toast is a div live region by contract.

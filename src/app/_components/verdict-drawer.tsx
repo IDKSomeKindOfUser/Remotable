@@ -18,6 +18,7 @@ import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
 import { readDetails } from "@/letters/details";
 import { type LetterProfile, templateLetter } from "@/letters/template";
+import { cancelDialogClose, closeDialogAnimated } from "./close-animated";
 import { countryName } from "./countries";
 import {
   companyInitial,
@@ -432,9 +433,10 @@ export function VerdictDrawer({
     const dialog = dialogRef.current;
     if (dialog === null) return;
     if (item !== null) {
+      cancelDialogClose(dialog);
       if (!dialog.open) dialog.showModal();
     } else if (dialog.open) {
-      dialog.close();
+      closeDialogAnimated(dialog);
     }
   }, [item]);
 
@@ -448,11 +450,11 @@ export function VerdictDrawer({
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (dialog === null || requestClose === undefined) return;
+    if (dialog === null) return;
     const onCancel = (event: Event) => {
-      if (!canViewTransition()) return;
       event.preventDefault();
-      requestClose(dialog);
+      if (requestClose !== undefined && canViewTransition()) requestClose(dialog);
+      else closeDialogAnimated(dialog);
     };
     dialog.addEventListener("cancel", onCancel);
     return () => dialog.removeEventListener("cancel", onCancel);
@@ -470,7 +472,7 @@ export function VerdictDrawer({
         event.clientY <= box.bottom &&
         box.left <= event.clientX &&
         event.clientX <= box.right;
-      if (!inside) dialog.close();
+      if (!inside) closeDialogAnimated(dialog);
     };
     dialog.addEventListener("click", onClick);
     return () => dialog.removeEventListener("click", onClick);
@@ -479,7 +481,7 @@ export function VerdictDrawer({
   const close = () => {
     const dialog = dialogRef.current;
     if (dialog === null) return;
-    if (requestClose === undefined) dialog.close();
+    if (requestClose === undefined || !canViewTransition()) closeDialogAnimated(dialog);
     else requestClose(dialog);
   };
 
