@@ -1706,7 +1706,14 @@ body:has(dialog.skills-dialog[open]) {
 }
 
 .drawer-letter-box {
+  display: grid;
+  grid-template-rows: 1fr;
   margin-top: 12px;
+}
+
+.drawer-letter-inner {
+  min-height: 0;
+  overflow: visible;
 }
 
 .drawer-letter-actions {
@@ -1718,6 +1725,187 @@ body:has(dialog.skills-dialog[open]) {
 
 .drawer-letter-actions .helper {
   margin-top: 0;
+}
+
+/* Copy button: both icons share one grid cell; the label keeps the button's width. */
+.copy-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+
+.copy-icon svg {
+  grid-area: 1 / 1;
+}
+
+.copy-label {
+  display: inline-grid;
+}
+
+.copy-label-sizer,
+.copy-label-text {
+  grid-area: 1 / 1;
+}
+
+.copy-label-sizer {
+  visibility: hidden;
+}
+
+.copy-icon-check {
+  opacity: 0;
+  scale: 0.6;
+  filter: blur(2px);
+}
+
+.btn-copy[data-copied="true"] .copy-icon-copy {
+  opacity: 0;
+  scale: 0.6;
+  filter: blur(2px);
+}
+
+.btn-copy[data-copied="true"] .copy-icon-check {
+  opacity: 1;
+  scale: 1;
+  filter: blur(0);
+}
+
+@property --letter-reveal {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 110%;
+}
+
+@keyframes copy-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes letter-unclip {
+  0%,
+  99% {
+    overflow: hidden;
+  }
+
+  100% {
+    overflow: visible;
+  }
+}
+
+@keyframes letter-reveal {
+  from {
+    --letter-reveal: 0%;
+  }
+
+  to {
+    --letter-reveal: 110%;
+  }
+}
+
+@keyframes letter-mask {
+  0%,
+  99% {
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(var(--letter-reveal) - 8%),
+      transparent var(--letter-reveal)
+    );
+  }
+
+  100% {
+    mask-image: none;
+  }
+}
+
+@keyframes shake {
+  0% {
+    transform: translateX(0);
+  }
+
+  30% {
+    transform: translateX(-6px);
+  }
+
+  65% {
+    transform: translateX(4px);
+  }
+
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy-icon svg {
+    transition:
+      opacity 200ms var(--ease-out),
+      scale 200ms var(--ease-out),
+      filter 200ms var(--ease-out);
+  }
+
+  .copy-label-text {
+    animation: copy-label-in 150ms var(--ease-out);
+  }
+
+  .drawer-letter-box {
+    transition: grid-template-rows 300ms var(--ease-out);
+  }
+
+  @starting-style {
+    .drawer-letter-box {
+      grid-template-rows: 0fr;
+    }
+  }
+
+  .drawer-letter-inner {
+    animation: letter-unclip 300ms linear;
+  }
+
+  .drawer-letter-box .textarea {
+    animation:
+      letter-reveal 900ms linear,
+      letter-mask 900ms linear forwards;
+  }
+
+  .shake {
+    animation: shake 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .shimmer {
+    color: transparent;
+    background-image: linear-gradient(
+      90deg,
+      var(--ink-2) 0%,
+      var(--ink-2) 35%,
+      var(--ink) 50%,
+      var(--ink-2) 65%,
+      var(--ink-2) 100%
+    );
+    background-size: 200% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 2s linear infinite;
+  }
 }
 
 @media (max-width: 719px) {

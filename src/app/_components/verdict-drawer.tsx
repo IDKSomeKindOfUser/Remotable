@@ -6,6 +6,7 @@ import {
   Check,
   CircleX,
   Clock,
+  Copy,
   MapPin,
   Minus,
   Wallet,
@@ -31,6 +32,7 @@ import { canViewTransition } from "./view-transition";
 
 /** Longer than the slide-out transition of .drawer in globals.css. */
 const CLEAR_AFTER_CLOSE_MS = 400;
+const COPY_RESET_MS = 2000;
 
 type Props = {
   item: FeedItem | null;
@@ -80,17 +82,36 @@ function VerdictBody({
   const [letter, setLetter] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [copyNotice, setCopyNotice] = useState("");
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(0);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [improving, setImproving] = useState(false);
   const [improveUsed, setImproveUsed] = useState(false);
-  const [improveStatus, setImproveStatus] = useState("");
+  const [improveAttempt, setImproveAttempt] = useState(0);
+  const [improveFailed, setImproveFailed] = useState(false);
+
+  const clearCopyTimer = () => {
+    if (copyTimer.current === null) return;
+    clearTimeout(copyTimer.current);
+    copyTimer.current = null;
+  };
+
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current !== null) clearTimeout(copyTimer.current);
+    };
+  }, []);
 
   const writeLetter = async () => {
     setLoading(true);
     setLoadFailed(false);
-    setCopyNotice("");
+    setLoadAttempt((attempt) => attempt + 1);
+    clearCopyTimer();
+    setCopied(false);
+    setCopyError(0);
     setImproveUsed(false);
-    setImproveStatus("");
+    setImproveFailed(false);
     let description: string | undefined;
     if (loadDescription !== undefined) {
       try {
@@ -118,16 +139,25 @@ function VerdictBody({
     if (letter === null) return;
     try {
       await navigator.clipboard.writeText(letter);
-      setCopyNotice(t.drawer.copied);
+      clearCopyTimer();
+      setCopied(true);
+      setCopyError(0);
+      copyTimer.current = setTimeout(() => {
+        copyTimer.current = null;
+        setCopied(false);
+      }, COPY_RESET_MS);
     } catch {
-      setCopyNotice(t.drawer.copyFailed);
+      clearCopyTimer();
+      setCopied(false);
+      setCopyError((attempt) => attempt + 1);
     }
   };
 
   const improveLetter = async () => {
     if (letter === null || improve === undefined) return;
     setImproving(true);
-    setImproveStatus(t.drawer.improving);
+    setImproveFailed(false);
+    setImproveAttempt((attempt) => attempt + 1);
     try {
       const paragraph = await improve({
         source: job.source,
@@ -137,7 +167,7 @@ function VerdictBody({
         country,
       });
       if (paragraph === null) {
-        setImproveStatus(t.drawer.improveFailed);
+        setImproveFailed(true);
       } else {
         setLetter((current) => {
           if (current === null) return current;
@@ -145,10 +175,9 @@ function VerdictBody({
           return [...parts.slice(0, 2), paragraph, ...parts.slice(2)].join("\n\n");
         });
         setImproveUsed(true);
-        setImproveStatus("");
       }
     } catch {
-      setImproveStatus(t.drawer.improveFailed);
+      setImproveFailed(true);
     } finally {
       setImproving(false);
     }
@@ -280,44 +309,73 @@ function VerdictBody({
             {t.drawer.coverLetter}
           </button>
           {loadFailed && (
-            <p className="helper" role="alert">
+            <p key={loadAttempt} className="helper shake" role="alert">
               {t.drawer.letterLoadFailed}
             </p>
           )}
           {letter !== null && (
             <div className="drawer-letter-box">
-              <label className="flabel" htmlFor={letterId}>
-                {t.drawer.letterText}
-              </label>
-              <textarea
-                className="textarea"
-                id={letterId}
-                value={letter}
-                rows={12}
-                onChange={(event) => setLetter(event.target.value)}
-              />
-              <div className="drawer-letter-actions">
-                <button className="btn-secondary" type="button" onClick={() => void copyLetter()}>
-                  {t.drawer.copyLetter}
-                </button>
-                {improve !== undefined && (
+              <div className="drawer-letter-inner">
+                <label className="flabel" htmlFor={letterId}>
+                  {t.drawer.letterText}
+                </label>
+                <textarea
+                  className="textarea"
+                  id={letterId}
+                  value={letter}
+                  rows={12}
+                  onChange={(event) => setLetter(event.target.value)}
+                />
+                <div className="drawer-letter-actions">
                   <button
-                    className="btn-secondary"
+                    className="btn-secondary btn-copy"
                     type="button"
-                    disabled={loading || improving || improveUsed}
-                    onClick={() => void improveLetter()}
+                    data-copied={copied ? "true" : undefined}
+                    onClick={() => void copyLetter()}
                   >
-                    {t.drawer.improve}
+                    <span className="copy-icon" aria-hidden>
+                      <Copy className="copy-icon-copy" size={16} strokeWidth={1.75} aria-hidden />
+                      <Check className="copy-icon-check" size={16} strokeWidth={1.75} aria-hidden />
+                    </span>
+                    <span className="copy-label" aria-live="polite">
+                      <span className="copy-label-sizer" aria-hidden>
+                        {t.drawer.copyLetter}
+                      </span>
+                      <span key={copied ? "copied" : "copy"} className="copy-label-text">
+                        {copied ? t.drawer.copied : t.drawer.copyLetter}
+                      </span>
+                    </span>
                   </button>
+                  {improve !== undefined && (
+                    <button
+                      className="btn-secondary"
+                      type="button"
+                      disabled={loading || improving || improveUsed}
+                      onClick={() => void improveLetter()}
+                    >
+                      {t.drawer.improve}
+                    </button>
+                  )}
+                </div>
+                {copyError > 0 && (
+                  <p key={`copy-${copyError}`} className="helper shake" role="alert">
+                    {t.drawer.copyFailed}
+                  </p>
                 )}
-                <output className="helper">{copyNotice}</output>
+                {improve !== undefined && (
+                  <>
+                    <p className="helper">{t.drawer.improveWarning}</p>
+                    <output className={`helper${improving ? " shimmer" : ""}`}>
+                      {improving ? t.drawer.improving : ""}
+                    </output>
+                    {improveFailed && (
+                      <p key={`improve-${improveAttempt}`} className="helper shake" role="alert">
+                        {t.drawer.improveFailed}
+                      </p>
+                    )}
+                  </>
+                )}
               </div>
-              {improve !== undefined && (
-                <>
-                  <p className="helper">{t.drawer.improveWarning}</p>
-                  <output className="helper">{improveStatus}</output>
-                </>
-              )}
             </div>
           )}
         </section>
