@@ -1218,6 +1218,18 @@ select.select:focus-visible,
   font-size: 14px;
 }
 
+/* The longer Russian strings would wrap the row and push the feed down on a language switch. */
+@media (max-width: 480px) {
+  .sort-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .sort-select {
   padding: 2px;
   border: 0;
@@ -1295,6 +1307,13 @@ select.select:focus-visible,
   /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
     select.sort-select:open::picker-icon {
     rotate: 225deg;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+  select.select[data-side="top"]::picker(select),
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+    select.sort-select[data-side="top"]::picker(select) {
+    transform-origin: bottom center;
   }
 
   @starting-style {
@@ -1445,9 +1464,21 @@ select.select:focus-visible,
 }
 
 .select-option {
+  display: flex;
+  gap: 8px;
   padding: 7px 10px;
   border-radius: 6px;
   cursor: pointer;
+}
+
+/* Same check mark as the native styled picker. */
+.select-option::before {
+  content: "\2713" / "";
+  visibility: hidden;
+}
+
+.select-option[aria-selected="true"]::before {
+  visibility: visible;
 }
 
 .select-option:hover,
@@ -2748,7 +2779,8 @@ body:has(dialog.skills-dialog[open]) {
 @media (max-width: 719px) {
   .toast {
     --toast-y: -16px;
-    top: calc(8px + env(safe-area-inset-top));
+    /* Under the header, so the logo stays visible. */
+    top: calc(72px + env(safe-area-inset-top));
     bottom: auto;
     left: 50%;
     translate: -50% 0;
@@ -2889,6 +2921,11 @@ html.vt-morph .drawer::backdrop {
 
 html.vt-feed .job-card {
   transition: none;
+}
+
+/* Its own group, painted last: otherwise the moving cards cover it. */
+html.vt-feed .toast.is-open {
+  view-transition-name: toast;
 }
 
 @media (prefers-reduced-motion: no-preference) {

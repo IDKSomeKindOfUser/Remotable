@@ -14,6 +14,15 @@ type Props = SelectHTMLAttributes<HTMLSelectElement> & { label: string };
 
 type Choice = { value: string; label: string };
 
+// The native picker flips above the field by itself but keeps growing from its top edge,
+// and CSS cannot ask a picker whether it flipped. Mark the side before it opens.
+function markSide(select: HTMLSelectElement) {
+  const height = Math.min(select.options.length * 37 + 10, 320, window.innerHeight * 0.5);
+  const below = window.innerHeight - select.getBoundingClientRect().bottom;
+  if (below < height + 6) select.dataset.side = "top";
+  else delete select.dataset.side;
+}
+
 function readChoices(select: HTMLSelectElement): Choice[] {
   return Array.from(select.options, (option) => ({
     value: option.value,
@@ -233,6 +242,14 @@ export function SelectBox({ label, className, children, ...rest }: Props) {
       aria-label={rest["aria-label"] ?? label}
       aria-hidden={enhanced ? "true" : rest["aria-hidden"]}
       tabIndex={enhanced ? -1 : rest.tabIndex}
+      onPointerDown={(event) => {
+        markSide(event.currentTarget);
+        rest.onPointerDown?.(event);
+      }}
+      onKeyDown={(event) => {
+        markSide(event.currentTarget);
+        rest.onKeyDown?.(event);
+      }}
     >
       {children}
     </select>
