@@ -136,8 +136,21 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     <>
       <header className="band-header">
         <div className="wrap header-inner">
-          <a className="wordmark" href="/">
-            Remotable
+          <a className="wordmark" href="/" aria-label="Remotable">
+            <svg
+              className="wordmark-mark"
+              viewBox="0 0 32 32"
+              width="30"
+              height="30"
+              aria-hidden="true"
+            >
+              <rect width="32" height="32" rx="8" />
+              <path d="M11 24V14.5c0-2.5 2-4.5 4.5-4.5H18" />
+              <circle cx="21.5" cy="22" r="2.6" />
+            </svg>
+            <span>
+              remotable<span className="wordmark-dot">.</span>
+            </span>
           </a>
           <AccountControls
             lang={lang}

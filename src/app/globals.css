@@ -219,6 +219,31 @@ legend {
   font-weight: 800;
   letter-spacing: -0.03em;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Знак повторяет src/app/icon.svg; в тёмной теме цвета меняются местами через токены полосы. */
+.wordmark-mark {
+  flex: none;
+}
+
+.wordmark-mark rect {
+  fill: var(--band-ink);
+}
+
+.wordmark-mark path {
+  fill: none;
+  stroke: var(--band);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+.wordmark-mark circle,
+.wordmark-dot {
+  fill: var(--accent);
+  color: var(--accent);
 }
 
 .hero {
