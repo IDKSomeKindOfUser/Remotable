@@ -356,7 +356,7 @@ function VerdictBody({
                       <Copy className="copy-icon-copy" size={16} strokeWidth={1.75} aria-hidden />
                       <Check className="copy-icon-check" size={16} strokeWidth={1.75} aria-hidden />
                     </span>
-                    <span className="copy-label" aria-live="polite">
+                    <span className="copy-label">
                       <span className="copy-label-sizer" aria-hidden>
                         {t.drawer.copyLetter}
                       </span>
