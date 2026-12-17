@@ -24,7 +24,9 @@ type Widen<T> = T extends string
   ? string
   : T extends (...args: infer Args) => string
     ? (...args: Args) => string
-    : { [Key in keyof T]: Widen<T[Key]> };
+    : T extends (...args: never[]) => unknown
+      ? T
+      : { [Key in keyof T]: Widen<T[Key]> };
 
 const en = {
   footer: {
@@ -42,7 +44,8 @@ const en = {
     searchLabel: "Search by job title or company",
     searchPlaceholder: "Search title or company",
     searchButton: "Search",
-    results: (shown: number, total: number) => `${shown} of ${total} jobs`,
+    /** "12 of 340 jobs"; the counts come in as nodes, so the page can animate them. */
+    results: <T>(shown: T, total: T) => [shown, " of ", total, " jobs"],
     sortLabel: "Sort",
     sortNewest: "Newest",
     sortBest: "Best match",
@@ -71,6 +74,8 @@ const en = {
     close: "Close",
     openOn: (source: string) => `Open on ${source}`,
     youHave: "You have",
+    skillRing: (have: number, total: number) => `${have} of ${total} skills match`,
+    skillRingCaption: "skills match",
     missingRequired: "Missing, required",
     missingOptional: "Missing, nice to have",
     location: "Location",
@@ -180,7 +185,7 @@ const ru: Messages = {
     searchLabel: "Поиск по названию вакансии или компании",
     searchPlaceholder: "Название или компания",
     searchButton: "Найти",
-    results: (shown, total) => `Показано ${shown} из ${total}`,
+    results: (shown, total) => ["Показано ", shown, " из ", total],
     sortLabel: "Сортировка",
     sortNewest: "Сначала новые",
     sortBest: "Лучшее совпадение",
@@ -209,6 +214,8 @@ const ru: Messages = {
     close: "Закрыть",
     openOn: (source) => `Открыть на ${source}`,
     youHave: "Уже есть",
+    skillRing: (have, total) => `Совпало навыков: ${have} из ${total}`,
+    skillRingCaption: "навыков совпало",
     missingRequired: "Не хватает: обязательные",
     missingOptional: "Не хватает: желательно",
     location: "Местоположение",

@@ -11,7 +11,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
 import { readDetails } from "@/letters/details";
@@ -153,6 +153,8 @@ function VerdictBody({
   const label = t.card[result.verdict];
   const salary = salaryText(job.salary, lang);
   const blockedCountry = countryName(country, lang) ?? country;
+  const have = result.matched.length;
+  const total = have + result.missingRequired.length + result.missingOptional.length;
 
   const groups: Group[] = [
     { heading: t.drawer.youHave, skills: result.matched, mode: "fit" },
@@ -206,10 +208,28 @@ function VerdictBody({
         </div>
 
         <div className="drawer-actions">
-          <span className={`tag tag-${result.verdict}`}>
-            <Icon size={16} strokeWidth={1.75} aria-hidden />
-            {label}
-          </span>
+          <div className="drawer-verdict">
+            {total > 0 && (
+              <span
+                className={`skill-ring skill-ring-${result.verdict}`}
+                role="img"
+                aria-label={t.drawer.skillRing(have, total)}
+                data-total={total}
+                style={{ "--n": have, "--to": (have / total) * 100 } as CSSProperties}
+              />
+            )}
+            <div className="drawer-verdict-text">
+              <span className={`tag tag-${result.verdict}`}>
+                <Icon size={16} strokeWidth={1.75} aria-hidden />
+                {label}
+              </span>
+              {total > 0 && (
+                <span className="skill-ring-caption" aria-hidden>
+                  {t.drawer.skillRingCaption}
+                </span>
+              )}
+            </div>
+          </div>
           <a className="btn-primary" href={job.url} target="_blank" rel="noopener noreferrer">
             {t.drawer.openOn(SOURCE_LABELS[job.source])}
           </a>

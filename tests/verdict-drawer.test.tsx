@@ -57,6 +57,40 @@ describe("VerdictDrawer", () => {
     );
   });
 
+  it("shows how many of the job's skills you have, without a percent", () => {
+    render(
+      <VerdictDrawer
+        item={item({ matched: ["React", "CSS"], missingOptional: ["Figma", "Jest"] })}
+        country="KG"
+        lang="en"
+        onClose={() => {}}
+      />,
+    );
+
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByRole("img", { name: "2 of 5 skills match" })).toBeTruthy();
+    expect(dialog.queryByText(/%/)).toBeNull();
+  });
+
+  it("shows the skill count in Russian", () => {
+    render(<VerdictDrawer item={item()} country="KG" lang="ru" onClose={() => {}} />);
+
+    expect(screen.getByRole("img", { name: "Совпало навыков: 1 из 2" })).toBeTruthy();
+  });
+
+  it("has no skill ring when the job lists no skills", () => {
+    render(
+      <VerdictDrawer
+        item={item({ matched: [], missingRequired: [] })}
+        country="KG"
+        lang="en"
+        onClose={() => {}}
+      />,
+    );
+
+    expect(screen.queryByRole("img", { name: /skills match/ })).toBeNull();
+  });
+
   it("says when the country is not eligible", () => {
     render(
       <VerdictDrawer

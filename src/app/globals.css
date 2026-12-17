@@ -119,6 +119,8 @@ html[data-theme="dark"] {
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Keyboard focus and anchors stop below the sticky header. */
+  scroll-padding-top: 64px;
 }
 
 body {
@@ -203,8 +205,71 @@ legend {
 }
 
 .band-header {
+  /* The header sticks with its top part tucked above the screen, so it looks shorter without moving the page. */
+  --header-tuck: 12px;
+  position: sticky;
+  top: calc(var(--header-tuck) * -1);
+  z-index: 10;
   background: var(--band);
   color: var(--band-ink);
+}
+
+/* While the page scrolls, the header settles: the logo shrinks a little and a shadow appears. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .band-header {
+      animation: header-settle linear both;
+      animation-timeline: scroll();
+      animation-range: 0 90px;
+    }
+
+    .band-header .header-inner {
+      animation: header-center linear both;
+      animation-timeline: scroll();
+      animation-range: 0 var(--header-tuck);
+    }
+
+    .band-header .wordmark {
+      transform-origin: left center;
+      animation: wordmark-settle linear both;
+      animation-timeline: scroll();
+      animation-range: 0 90px;
+    }
+  }
+}
+
+@keyframes header-settle {
+  to {
+    box-shadow: 0 10px 24px -18px rgb(0 0 0 / 0.55);
+  }
+}
+
+@keyframes header-center {
+  to {
+    translate: 0 calc(var(--header-tuck) / 2);
+  }
+}
+
+@keyframes wordmark-settle {
+  to {
+    scale: 0.86;
+  }
+}
+
+/* The logo dot breathes while new results load; the delay keeps fast answers from flashing. */
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.page-form[aria-busy="true"]) .wordmark-mark circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: dot-pulse 900ms ease-in-out 150ms infinite;
+  }
+}
+
+@keyframes dot-pulse {
+  50% {
+    scale: 1.45;
+    opacity: 0.55;
+  }
 }
 
 .header-inner {
@@ -442,7 +507,8 @@ legend {
 
 .sidebar {
   position: sticky;
-  top: 24px;
+  /* Below the settled header (64px minus the tucked 12px) with the old 24px gap. */
+  top: 76px;
 }
 
 /* Filters */
@@ -847,6 +913,39 @@ legend {
   transition: opacity 150ms var(--ease-out);
 }
 
+/* Result numbers count to the new value. The real digits stay for screen readers and copying. */
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.count {
+  counter-reset: count var(--count);
+  font-variant-numeric: tabular-nums;
+}
+
+.count::after {
+  content: counter(count) / "";
+}
+
+.count-value {
+  /* Inline, so copied text and innerText keep the digits on one line. */
+  display: inline-block;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .count {
+    transition: --count 600ms var(--ease-out);
+  }
+}
+
 /* While new results load; the delay keeps fast answers from flashing. */
 .page-form[aria-busy="true"] .cards {
   opacity: 0.55;
@@ -1172,6 +1271,10 @@ legend {
     padding: 0 16px;
   }
 
+  .band-header {
+    --header-tuck: 8px;
+  }
+
   .header-inner {
     height: 56px;
   }
@@ -1487,6 +1590,95 @@ body:has(dialog.skills-dialog[open]) {
 
 .drawer-group {
   margin-top: 24px;
+}
+
+/* The skill ring: how many of the job's skills you have, as "2/5" and an arc, never a percent. */
+@property --pct {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --have {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.drawer-verdict {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.drawer-verdict-text {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.skill-ring-caption {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* The values come inline as --n and --to: an inline --have would outrank @starting-style below. */
+.skill-ring {
+  --ring-color: var(--fit-ink);
+  --have: var(--n);
+  --pct: var(--to);
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  aspect-ratio: 1;
+  counter-reset: have var(--have);
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.skill-ring-maybe {
+  --ring-color: var(--maybe-ink);
+}
+
+.skill-ring-no {
+  --ring-color: var(--no-ink);
+}
+
+.skill-ring::before {
+  /* Registered with inherits: false, so the arc takes it from the ring explicitly. */
+  --pct: inherit;
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--ring-color) calc(var(--pct) * 1%), var(--line) 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+}
+
+.skill-ring::after {
+  content: counter(have) "/" attr(data-total);
+}
+
+/* The ring fills from empty after the panel has slid in. */
+@media (prefers-reduced-motion: no-preference) {
+  .skill-ring {
+    transition:
+      --pct 900ms var(--ease-out) 150ms,
+      --have 900ms var(--ease-out) 150ms;
+  }
+
+  @starting-style {
+    .skill-ring {
+      --pct: 0;
+      --have: 0;
+    }
+  }
 }
 
 .drawer-group h3 {

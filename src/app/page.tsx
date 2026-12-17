@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { cookies } from "next/headers";
-import { Fragment } from "react";
+import { type CSSProperties, Fragment } from "react";
 import { profileForSession } from "@/account/profile";
 import { SESSION_COOKIE } from "@/account/session";
 import { accountSettings } from "@/account/settings";
@@ -39,6 +39,15 @@ const BOARDS = (Object.keys(SOURCE_HOMES) as (keyof typeof SOURCE_HOMES)[]).flat
 });
 const TELEGRAM_CHANNELS = ["Remoteit", "remotejobss"];
 const VERDICTS: Verdict[] = ["fit", "maybe", "no"];
+
+/** A count that rolls to its new value when the filters change; see .count in globals.css. */
+function Count({ value }: { value: number }) {
+  return (
+    <span className="count" style={{ "--count": value } as CSSProperties}>
+      <span className="count-value">{value}</span>
+    </span>
+  );
+}
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -221,7 +230,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               )}
               <div className="results">
                 <span className="results-count">
-                  {t.page.results(feed.items.length, feed.total)}
+                  {t.page.results(
+                    <Count key="shown" value={feed.items.length} />,
+                    <Count key="total" value={feed.total} />,
+                  )}
                 </span>
                 <div className="sort-control">
                   <label className="sort-label" htmlFor="sort">
