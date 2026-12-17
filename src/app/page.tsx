@@ -19,6 +19,7 @@ import { SOURCE_HOMES, SOURCE_LABELS } from "./_components/format";
 import { JobList } from "./_components/job-list";
 import { LangToggle } from "./_components/lang-toggle";
 import { SearchField } from "./_components/search-field";
+import { SelectBox } from "./_components/select-box";
 import { SkillsEditor } from "./_components/skills-editor";
 import { ThemeToggle } from "./_components/theme-toggle";
 import { TopMissing } from "./_components/top-missing";
@@ -221,11 +222,17 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   <label className="sort-label" htmlFor="sort">
                     {t.page.sortLabel}
                   </label>
-                  <select className="sort-select" id="sort" name="sort" defaultValue={sort}>
+                  <SelectBox
+                    className="sort-select"
+                    id="sort"
+                    name="sort"
+                    defaultValue={sort}
+                    label={t.page.sortLabel}
+                  >
                     <option value="fit">{t.page.sortBest}</option>
                     <option value="new">{t.page.sortNewest}</option>
                     <option value="salary">{t.page.sortSalary}</option>
-                  </select>
+                  </SelectBox>
                 </div>
               </div>
 

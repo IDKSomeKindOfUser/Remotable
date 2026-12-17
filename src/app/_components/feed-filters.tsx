@@ -4,6 +4,7 @@ import { type Lang, messages } from "@/i18n/messages";
 import type { Verdict } from "@/jobs/verdict";
 import { countryOptions } from "./countries";
 import { SalaryField } from "./salary-field";
+import { SelectBox } from "./select-box";
 import { type SkillsAccount, SkillsEditor } from "./skills-editor";
 
 const VERDICT_OPTIONS: Verdict[] = ["fit", "maybe", "no"];
@@ -52,13 +53,19 @@ export function FeedFilters({
           <label className="flabel" htmlFor="country">
             {t.filters.country}
           </label>
-          <select className="select" id="country" name="country" defaultValue={country}>
+          <SelectBox
+            className="select"
+            id="country"
+            name="country"
+            defaultValue={country}
+            label={t.filters.country}
+          >
             {countryOptions(lang).map((option) => (
               <option key={option.code} value={option.code}>
                 {option.name}
               </option>
             ))}
-          </select>
+          </SelectBox>
         </div>
 
         <fieldset className="fgroup">
