@@ -10,10 +10,12 @@ import { SelectBox } from "@/app/_components/select-box";
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 function browser({ baseSelect = false, finePointer = true } = {}) {
-  vi.spyOn(CSS, "supports").mockImplementation(() => baseSelect);
+  // happy-dom hands out a new CSS object on every read, so the whole global is replaced.
+  vi.stubGlobal("CSS", { supports: () => baseSelect });
   vi.spyOn(window, "matchMedia").mockImplementation(
     (query) =>
       ({
