@@ -76,8 +76,14 @@ export function SkillsEditor({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const ids = useId();
   const statusId = `${ids}-status`;
+  const statusRef = useRef<HTMLOutputElement>(null);
 
   useEffect(() => setMounted(true), []);
+
+  // A long dialog scrolls, so a new message could otherwise stay out of sight.
+  useEffect(() => {
+    if (status !== "") statusRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [status]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -130,6 +136,8 @@ export function SkillsEditor({
 
   const addOne = (event: FormEvent) => {
     event.preventDefault();
+    // The dialog is a portal inside the feed form: React would bubble the submit there.
+    event.stopPropagation();
     const name = normalizeSkill(skillInput);
     if (name === null) {
       setStatus(t.skills.notInList(skillInput.trim()));
@@ -301,6 +309,10 @@ export function SkillsEditor({
         </datalist>
       </form>
 
+      <output className="skills-status" id={statusId} ref={statusRef}>
+        {status}
+      </output>
+
       <div className="fgroup skills-resume">
         <label className="flabel" htmlFor={`${ids}-resume`}>
           {t.skills.pasteResume}
@@ -421,10 +433,6 @@ export function SkillsEditor({
             {t.account.deleteData}
           </button>
         ))}
-
-      <output className="skills-status" id={statusId}>
-        {status}
-      </output>
 
       <div className="skills-dialog-foot">
         <button className="btn-secondary" type="button" onClick={close}>
