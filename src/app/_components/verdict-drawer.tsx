@@ -26,6 +26,7 @@ import {
   toneClass,
 } from "./format";
 import { VERDICT_ICONS } from "./job-card";
+import { canViewTransition } from "./view-transition";
 
 /** Longer than the slide-out transition of .drawer in globals.css. */
 const CLEAR_AFTER_CLOSE_MS = 400;
@@ -35,6 +36,8 @@ type Props = {
   country: string;
   lang: Lang;
   onClose: () => void;
+  /** Closes the dialog; the list uses it to morph the drawer back into the card. */
+  requestClose?: (dialog: HTMLDialogElement) => void;
   /** The signed-in user's details; absent for a visitor who keeps them in the browser. */
   details?: LetterProfile;
   /** Loads the posting text so the letter can repeat an anti-spam word. */
@@ -325,6 +328,7 @@ export function VerdictDrawer({
   country,
   lang,
   onClose,
+  requestClose,
   details,
   loadDescription,
   improve,
@@ -361,6 +365,18 @@ export function VerdictDrawer({
 
   useEffect(() => {
     const dialog = dialogRef.current;
+    if (dialog === null || requestClose === undefined) return;
+    const onCancel = (event: Event) => {
+      if (!canViewTransition()) return;
+      event.preventDefault();
+      requestClose(dialog);
+    };
+    dialog.addEventListener("cancel", onCancel);
+    return () => dialog.removeEventListener("cancel", onCancel);
+  }, [requestClose]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
     if (dialog === null || "closedBy" in HTMLDialogElement.prototype) return;
     // Light dismiss for browsers without closedby: a click on the backdrop closes the dialog.
     const onClick = (event: MouseEvent) => {
@@ -377,7 +393,12 @@ export function VerdictDrawer({
     return () => dialog.removeEventListener("click", onClick);
   }, []);
 
-  const close = () => dialogRef.current?.close();
+  const close = () => {
+    const dialog = dialogRef.current;
+    if (dialog === null) return;
+    if (requestClose === undefined) dialog.close();
+    else requestClose(dialog);
+  };
 
   return (
     <dialog

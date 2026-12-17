@@ -1746,6 +1746,99 @@ body:has(dialog.skills-dialog[open]) {
   }
 }
 
+/* Card-to-drawer morph and feed reshuffle (names are set inline by view-transition.ts). */
+.job-card {
+  view-transition-class: card;
+}
+
+html.vt-morph .drawer,
+html.vt-morph .drawer::backdrop {
+  transition: none;
+}
+
+html.vt-feed .job-card {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.vt-morph::view-transition-group(*) {
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease-drawer);
+  }
+
+  /* biome-ignore lint/correctness/noUnknownTypeSelector: view transition name */
+  html.vt-morph::view-transition-group(box) {
+    border-radius: 16px;
+    overflow: clip;
+    background: var(--surface);
+    box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.35);
+  }
+
+  /* biome-ignore lint/correctness/noUnknownTypeSelector: view transition name */
+  html.vt-morph::view-transition-old(box) {
+    width: auto;
+    height: auto;
+    inset: 0 auto auto 0;
+    animation: vt-out 160ms ease-out both;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownTypeSelector: view transition name */
+  html.vt-morph::view-transition-new(box) {
+    width: auto;
+    height: auto;
+    inset: 0 auto auto 0;
+    animation: vt-in 260ms ease-out 120ms both;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownTypeSelector: view transition name */
+  html.vt-morph::view-transition-old(cover) {
+    height: 100%;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownTypeSelector: view transition name */
+  html.vt-morph::view-transition-new(cover) {
+    height: 100%;
+  }
+
+  html.vt-feed::view-transition-group(*.card) {
+    animation-duration: 380ms;
+  }
+
+  html.vt-feed::view-transition-new(*.card):only-child {
+    animation: pop-in 320ms var(--ease-out);
+  }
+
+  html.vt-feed::view-transition-old(*.card):only-child {
+    animation: pop-out 200ms ease-in forwards;
+  }
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
 /* Theme toggle */
 
 .theme-toggle {
