@@ -62,6 +62,12 @@ function mockTransitions() {
   return { start, runs };
 }
 
+function run<T>(runs: T[], index: number): T {
+  const found = runs[index];
+  if (found === undefined) throw new Error(`no transition number ${index + 1}`);
+  return found;
+}
+
 const name = (element: Element | null) =>
   (element as HTMLElement).style.getPropertyValue("view-transition-name");
 const card = (title: string) =>
@@ -90,7 +96,7 @@ describe("card morphs into the drawer", () => {
     expect(dialog().open).toBe(false);
     expect(document.documentElement.classList.contains("vt-morph")).toBe(true);
 
-    runs[0].update();
+    run(runs, 0).update();
 
     expect(dialog().open).toBe(true);
     expect(name(dialog())).toBe("box");
@@ -100,7 +106,7 @@ describe("card morphs into the drawer", () => {
     expect(name(origin.querySelector(".card-cover"))).toBe("");
     expect(name(origin.querySelector(".card-mark"))).toBe("");
 
-    await runs[0].finish();
+    await run(runs, 0).finish();
 
     expect(name(dialog())).toBe("");
     expect(name(dialog().querySelector(".drawer-cover"))).toBe("");
@@ -112,8 +118,8 @@ describe("card morphs into the drawer", () => {
     const { runs } = mockTransitions();
     render(<JobList items={[item("1")]} country="KG" lang="en" />);
     fireEvent.click(openButton("Developer 1"));
-    runs[0].update();
-    await runs[0].finish();
+    run(runs, 0).update();
+    await run(runs, 0).finish();
 
     fireEvent.click(screen.getByRole("button", { name: label }));
 
@@ -122,7 +128,7 @@ describe("card morphs into the drawer", () => {
     expect(name(dialog())).toBe("box");
     const origin = card("Developer 1");
 
-    runs[1].update();
+    run(runs, 1).update();
 
     expect(dialog().open).toBe(false);
     expect(name(dialog())).toBe("");
@@ -130,7 +136,7 @@ describe("card morphs into the drawer", () => {
     expect(name(origin.querySelector(".card-cover"))).toBe("cover");
     expect(name(origin.querySelector(".card-mark"))).toBe("mark");
 
-    await runs[1].finish();
+    await run(runs, 1).finish();
 
     expect(name(origin)).toBe("");
     expect(name(origin.querySelector(".card-mark"))).toBe("");
@@ -141,8 +147,8 @@ describe("card morphs into the drawer", () => {
     const { runs } = mockTransitions();
     render(<JobList items={[item("1")]} country="KG" lang="en" />);
     fireEvent.click(openButton("Developer 1"));
-    runs[0].update();
-    await runs[0].finish();
+    run(runs, 0).update();
+    await run(runs, 0).finish();
 
     const cancel = new Event("cancel", { cancelable: true });
     act(() => {
@@ -151,7 +157,7 @@ describe("card morphs into the drawer", () => {
 
     expect(cancel.defaultPrevented).toBe(true);
     expect(runs).toHaveLength(2);
-    runs[1].update();
+    run(runs, 1).update();
     expect(dialog().open).toBe(false);
   });
 
@@ -208,13 +214,13 @@ describe("feed reshuffles when the filters change", () => {
     expect(stays).toBe("card-himalayas-2");
     expect(document.documentElement.classList.contains("vt-feed")).toBe(true);
 
-    runs[0].update();
+    run(runs, 0).update();
 
     expect(titles()).toEqual(["Developer 2", "Developer 3"]);
     expect(name(card("Developer 2"))).toBe(stays);
     expect(name(card("Developer 3"))).toBe("card-himalayas-3");
 
-    await runs[0].finish();
+    await run(runs, 0).finish();
 
     expect(name(card("Developer 2"))).toBe("");
     expect(name(card("Developer 3"))).toBe("");
