@@ -26,6 +26,7 @@ import {
   toneClass,
 } from "./format";
 import { VERDICT_ICONS } from "./job-card";
+import { useSheetDrag } from "./use-sheet-drag";
 import { canViewTransition } from "./view-transition";
 
 /** Longer than the slide-out transition of .drawer in globals.css. */
@@ -167,6 +168,8 @@ function VerdictBody({
 
   return (
     <>
+      <div className="drawer-grab" aria-hidden />
+
       <div className={`drawer-cover ${toneClass(job.company)}`}>
         <button type="button" className="drawer-back" onClick={close}>
           <ArrowLeft size={16} strokeWidth={1.75} aria-hidden />
@@ -334,6 +337,7 @@ export function VerdictDrawer({
   improve,
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const sheetDrag = useSheetDrag();
   const titleId = useId();
   // The last opened job stays in the panel while it slides out, then it is cleared.
   const [shown, setShown] = useState(item);
@@ -406,6 +410,7 @@ export function VerdictDrawer({
       className="drawer"
       aria-labelledby={shown === null ? undefined : titleId}
       {...{ closedby: "any" }}
+      {...sheetDrag}
     >
       {shown !== null && (
         <VerdictBody
