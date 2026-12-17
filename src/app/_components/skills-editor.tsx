@@ -18,6 +18,7 @@ import { normalizeSkill } from "@/skills/normalize";
 import { skillsFromResume } from "@/skills/resume";
 import { serializeUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
 import { showToast } from "./toast";
+import { Tooltip } from "./tooltip";
 
 const YEAR_SECONDS = 60 * 60 * 24 * 365;
 
@@ -238,9 +239,11 @@ export function SkillsEditor({
         <h2 className="skills-dialog-title" id={`${ids}-title`}>
           {t.skills.title}
         </h2>
-        <button className="icon-btn" type="button" onClick={close} aria-label={t.skills.close}>
-          <X size={18} strokeWidth={1.75} aria-hidden />
-        </button>
+        <Tooltip label={t.skills.close}>
+          <button className="icon-btn" type="button" onClick={close} aria-label={t.skills.close}>
+            <X size={18} strokeWidth={1.75} aria-hidden />
+          </button>
+        </Tooltip>
       </div>
 
       {draft.length > 0 ? (

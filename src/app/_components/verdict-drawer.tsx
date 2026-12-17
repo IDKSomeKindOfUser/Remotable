@@ -29,6 +29,7 @@ import {
 } from "./format";
 import { VERDICT_ICONS } from "./job-card";
 import { Toast, type ToastMessage } from "./toast";
+import { Tooltip } from "./tooltip";
 import { useSheetDrag } from "./use-sheet-drag";
 import { canViewTransition } from "./view-transition";
 
@@ -209,9 +210,16 @@ function VerdictBody({
           <ArrowLeft size={16} strokeWidth={1.75} aria-hidden />
           {t.drawer.back}
         </button>
-        <button type="button" className="drawer-close" onClick={close} aria-label={t.drawer.close}>
-          <X size={18} strokeWidth={1.75} aria-hidden />
-        </button>
+        <Tooltip label={t.drawer.close} className="drawer-close-wrap">
+          <button
+            type="button"
+            className="drawer-close"
+            onClick={close}
+            aria-label={t.drawer.close}
+          >
+            <X size={18} strokeWidth={1.75} aria-hidden />
+          </button>
+        </Tooltip>
       </div>
 
       <span className="mark drawer-mark" aria-hidden>

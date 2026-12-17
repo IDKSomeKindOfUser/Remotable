@@ -1867,9 +1867,6 @@ body:has(dialog.skills-dialog[open]) {
 }
 
 .drawer-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
   display: inline-grid;
   place-items: center;
   width: 40px;
@@ -2546,7 +2543,6 @@ html.vt-feed .job-card {
   place-items: center;
   width: 40px;
   height: 40px;
-  margin-left: auto;
   padding: 0;
   border: 1px solid color-mix(in oklab, var(--band-ink) 25%, transparent);
   border-radius: 999px;
@@ -2620,8 +2616,6 @@ html[data-theme="dark"] .theme-sun {
   place-items: center;
   min-width: 40px;
   height: 40px;
-  margin-left: auto;
-  margin-right: 8px;
   padding: 0 10px;
   border: 1px solid color-mix(in oklab, var(--band-ink) 25%, transparent);
   border-radius: 999px;
@@ -2644,7 +2638,16 @@ html[data-theme="dark"] .theme-sun {
   cursor: progress;
 }
 
-.lang-toggle + .theme-toggle {
+.theme-tip {
+  margin-left: auto;
+}
+
+.lang-tip {
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+.lang-tip + .theme-tip {
   margin-left: 0;
 }
 
@@ -2655,13 +2658,17 @@ html[data-theme="dark"] .theme-sun {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
-  margin-right: 8px;
   min-width: 0;
 }
 
-.account + .lang-toggle,
-.account-signin + .lang-toggle {
+.account,
+.account-tip {
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+.account + .lang-tip,
+.account-tip + .lang-tip {
   margin-left: 0;
 }
 
@@ -2732,5 +2739,140 @@ html[data-theme="dark"] .theme-sun {
 @media (max-width: 719px) {
   .account-login {
     display: none;
+  }
+}
+
+/* Tooltip */
+
+.tip-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.tip-wrap.drawer-close-wrap {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px -6px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.98;
+  transform-origin: 100% 0;
+}
+
+.tip-wrap:has(:focus-visible) .tip {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+}
+
+@media (hover: hover) {
+  .tip-wrap:hover .tip {
+    opacity: 1;
+    visibility: visible;
+    scale: 1;
+  }
+}
+
+.tip-wrap[data-dismissed] .tip {
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.98;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tip {
+    transition:
+      opacity 50ms var(--ease-out),
+      scale 50ms var(--ease-out),
+      visibility 0s linear 50ms;
+  }
+
+  .tip-wrap:has(:focus-visible) .tip {
+    transition:
+      opacity 150ms var(--ease-out) 80ms,
+      scale 150ms var(--ease-out) 80ms,
+      visibility 0s linear 80ms;
+  }
+
+  .tip-wrap[data-dismissed] .tip {
+    transition:
+      opacity 50ms var(--ease-out),
+      scale 50ms var(--ease-out),
+      visibility 0s linear 50ms;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tip-wrap:hover .tip {
+    transition:
+      opacity 150ms var(--ease-out) 80ms,
+      scale 150ms var(--ease-out) 80ms,
+      visibility 0s linear 80ms;
+  }
+}
+
+/* Hero reveal */
+
+@keyframes hero-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-title {
+    animation: hero-reveal 420ms var(--ease-out) both;
+  }
+
+  .hero-sub {
+    animation: hero-reveal 420ms var(--ease-out) 80ms both;
+  }
+}
+
+/* Language swap */
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-inner,
+  .filters-details,
+  .main-col > :not(dialog) {
+    transition:
+      opacity 180ms var(--ease-out),
+      filter 180ms var(--ease-out);
+  }
+
+  html[data-lang-swap="out"] :is(.hero-inner, .filters-details, .main-col > :not(dialog)) {
+    opacity: 0;
+    filter: blur(2px);
+  }
+
+  html[data-lang-swap="in"] :is(.hero-inner, .filters-details, .main-col > :not(dialog)) {
+    opacity: 1;
+    filter: blur(0);
   }
 }

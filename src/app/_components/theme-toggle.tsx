@@ -3,6 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { type Lang, messages } from "@/i18n/messages";
 import { THEME_COOKIE, type Theme } from "./theme";
+import { Tooltip } from "./tooltip";
 
 const YEAR_SECONDS = 60 * 60 * 24 * 365;
 
@@ -35,9 +36,11 @@ export function ThemeToggle({ lang }: { lang: Lang }) {
   };
 
   return (
-    <button type="button" className="theme-toggle" onClick={toggle} aria-label={t.theme.toggle}>
-      <Moon className="theme-moon" size={18} strokeWidth={1.75} aria-hidden />
-      <Sun className="theme-sun" size={18} strokeWidth={1.75} aria-hidden />
-    </button>
+    <Tooltip label={t.theme.toggle} className="theme-tip">
+      <button type="button" className="theme-toggle" onClick={toggle} aria-label={t.theme.toggle}>
+        <Moon className="theme-moon" size={18} strokeWidth={1.75} aria-hidden />
+        <Sun className="theme-sun" size={18} strokeWidth={1.75} aria-hidden />
+      </button>
+    </Tooltip>
   );
 }
