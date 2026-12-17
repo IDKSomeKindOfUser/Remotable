@@ -206,7 +206,10 @@ function VerdictBody({
     <>
       <div className="drawer-grab" aria-hidden />
 
-      <div className={`drawer-cover ${toneClass(job.company)}`}>
+      <div
+        className={`drawer-cover ${job.brandColor ? "card-cover-brand" : toneClass(job.company)}`}
+        style={job.brandColor ? ({ "--brand": job.brandColor } as React.CSSProperties) : undefined}
+      >
         <button type="button" className="drawer-back" onClick={close}>
           <ArrowLeft size={16} strokeWidth={1.75} aria-hidden />
           {t.drawer.back}

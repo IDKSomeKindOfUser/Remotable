@@ -1792,7 +1792,7 @@ select.select:focus-visible,
 }
 
 .card-cover-brand {
-  background: color-mix(in oklch, var(--brand) 35%, var(--surface));
+  background: color-mix(in oklab, var(--brand) 35%, var(--surface));
 }
 
 .card-mark img {
