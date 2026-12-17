@@ -156,6 +156,9 @@ const en = {
     deleteConfirm: "This deletes your account, skills and saved resume. It cannot be undone.",
     deleteYes: "Delete everything",
     deleteNo: "Keep my data",
+    deleting: "Deleting…",
+    deleted: "Your data is deleted",
+    deleteFailed: "Could not delete. Check your connection and try again.",
   },
   topMissing: {
     title: "Skills you are missing",
@@ -299,6 +302,9 @@ const ru: Messages = {
     deleteConfirm: "Будут удалены аккаунт, навыки и сохранённое резюме. Отменить нельзя.",
     deleteYes: "Удалить всё",
     deleteNo: "Оставить",
+    deleting: "Удаляю…",
+    deleted: "Ваши данные удалены",
+    deleteFailed: "Не удалось удалить. Проверьте связь и повторите.",
   },
   topMissing: {
     title: "Навыки, которых не хватает",

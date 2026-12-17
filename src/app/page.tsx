@@ -8,7 +8,7 @@ import { LANG_COOKIE, type Lang, messages, parseLang } from "@/i18n/messages";
 import { buildFeed } from "@/jobs/feed";
 import { cachedFeedJobs } from "@/jobs/feed-cache";
 import type { Verdict } from "@/jobs/verdict";
-import { EMPTY_DETAILS } from "@/letters/details";
+import { EMPTY_DETAILS, withGithub } from "@/letters/details";
 import { parseUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
 import { AccountControls } from "./_components/account-controls";
 import { countryName } from "./_components/countries";
@@ -117,6 +117,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     ? {
         resume: account.profile.resume,
         details: account.profile.details,
+        login: account.login,
         onSave: saveProfileAction,
         onDelete: deleteAccountAction,
       }
@@ -238,7 +239,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                     items={shown}
                     country={country}
                     lang={lang}
-                    details={account ? (account.profile.details ?? EMPTY_DETAILS) : undefined}
+                    details={
+                      account
+                        ? withGithub(account.profile.details ?? EMPTY_DETAILS, account.login)
+                        : undefined
+                    }
                     loadDescription={jobDescriptionAction}
                     improve={account ? improveLetterAction : undefined}
                   />

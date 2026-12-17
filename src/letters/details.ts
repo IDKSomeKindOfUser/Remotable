@@ -6,6 +6,12 @@ export const DETAILS_KEY = "remotable_profile";
 /** Longest text the "About you" field accepts, same as the server action. */
 export const ABOUT_MAX = 300;
 
+/** Puts the signed-in GitHub profile into an empty GitHub field. */
+export function withGithub(details: LetterProfile, login: string): LetterProfile {
+  if (details.github.trim() !== "") return details;
+  return { ...details, github: `https://github.com/${login}` };
+}
+
 export const EMPTY_DETAILS: LetterProfile = {
   name: "",
   about: "",

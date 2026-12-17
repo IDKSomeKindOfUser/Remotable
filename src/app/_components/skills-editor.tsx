@@ -10,6 +10,7 @@ import {
   clearDetails,
   EMPTY_DETAILS,
   readDetails,
+  withGithub,
   writeDetails,
 } from "@/letters/details";
 import type { LetterProfile } from "@/letters/template";
@@ -36,6 +37,8 @@ function merge(current: string[], found: string[]): { skills: string[]; added: n
 export type SkillsAccount = {
   resume: string | null;
   details?: LetterProfile;
+  /** GitHub username the visitor signed in with. */
+  login?: string;
   onSave: (profile: {
     skills: string[];
     resume: string | null;
@@ -74,6 +77,9 @@ export function SkillsEditor({
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const deleteRef = useRef<HTMLDivElement>(null);
   const ids = useId();
   const statusId = `${ids}-status`;
   const statusRef = useRef<HTMLOutputElement>(null);
@@ -84,6 +90,11 @@ export function SkillsEditor({
   useEffect(() => {
     if (status !== "") statusRef.current?.scrollIntoView?.({ block: "nearest" });
   }, [status]);
+
+  // The delete block sits at the end of a long dialog and grows when opened.
+  useEffect(() => {
+    if (confirmDelete || deleteFailed) deleteRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [confirmDelete, deleteFailed]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -106,8 +117,10 @@ export function SkillsEditor({
   const open = () => {
     setDraft(skills);
     setResume(account?.resume ?? "");
-    setFields(account?.details ?? readDetails());
+    const details = account?.details ?? readDetails();
+    setFields(account?.login ? withGithub(details, account.login) : details);
     setConfirmDelete(false);
+    setDeleteFailed(false);
     setSkillInput("");
     setSkillInvalid(false);
     setSkillShake(false);
@@ -205,9 +218,20 @@ export function SkillsEditor({
   const deleteData = async () => {
     if (!account) return;
     setSaving(true);
-    await account.onDelete();
+    setDeleting(true);
+    setDeleteFailed(false);
+    try {
+      await account.onDelete();
+    } catch (error) {
+      console.error("Could not delete the account", error);
+      setDeleteFailed(true);
+      return;
+    } finally {
+      setSaving(false);
+      setDeleting(false);
+    }
     clearDetails();
-    setSaving(false);
+    showToast(t.account.deleted);
     close();
     router.refresh();
   };
@@ -237,7 +261,7 @@ export function SkillsEditor({
   const dialog = (
     <dialog
       ref={dialogRef}
-      className="skills-dialog"
+      className={deleting ? "skills-dialog is-deleting" : "skills-dialog"}
       aria-labelledby={`${ids}-title`}
       onDragOver={onDragOver}
       onDrop={onDrop}
@@ -409,20 +433,29 @@ export function SkillsEditor({
 
       {account &&
         (confirmDelete ? (
-          <div className="skills-delete">
+          <div className="skills-delete" ref={deleteRef}>
             <p className="helper">{t.account.deleteConfirm}</p>
             <div className="skills-row">
               <button className="btn-danger" type="button" disabled={saving} onClick={deleteData}>
-                {t.account.deleteYes}
+                {deleting ? t.account.deleting : t.account.deleteYes}
               </button>
               <button
                 className="btn-secondary"
                 type="button"
-                onClick={() => setConfirmDelete(false)}
+                disabled={deleting}
+                onClick={() => {
+                  setConfirmDelete(false);
+                  setDeleteFailed(false);
+                }}
               >
                 {t.account.deleteNo}
               </button>
             </div>
+            {deleteFailed && (
+              <p className="skills-delete-error" role="alert">
+                {t.account.deleteFailed}
+              </p>
+            )}
           </div>
         ) : (
           <button

@@ -852,24 +852,31 @@ legend {
   color: var(--ink);
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Closed state, so this timing is the exit: slower and eased at both ends to be seen. */
   opacity: 0;
-  scale: 0.97;
+  scale: 0.95;
+  translate: 0 16px;
   transition:
-    opacity 180ms var(--ease-out),
-    scale 180ms var(--ease-out),
-    overlay 180ms allow-discrete,
-    display 180ms allow-discrete;
+    opacity 280ms ease-in-out,
+    scale 280ms ease-in-out,
+    translate 280ms ease-in-out,
+    overlay 280ms allow-discrete,
+    display 280ms allow-discrete;
 }
 
 .skills-dialog[open] {
   opacity: 1;
   scale: 1;
+  translate: 0;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
 }
 
 @starting-style {
   .skills-dialog[open] {
     opacity: 0;
     scale: 0.97;
+    translate: 0 8px;
   }
 }
 
@@ -879,13 +886,14 @@ legend {
   overscroll-behavior: contain;
   opacity: 0;
   transition:
-    opacity 180ms var(--ease-out),
-    overlay 180ms allow-discrete,
-    display 180ms allow-discrete;
+    opacity 280ms ease-in-out,
+    overlay 280ms allow-discrete,
+    display 280ms allow-discrete;
 }
 
 .skills-dialog[open]::backdrop {
   opacity: 1;
+  transition-duration: 200ms;
 }
 
 @starting-style {
@@ -2714,6 +2722,38 @@ html[data-theme="dark"] .theme-sun {
 
 .skills-delete {
   margin-top: 12px;
+}
+
+.skills-delete-error {
+  margin: 8px 0 0;
+  color: var(--no-ink);
+  font-size: 14px;
+}
+
+/* The delete question and the link that replaces it fade in; while deleting, the data dims. */
+@media (prefers-reduced-motion: no-preference) {
+  .skills-delete,
+  .linkbtn-danger {
+    transition:
+      opacity 250ms var(--ease-out),
+      translate 250ms var(--ease-out);
+  }
+
+  @starting-style {
+    .skills-delete,
+    .linkbtn-danger {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+
+  .skills-dialog > :not(.skills-delete) {
+    transition: opacity 400ms var(--ease-out);
+  }
+}
+
+.skills-dialog.is-deleting > :not(.skills-delete) {
+  opacity: 0.35;
 }
 
 .btn-danger {
