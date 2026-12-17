@@ -2,6 +2,7 @@
 
 import {
   ArrowLeft,
+  ArrowUpRight,
   BriefcaseBusiness,
   Check,
   CircleX,
@@ -269,8 +270,14 @@ function VerdictBody({
               )}
             </div>
           </div>
-          <a className="btn-primary" href={job.url} target="_blank" rel="noopener noreferrer">
+          <a
+            className="btn-primary source-link"
+            href={job.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {t.drawer.openOn(SOURCE_LABELS[job.source])}
+            <ArrowUpRight className="source-arrow" size={16} strokeWidth={1.75} aria-hidden />
           </a>
         </div>
 

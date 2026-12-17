@@ -77,6 +77,17 @@ export function JobCard({ item, country, lang, onOpen }: Props) {
 
   return (
     <article className="job-card">
+      <div className="card-skeleton" aria-hidden="true">
+        <div className="sk-cover" />
+        <div className="sk-mark" />
+        <div className="sk-title" />
+        <div className="sk-meta" />
+        <div className="sk-chips">
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
       <div
         className={`card-cover ${job.brandColor ? "card-cover-brand" : toneClass(job.company)}`}
         style={job.brandColor ? ({ "--brand": job.brandColor } as React.CSSProperties) : undefined}

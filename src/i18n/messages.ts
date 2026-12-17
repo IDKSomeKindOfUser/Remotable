@@ -44,6 +44,7 @@ const en = {
     searchLabel: "Search by job title or company",
     searchPlaceholder: "Search title or company",
     searchButton: "Search",
+    clearSearch: "Clear search",
     /** "12 of 340 jobs"; the counts come in as nodes, so the page can animate them. */
     results: <T>(shown: T, total: T) => [shown, " of ", total, " jobs"],
     sortLabel: "Sort",
@@ -187,6 +188,7 @@ const ru: Messages = {
     searchLabel: "Поиск по названию вакансии или компании",
     searchPlaceholder: "Название или компания",
     searchButton: "Найти",
+    clearSearch: "Очистить поиск",
     results: (shown, total) => ["Показано ", shown, " из ", total],
     sortLabel: "Сортировка",
     sortNewest: "Сначала новые",

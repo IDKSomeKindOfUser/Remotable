@@ -61,12 +61,17 @@ export function FeedFilters({
           <legend className="flabel">{t.filters.verdict}</legend>
           {VERDICT_OPTIONS.map((option) => (
             <label className="checkrow" key={option}>
-              <input
-                type="checkbox"
-                name="verdict"
-                value={option}
-                defaultChecked={verdicts.includes(option)}
-              />
+              <span className="check">
+                <input
+                  type="checkbox"
+                  name="verdict"
+                  value={option}
+                  defaultChecked={verdicts.includes(option)}
+                />
+                <svg aria-hidden="true" className="check-tick" viewBox="0 0 10.1668 10.1668">
+                  <path pathLength={1} d="M1 5.52L3.92 9.17L9.17 1" />
+                </svg>
+              </span>
               {t.filters[option]}
               <span className="count">{verdictCounts[option]}</span>
             </label>
@@ -78,12 +83,17 @@ export function FeedFilters({
             <legend className="flabel">{t.filters.seniority}</legend>
             {levels.map((level) => (
               <label className="checkrow" key={level}>
-                <input
-                  type="checkbox"
-                  name="level"
-                  value={level}
-                  defaultChecked={seniority.includes(level)}
-                />
+                <span className="check">
+                  <input
+                    type="checkbox"
+                    name="level"
+                    value={level}
+                    defaultChecked={seniority.includes(level)}
+                  />
+                  <svg aria-hidden="true" className="check-tick" viewBox="0 0 10.1668 10.1668">
+                    <path pathLength={1} d="M1 5.52L3.92 9.17L9.17 1" />
+                  </svg>
+                </span>
                 {level}
               </label>
             ))}

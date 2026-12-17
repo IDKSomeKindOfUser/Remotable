@@ -1,4 +1,3 @@
-import { Search } from "lucide-react";
 import { cookies } from "next/headers";
 import { type CSSProperties, Fragment } from "react";
 import { profileForSession } from "@/account/profile";
@@ -18,6 +17,7 @@ import { FeedForm } from "./_components/feed-form";
 import { SOURCE_HOMES, SOURCE_LABELS } from "./_components/format";
 import { JobList } from "./_components/job-list";
 import { LangToggle } from "./_components/lang-toggle";
+import { SearchField } from "./_components/search-field";
 import { SkillsEditor } from "./_components/skills-editor";
 import { ThemeToggle } from "./_components/theme-toggle";
 import { TopMissing } from "./_components/top-missing";
@@ -185,22 +185,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               {t.page.jobsFrom(feed.total, t.page.sourceCount(Object.keys(SOURCE_LABELS).length))}
             </p>
 
-            <div className="search-field">
-              <Search className="search-icon" size={18} strokeWidth={1.75} aria-hidden />
-              <label className="visually-hidden" htmlFor="q">
-                {t.page.searchLabel}
-              </label>
-              <input
-                id="q"
-                type="search"
-                name="q"
-                defaultValue={query}
-                placeholder={t.page.searchPlaceholder}
-              />
-              <button className="visually-hidden" type="submit" tabIndex={-1}>
-                {t.page.searchButton}
-              </button>
-            </div>
+            <SearchField lang={lang} defaultValue={query} />
           </div>
         </section>
 

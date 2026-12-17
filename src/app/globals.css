@@ -29,6 +29,21 @@
   --tone-6: #e3dab8;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-clear-out: 400ms;
+  --dur-reveal: 400ms;
+  --dur-reveal-delay: 150ms;
+  --reveal-blur: 2px;
+  --dur-pulse: 1000ms;
+  --pulse-min: 0.5;
+  --dur-check-box: 150ms;
+  --dur-check-draw: 350ms;
+  --dur-check-uncheck: 150ms;
+  --dur-check-delay: 0ms;
+  --dur-subtle: 455ms;
+  --subtle-distance: 0.14em;
+  --subtle-blur: 0.042em;
+  --dur-arrow-in: 350ms;
+  --dur-arrow-out: 350ms;
 }
 
 html[data-theme="light"] {
@@ -411,6 +426,70 @@ legend {
   outline: none;
 }
 
+.search-field input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+}
+
+.search-ghost {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: search-ghost-out var(--dur-clear-out) var(--ease-out) forwards;
+}
+
+@keyframes search-ghost-out {
+  to {
+    transform: translateY(12px);
+    filter: blur(2px);
+    opacity: 0;
+  }
+}
+
+.search-clear {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .search-clear:hover {
+    background-color: color-mix(in oklab, var(--ink) 8%, transparent);
+    color: var(--ink);
+  }
+}
+
+.search-clear:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 /* Buttons */
 
 .btn-primary {
@@ -432,6 +511,17 @@ legend {
 
 .btn-primary:hover {
   opacity: 0.92;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .source-arrow {
+    transition: transform var(--dur-arrow-out) var(--ease-out);
+  }
+
+  .source-link:hover .source-arrow {
+    transform: translate(2px, -2px);
+    transition-duration: var(--dur-arrow-in);
+  }
 }
 
 .btn-primary:disabled {
@@ -571,11 +661,76 @@ legend {
   cursor: pointer;
 }
 
-.checkrow input {
+.check {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.checkrow input[type="checkbox"] {
+  grid-area: 1 / 1;
+  appearance: none;
+  -webkit-appearance: none;
   width: 16px;
   height: 16px;
   margin: 0;
+  border: 1px solid color-mix(in oklab, var(--ink) 35%, var(--surface));
+  border-radius: 4px;
+  background: var(--surface);
   accent-color: var(--accent);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-check-box) var(--ease-out),
+    border-color var(--dur-check-box) var(--ease-out);
+}
+
+.checkrow input[type="checkbox"]:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.checkrow input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.check-tick {
+  grid-area: 1 / 1;
+  width: 10px;
+  height: 10px;
+  color: var(--accent-ink);
+  pointer-events: none;
+}
+
+.check-tick path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--dur-check-uncheck) var(--ease-out);
+}
+
+.checkrow input[type="checkbox"]:checked + .check-tick path {
+  stroke-dashoffset: 0;
+  transition-duration: var(--dur-check-draw);
+  transition-delay: var(--dur-check-delay);
+}
+
+@media (forced-colors: active) {
+  .checkrow input[type="checkbox"] {
+    appearance: auto;
+    -webkit-appearance: auto;
+  }
+
+  .check-tick {
+    display: none;
+  }
 }
 
 .checkrow .count {
@@ -946,10 +1101,158 @@ legend {
   }
 }
 
-/* While new results load; the delay keeps fast answers from flashing. */
-.page-form[aria-busy="true"] .cards {
-  opacity: 0.55;
-  transition-delay: 150ms;
+/* A changed count swaps the whole number softly, nudging up when it grows. */
+.subtle-number {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.subtle-new {
+  display: inline-block;
+  animation: subtle-in var(--dur-subtle) var(--ease-out) both;
+}
+
+.subtle-old {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  pointer-events: none;
+  animation: subtle-out var(--dur-subtle) var(--ease-out) both;
+}
+
+@keyframes subtle-in {
+  from {
+    transform: translateY(calc(var(--subtle-distance) * var(--subtle-dir, 1)));
+    opacity: 0;
+    filter: blur(var(--subtle-blur));
+  }
+}
+
+@keyframes subtle-out {
+  to {
+    transform: translateY(calc(var(--subtle-distance) * var(--subtle-dir, 1) * -1));
+    opacity: 0;
+    filter: blur(var(--subtle-blur));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subtle-new {
+    animation: none;
+  }
+
+  .subtle-old {
+    display: none;
+  }
+}
+
+/* While new results load, a skeleton covers each card; the delay keeps fast answers from flashing. */
+.card-skeleton {
+  --skel-bar: color-mix(in oklab, var(--ink) 9%, var(--surface-2));
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--surface);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  filter: blur(var(--reveal-blur));
+  transition:
+    opacity var(--dur-reveal) var(--ease-out),
+    filter var(--dur-reveal) var(--ease-out),
+    visibility 0s linear var(--dur-reveal);
+}
+
+.page-form[aria-busy="true"] .card-skeleton {
+  opacity: 1;
+  visibility: visible;
+  filter: blur(0);
+  transition:
+    opacity var(--dur-reveal) var(--ease-out) var(--dur-reveal-delay),
+    filter var(--dur-reveal) var(--ease-out) var(--dur-reveal-delay),
+    visibility 0s linear var(--dur-reveal-delay);
+}
+
+.card-skeleton .sk-cover {
+  height: 76px;
+  background: color-mix(in oklab, var(--ink) 5%, var(--surface-2));
+}
+
+.card-skeleton .sk-mark {
+  position: absolute;
+  top: 50px;
+  left: 20px;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--skel-bar);
+  box-shadow: 0 0 0 1px var(--surface);
+}
+
+.card-skeleton .sk-title {
+  position: absolute;
+  top: 128px;
+  left: 20px;
+  width: 55%;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--skel-bar);
+}
+
+.card-skeleton .sk-meta {
+  position: absolute;
+  top: 162px;
+  left: 20px;
+  width: 45%;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--skel-bar);
+}
+
+.card-skeleton .sk-chips {
+  position: absolute;
+  top: 194px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  gap: 6px;
+}
+
+.card-skeleton .sk-chips span {
+  width: 64px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--skel-bar);
+}
+
+.card-skeleton .sk-chips span:nth-child(2) {
+  width: 84px;
+}
+
+.card-skeleton .sk-chips span:nth-child(3) {
+  width: 56px;
+}
+
+@keyframes card-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: var(--pulse-min);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-form[aria-busy="true"] .card-skeleton > :not(.sk-cover, .sk-chips),
+  .page-form[aria-busy="true"] .card-skeleton .sk-chips span {
+    animation: card-skeleton-pulse var(--dur-pulse) ease-in-out infinite;
+  }
 }
 
 .job-card {
@@ -2021,6 +2324,32 @@ body:has(dialog.skills-dialog[open]) {
   .skills-dialog,
   .skills-dialog::backdrop,
   .toast {
+    transition: none;
+  }
+
+  .search-ghost {
+    display: none;
+  }
+
+  .card-skeleton {
+    filter: none;
+    transition: none;
+  }
+
+  .page-form[aria-busy="true"] .card-skeleton {
+    filter: none;
+    transition:
+      opacity 0s linear var(--dur-reveal-delay),
+      visibility 0s linear var(--dur-reveal-delay);
+  }
+
+  .card-skeleton > *,
+  .card-skeleton .sk-chips span {
+    animation: none;
+  }
+
+  .checkrow input[type="checkbox"],
+  .check-tick path {
     transition: none;
   }
 

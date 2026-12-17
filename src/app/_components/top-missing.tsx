@@ -1,5 +1,6 @@
 import { type Lang, messages } from "@/i18n/messages";
 import type { MissingSkill } from "@/jobs/feed";
+import { SubtleNumber } from "./subtle-number";
 
 /** The missing skills that appear in the most jobs, as a short sidebar list. */
 export function TopMissing({ lang, skills }: { lang: Lang; skills: MissingSkill[] }) {
@@ -14,7 +15,9 @@ export function TopMissing({ lang, skills }: { lang: Lang; skills: MissingSkill[
         {skills.map((skill) => (
           <li key={skill.name}>
             {skill.name}
-            <span className="num">{skill.count}</span>
+            <span className="num">
+              <SubtleNumber value={skill.count} />
+            </span>
           </li>
         ))}
       </ol>
