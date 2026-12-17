@@ -76,3 +76,29 @@ test("one broken job does not spoil the rest", async () => {
 test("a changed response format is reported as an error", async () => {
   await expect(collectHimalayas(async () => '{"results": []}')).rejects.toThrow();
 });
+
+test("a People or HR role is dropped even under a tech category", async () => {
+  const response = JSON.parse(page);
+  const base = response.jobs.find((job: { title: string }) => job.title === "AI Engineer");
+  const variant = (guid: string, title: string) => ({
+    ...base,
+    guid,
+    title,
+    parentCategories: ["Data Science", "Developer"],
+  });
+  response.jobs = [
+    variant("people-ai", "Head of People AI & Automation"),
+    variant("hr-ops", "HR Operations Lead"),
+    variant("recruiter", "Technical Recruiter"),
+    variant("people-systems", "People Systems Engineer"),
+    variant("dev", "Desenvolvedor Java Pleno"),
+  ];
+  const found = await collectHimalayas(async (url) =>
+    pageNumber(url) === 1 ? JSON.stringify(response) : empty,
+  );
+
+  expect(found.map((job) => job.title).sort()).toEqual([
+    "Desenvolvedor Java Pleno",
+    "People Systems Engineer",
+  ]);
+});

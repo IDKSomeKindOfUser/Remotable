@@ -17,6 +17,8 @@ const SEARCHES: { params: Record<string, string>; maxPages: number }[] = [
 
 const TECH_CATEGORIES = ["Developer", "Data Science"];
 const OTHER_CATEGORIES = ["Customer Service", "Sales"];
+// Himalayas files some HR jobs under tech categories ("Head of People AI & Automation").
+const PEOPLE_TITLE = /\b(?:people|hr|human resources|recruit\w*|talent)\b/i;
 
 const pageSchema = z.object({ jobs: z.array(z.unknown()) });
 
@@ -64,7 +66,9 @@ export async function collectHimalayas(fetchText: FetchText): Promise<Job[]> {
 
 function isTech({ parentCategories, title }: HimalayasJob): boolean {
   if (parentCategories.some((category) => OTHER_CATEGORIES.includes(category))) return false;
-  if (parentCategories.some((category) => TECH_CATEGORIES.includes(category))) return true;
+  if (parentCategories.some((category) => TECH_CATEGORIES.includes(category))) {
+    return isTechTitle(title) || !PEOPLE_TITLE.test(title);
+  }
   return parentCategories.length === 0 && isTechTitle(title);
 }
 
