@@ -109,12 +109,12 @@ describe("copy button", () => {
     expect(button("Copy letter")).toBeTruthy();
   });
 
-  it("announces the change politely", async () => {
+  it("leaves the announcement to the toast", async () => {
     clipboard(async () => {});
     await openLetter();
     await click("Copy letter");
 
-    expect(screen.getByText("Copied").closest('[aria-live="polite"]')).toBeTruthy();
+    expect(screen.getByText("Copied").closest('[aria-live="polite"]')).toBeNull();
   });
 });
 
