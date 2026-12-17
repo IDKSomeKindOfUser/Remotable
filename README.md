@@ -4,6 +4,12 @@
 
 Remote tech jobs from boards around the world, checked against your own stack.
 
+[Русский](README.ru.md)
+
+![Remotable: out of thousands of jobs, only the ones that fit remain](docs/remotable.gif)
+
+[Watch as MP4](docs/remotable.mp4)
+
 I made it for developers outside the US and EU. Too many "remote" jobs turn out to be US-only once you read the whole posting, and skimming fifty of them a day to find that out gets old.
 
 Pick your country and the skills you have. Every job gets one of three verdicts, "You fit", "Worth a try" or "Not a fit", with the matching and missing skills shown next to it. A job that does not hire in your country is always "Not a fit", however good the skill match is. No account is needed: your skills are kept in a cookie and the filters in the page address. Signing in with GitHub is optional and keeps your skills on any device.
