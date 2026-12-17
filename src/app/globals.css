@@ -920,12 +920,12 @@ legend {
   initial-value: 0;
 }
 
-.count {
+.count:has(> .count-value) {
   counter-reset: count var(--count);
   font-variant-numeric: tabular-nums;
 }
 
-.count::after {
+.count:has(> .count-value)::after {
   content: counter(count) / "";
 }
 
