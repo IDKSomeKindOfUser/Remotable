@@ -59,6 +59,11 @@ export function Toast({ message }: { message: ToastMessage }) {
       popover="manual"
       className={`toast t-toast${open ? " is-open" : ""}`}
     >
+      {text !== "" && (
+        <svg className="toast-check" aria-hidden="true" viewBox="0 0 10.1668 10.1668">
+          <path pathLength={1} d="M1 5.52L3.92 9.17L9.17 1" />
+        </svg>
+      )}
       {text}
     </div>
   );

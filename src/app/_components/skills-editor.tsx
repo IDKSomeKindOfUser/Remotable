@@ -66,11 +66,15 @@ export function SkillsEditor({
   const [resume, setResume] = useState("");
   const [fields, setFields] = useState<LetterProfile>(EMPTY_DETAILS);
   const [skillInput, setSkillInput] = useState("");
+  const [skillInvalid, setSkillInvalid] = useState(false);
+  const [skillShake, setSkillShake] = useState(false);
+  const [countChanged, setCountChanged] = useState(false);
   const [status, setStatus] = useState("");
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const ids = useId();
+  const statusId = `${ids}-status`;
 
   useEffect(() => setMounted(true), []);
 
@@ -98,6 +102,9 @@ export function SkillsEditor({
     setFields(account?.details ?? readDetails());
     setConfirmDelete(false);
     setSkillInput("");
+    setSkillInvalid(false);
+    setSkillShake(false);
+    setCountChanged(false);
     setStatus("");
     dialogRef.current?.showModal();
     document.getElementById(`${ids}-skill`)?.focus();
@@ -105,9 +112,14 @@ export function SkillsEditor({
 
   const close = () => dialogRef.current?.close();
 
+  const updateDraft = (next: string[]) => {
+    if (next.length !== draft.length) setCountChanged(true);
+    setDraft(next);
+  };
+
   const addFound = (found: string[], where: string) => {
     const next = merge(draft, found);
-    setDraft(next.skills);
+    updateDraft(next.skills);
     setStatus(
       found.length === 0
         ? t.skills.notFound(where)
@@ -120,8 +132,12 @@ export function SkillsEditor({
     const name = normalizeSkill(skillInput);
     if (name === null) {
       setStatus(t.skills.notInList(skillInput.trim()));
+      setSkillInvalid(true);
+      setSkillShake(true);
       return;
     }
+    setSkillInvalid(false);
+    setSkillShake(false);
     addFound([name], t.skills.whereEntry);
     setSkillInput("");
   };
@@ -235,7 +251,7 @@ export function SkillsEditor({
               <button
                 className="chip-remove"
                 type="button"
-                onClick={() => setDraft(draft.filter((skill) => skill !== name))}
+                onClick={() => updateDraft(draft.filter((skill) => skill !== name))}
                 aria-label={t.skills.remove(name)}
               >
                 <X size={14} strokeWidth={2} aria-hidden />
@@ -253,11 +269,21 @@ export function SkillsEditor({
         </label>
         <div className="skills-row">
           <input
-            className="text-input"
+            className={skillShake ? "text-input shake" : "text-input"}
             id={`${ids}-skill`}
             list={`${ids}-catalog`}
             value={skillInput}
-            onChange={(event) => setSkillInput(event.target.value)}
+            onChange={(event) => {
+              setSkillInput(event.target.value);
+              setSkillInvalid(false);
+              setSkillShake(false);
+            }}
+            onAnimationEnd={(event) => {
+              if (event.target !== event.currentTarget) return;
+              setSkillShake(false);
+            }}
+            aria-invalid={skillInvalid ? "true" : undefined}
+            aria-describedby={skillInvalid ? statusId : undefined}
             placeholder={t.skills.placeholder}
             autoComplete="off"
           />
@@ -393,7 +419,9 @@ export function SkillsEditor({
           </button>
         ))}
 
-      <output className="skills-status">{status}</output>
+      <output className="skills-status" id={statusId}>
+        {status}
+      </output>
 
       <div className="skills-dialog-foot">
         <button className="btn-secondary" type="button" onClick={close}>
@@ -401,6 +429,13 @@ export function SkillsEditor({
         </button>
         <button className="btn-primary" type="button" disabled={saving} onClick={save}>
           {t.skills.save}
+          <span
+            key={draft.length}
+            className={countChanged ? "skills-count num-pop" : "skills-count"}
+            aria-hidden="true"
+          >
+            {draft.length}
+          </span>
         </button>
       </div>
     </dialog>

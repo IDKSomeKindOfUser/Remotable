@@ -651,6 +651,10 @@ legend {
   cursor: pointer;
 }
 
+.text-input[aria-invalid="true"] {
+  border-color: var(--no-ink);
+}
+
 .checkrow {
   display: flex;
   align-items: center;
@@ -1021,6 +1025,22 @@ legend {
   justify-content: flex-end;
   gap: 8px;
   margin-top: 16px;
+}
+
+.skills-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ink) 18%, transparent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 /* Results row */
@@ -2157,6 +2177,40 @@ body:has(dialog.skills-dialog[open]) {
   }
 }
 
+@keyframes num-pop {
+  0% {
+    transform: translateY(0.5em) scale(0.7);
+    opacity: 0;
+    filter: blur(0.08em);
+  }
+
+  55% {
+    transform: translateY(-0.1em) scale(1.06);
+    opacity: 1;
+    filter: blur(0);
+  }
+
+  75% {
+    transform: translateY(0.03em) scale(0.98);
+  }
+
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes toast-check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .copy-icon svg {
     transition:
@@ -2193,6 +2247,14 @@ body:has(dialog.skills-dialog[open]) {
     animation: shake 280ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  .num-pop {
+    animation: num-pop 500ms var(--ease-out) both;
+  }
+
+  .toast.is-open .toast-check path {
+    animation: toast-check-draw 400ms var(--ease-out) 60ms both;
+  }
+
   .shimmer {
     color: transparent;
     background-image: linear-gradient(
@@ -2214,7 +2276,9 @@ body:has(dialog.skills-dialog[open]) {
 /* Toast: a manual popover that slides in and fades out. */
 .toast {
   /* Shown even when closed: a live region under display: none is often not announced. */
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   inset: auto;
   margin: 0;
   border: 0;
@@ -2248,6 +2312,23 @@ body:has(dialog.skills-dialog[open]) {
   transform: none;
   filter: blur(0);
   transition-duration: 350ms;
+}
+
+.toast-check {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  overflow: visible;
+}
+
+.toast-check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
 }
 
 @media (max-width: 719px) {
