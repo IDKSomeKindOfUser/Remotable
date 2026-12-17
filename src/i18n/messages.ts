@@ -104,6 +104,8 @@ const en = {
     no: "Not a fit",
     seniority: "Seniority",
     minSalary: "Minimum yearly salary (USD)",
+    salaryLow: "The minimum is $1,000 a year",
+    salaryNan: "Enter a number, digits only",
     yourSkills: "Your skills",
   },
   skills: {
@@ -135,6 +137,7 @@ const en = {
     wherePdf: "the PDF",
     whereText: "the text",
     dropHint: "You can also drop a PDF here.",
+    dropHere: "Drop your PDF here",
     pdfNotPdf: "Only PDF files can be read.",
     forCoverLetters: "For cover letters",
     letterName: "Name",
@@ -250,6 +253,8 @@ const ru: Messages = {
     no: "Не подходите",
     seniority: "Уровень",
     minSalary: "Минимальная зарплата ($ в год)",
+    salaryLow: "Минимум — 1 000 $ в год",
+    salaryNan: "Введите число, только цифры",
     yourSkills: "Ваши навыки",
   },
   skills: {
@@ -281,6 +286,7 @@ const ru: Messages = {
     wherePdf: "PDF",
     whereText: "тексте",
     dropHint: "PDF можно перетащить сюда.",
+    dropHere: "Отпустите PDF здесь",
     pdfNotPdf: "Можно прочитать только PDF.",
     forCoverLetters: "Для писем",
     letterName: "Имя",

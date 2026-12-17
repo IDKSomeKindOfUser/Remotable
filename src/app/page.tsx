@@ -7,6 +7,7 @@ import { sharedDatabase } from "@/db/client";
 import { LANG_COOKIE, type Lang, messages, parseLang } from "@/i18n/messages";
 import { buildFeed } from "@/jobs/feed";
 import { cachedFeedJobs } from "@/jobs/feed-cache";
+import { checkSalary } from "@/jobs/salary-input";
 import type { Verdict } from "@/jobs/verdict";
 import { EMPTY_DETAILS, withGithub } from "@/letters/details";
 import { parseUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
@@ -65,12 +66,6 @@ function parseCountry(raw: string | undefined, lang: Lang): string {
   return code;
 }
 
-/** A positive finite amount, otherwise no salary filter. */
-function parseSalary(raw: string | undefined): number | null {
-  const value = Number((raw ?? "").trim());
-  return Number.isFinite(value) && value > 0 ? value : null;
-}
-
 function parseVerdicts(values: string[]): Verdict[] {
   const seen = new Set<Verdict>();
   for (const value of values) {
@@ -127,7 +122,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     : parseUserSkills(cookieStore.get(USER_SKILLS_COOKIE)?.value);
   const sortParam = first(params.sort);
   const sort = sortParam === "new" || sortParam === "salary" ? sortParam : "fit";
-  const minSalary = parseSalary(first(params.salary));
+  const minSalary = checkSalary(first(params.salary) ?? "").value;
 
   const requested = Number.parseInt(first(params.page) ?? "1", 10);
 
@@ -202,6 +197,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 seniority={seniority}
                 skills={skills}
                 minSalary={minSalary}
+                salaryText={first(params.salary)}
                 account={skillsAccount}
               >
                 <TopMissing lang={lang} skills={feed.topMissing} />

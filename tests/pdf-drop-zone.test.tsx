@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { readFileSync } from "node:fs";
 import { cleanup, createEvent, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SkillsEditor } from "@/app/_components/skills-editor";
@@ -67,5 +68,13 @@ describe("PDF drop zone", () => {
     fireEvent.drop(dialog, FILES);
 
     expect(active()).toBe(false);
+  });
+});
+
+describe("drop zone styles", () => {
+  it("is not caught by the dialog's fade rule for deleting data", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+
+    expect(css).not.toMatch(/\.skills-dialog > :not\(\.skills-delete\)\s*\{\s*transition/);
   });
 });

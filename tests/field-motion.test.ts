@@ -6,7 +6,7 @@ const css = readFileSync("src/app/globals.css", "utf8").replace(/\r\n/g, "\n");
 /** Bodies of the rules whose selector list names the selector exactly. */
 function rules(selector: string): string {
   return [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .filter((match) => match[1].split(",").some((part) => part.trim() === selector))
+    .filter((match) => (match[1] ?? "").split(",").some((part) => part.trim() === selector))
     .map((match) => match[2])
     .join("\n");
 }

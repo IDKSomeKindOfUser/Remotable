@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { Verdict } from "@/jobs/verdict";
 import { countryOptions } from "./countries";
+import { SalaryField } from "./salary-field";
 import { type SkillsAccount, SkillsEditor } from "./skills-editor";
 
 const VERDICT_OPTIONS: Verdict[] = ["fit", "maybe", "no"];
@@ -16,6 +17,8 @@ type Props = {
   seniority: string[];
   skills: string[];
   minSalary?: number | null;
+  /** The salary as it came in the address, so the field can explain a bad value. */
+  salaryText?: string;
   /** The signed-in user's resume and account actions. */
   account?: SkillsAccount;
   /** Extra sidebar content that folds into the panel on phones. */
@@ -32,6 +35,7 @@ export function FeedFilters({
   seniority,
   skills,
   minSalary,
+  salaryText,
   account,
   children,
 }: Props) {
@@ -100,20 +104,7 @@ export function FeedFilters({
           </fieldset>
         )}
 
-        <div className="fgroup">
-          <label className="flabel" htmlFor="salary">
-            {t.filters.minSalary}
-          </label>
-          <input
-            className="select"
-            id="salary"
-            name="salary"
-            type="number"
-            min="0"
-            step="10000"
-            defaultValue={minSalary ?? ""}
-          />
-        </div>
+        <SalaryField lang={lang} minSalary={minSalary} salaryText={salaryText} />
 
         <div className="fgroup">
           <span className="flabel">{t.filters.yourSkills}</span>

@@ -403,7 +403,7 @@ legend {
 }
 
 .search-field:focus-within {
-  outline: 2px solid var(--ink);
+  outline-color: var(--ink);
   outline-offset: 2px;
 }
 
@@ -563,7 +563,6 @@ legend {
 .linkbtn,
 .clear-link,
 .chip-remove,
-.sort-select,
 .pager a {
   transition:
     color 150ms var(--ease-out),
@@ -653,6 +652,83 @@ legend {
 
 .text-input[aria-invalid="true"] {
   border-color: var(--no-ink);
+}
+
+.field-error {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.field-error p {
+  overflow: hidden;
+  min-height: 0;
+  margin: 0;
+  padding-top: 0;
+  color: var(--no-ink);
+  font-size: 13px;
+}
+
+.field-error.is-shown {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.field-error.is-shown p {
+  padding-top: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .field-error {
+    transition:
+      grid-template-rows 280ms var(--ease-out),
+      opacity 280ms var(--ease-out);
+  }
+}
+
+/* Same focus ring animation for every field. */
+.text-input,
+.textarea,
+select.select,
+.search-field,
+.sort-select {
+  outline: 2px solid transparent;
+  outline-offset: 4px;
+  transition:
+    border-color 180ms var(--ease-out),
+    outline-color 180ms var(--ease-out),
+    outline-offset 180ms var(--ease-out);
+}
+
+.text-input:focus-visible,
+.textarea:focus-visible,
+select.select:focus-visible,
+.sort-select:focus-visible,
+.search-field:focus-within {
+  outline-color: var(--ink);
+  outline-offset: 2px;
+}
+
+.text-input[aria-invalid="true"]:focus-visible {
+  outline-color: var(--no-ink);
+}
+
+@media (forced-colors: active) {
+  .text-input,
+  .textarea,
+  select.select,
+  .search-field,
+  .sort-select {
+    outline: 0;
+  }
+
+  .text-input:focus-visible,
+  .textarea:focus-visible,
+  select.select:focus-visible,
+  .sort-select:focus-visible,
+  .search-field:focus-within {
+    outline: 2px solid var(--ink);
+  }
 }
 
 .checkrow {
@@ -902,6 +978,57 @@ legend {
   }
 }
 
+.skills-drop {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.skills-drop.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.skills-drop-frame {
+  position: absolute;
+  top: -24px;
+  left: -24px;
+  right: -24px;
+  height: var(--drop-height, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 2px dashed var(--accent);
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--surface) 94%, transparent);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skills-drop {
+    transition:
+      opacity 180ms var(--ease-out),
+      visibility 180ms var(--ease-out);
+  }
+
+  .skills-drop-frame {
+    scale: 0.97;
+    transition: scale 180ms var(--ease-out);
+  }
+
+  .skills-drop.is-active .skills-drop-frame {
+    scale: 1;
+  }
+}
+
 .skills-dialog-head {
   display: flex;
   align-items: center;
@@ -1080,10 +1207,133 @@ legend {
   color: var(--ink-2);
   font-size: 14px;
   cursor: pointer;
+  transition:
+    color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    text-decoration-color 150ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    outline-color 180ms var(--ease-out),
+    outline-offset 180ms var(--ease-out);
 }
 
 .sort-select:hover {
   color: var(--ink);
+}
+
+@supports (appearance: base-select) {
+  select.select,
+  select.sort-select {
+    appearance: base-select;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+  select.select::picker(select),
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+    select.sort-select::picker(select) {
+    appearance: base-select;
+    margin-block: 6px;
+    min-width: anchor-size(width);
+    max-height: min(320px, 50dvh);
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 12px 32px -14px rgb(0 0 0 / 0.3);
+    opacity: 0;
+    /* Leaving ends near full size, entering starts smaller: see @starting-style. */
+    scale: 0.99;
+    transform-origin: top center;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+  select.select::picker-icon,
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+    select.sort-select::picker-icon {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    rotate: 45deg;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+  select.select:open::picker(select),
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+    select.sort-select:open::picker(select) {
+    opacity: 1;
+    scale: 1;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+  select.select:open::picker-icon,
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+    select.sort-select:open::picker-icon {
+    rotate: 225deg;
+  }
+
+  @starting-style {
+    /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+    select.select:open::picker(select),
+    /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+    select.sort-select:open::picker(select) {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+
+  select.select option,
+  select.sort-select option {
+    padding: 7px 10px;
+    border-radius: 6px;
+  }
+
+  select.select option:hover,
+  select.sort-select option:hover,
+  select.select option:focus,
+  select.sort-select option:focus {
+    background: color-mix(in oklab, var(--ink) 8%, transparent);
+  }
+
+  select.select option:checked,
+  select.sort-select option:checked {
+    background: color-mix(in oklab, var(--accent) 22%, var(--surface));
+    color: var(--ink);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+    select.select::picker(select),
+    /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+    select.sort-select::picker(select) {
+      transition:
+        opacity 150ms cubic-bezier(0.22, 1, 0.36, 1),
+        scale 150ms cubic-bezier(0.22, 1, 0.36, 1),
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
+    }
+
+    /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+    select.select:open::picker(select),
+    /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+    select.sort-select:open::picker(select) {
+      transition-duration: 250ms;
+    }
+
+    /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+    select.select::picker-icon,
+    /* biome-ignore lint/correctness/noUnknownPseudoElement: customizable select */
+    select.sort-select::picker-icon {
+      transition: rotate 180ms var(--ease-out);
+    }
+  }
 }
 
 /* Cards */
@@ -2439,6 +2689,14 @@ body:has(dialog.skills-dialog[open]) {
     transition: none;
   }
 
+  .text-input,
+  .textarea,
+  select.select,
+  .search-field,
+  .sort-select {
+    transition: none;
+  }
+
   @starting-style {
     .drawer[open],
     .drawer[open]::backdrop,
@@ -2747,7 +3005,7 @@ html[data-theme="dark"] .theme-sun {
     }
   }
 
-  .skills-dialog > :not(.skills-delete) {
+  .skills-dialog > :not(.skills-delete, .skills-drop) {
     transition: opacity 400ms var(--ease-out);
   }
 }

@@ -28,6 +28,12 @@ function saveSkills(skills: string[]): void {
   document.cookie = `${USER_SKILLS_COOKIE}=${serializeUserSkills(skills)}; Path=/; Max-Age=${YEAR_SECONDS}; SameSite=Lax`;
 }
 
+function hasFiles(transfer: DataTransfer | null | undefined): boolean {
+  if (!transfer) return false;
+  const types = Array.from(transfer.types ?? []);
+  return types.includes("Files") || (transfer.files?.length ?? 0) > 0;
+}
+
 function merge(current: string[], found: string[]): { skills: string[]; added: number } {
   const added = found.filter((name) => !current.includes(name));
   return { skills: [...current, ...added], added: added.length };
@@ -76,6 +82,7 @@ export function SkillsEditor({
   const [status, setStatus] = useState("");
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
@@ -126,6 +133,7 @@ export function SkillsEditor({
     setSkillShake(false);
     setCountChanged(false);
     setStatus("");
+    setDragging(false);
     dialogRef.current?.showModal();
     document.getElementById(`${ids}-skill`)?.focus();
   };
@@ -240,14 +248,30 @@ export function SkillsEditor({
     setFields((current) => ({ ...current, [key]: value }));
   };
 
+  const onDragEnter = (event: DragEvent<HTMLDialogElement>) => {
+    if (!hasFiles(event.dataTransfer)) return;
+    event.preventDefault();
+    event.currentTarget.style.setProperty("--drop-height", `${event.currentTarget.clientHeight}px`);
+    setDragging(true);
+  };
+
   const onDragOver = (event: DragEvent<HTMLDialogElement>) => {
-    const transfer = event.dataTransfer;
-    const types = transfer ? Array.from(transfer.types ?? []) : [];
-    if (types.includes("Files") || (transfer?.files?.length ?? 0) > 0) event.preventDefault();
+    if (!hasFiles(event.dataTransfer)) return;
+    event.preventDefault();
+    event.currentTarget.style.setProperty("--drop-height", `${event.currentTarget.clientHeight}px`);
+    setDragging(true);
+  };
+
+  const onDragLeave = (event: DragEvent<HTMLDialogElement>) => {
+    const next = event.relatedTarget;
+    if (next === null || !(next instanceof Node) || !event.currentTarget.contains(next)) {
+      setDragging(false);
+    }
   };
 
   const onDrop = (event: DragEvent<HTMLDialogElement>) => {
     event.preventDefault();
+    setDragging(false);
     const file = event.dataTransfer?.files?.[0];
     if (file === undefined || reading) return;
     const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
@@ -263,10 +287,18 @@ export function SkillsEditor({
       ref={dialogRef}
       className={deleting ? "skills-dialog is-deleting" : "skills-dialog"}
       aria-labelledby={`${ids}-title`}
+      onDragEnter={onDragEnter}
       onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
       onDrop={onDrop}
       {...{ closedby: "any" }}
     >
+      <div className={dragging ? "skills-drop is-active" : "skills-drop"} aria-hidden="true">
+        <div className="skills-drop-frame">
+          <FileUp size={48} strokeWidth={1.5} aria-hidden />
+          <p>{t.skills.dropHere}</p>
+        </div>
+      </div>
       <div className="skills-dialog-head">
         <h2 className="skills-dialog-title" id={`${ids}-title`}>
           {t.skills.title}

@@ -137,3 +137,24 @@ describe("salary field", () => {
     expect(screen.getByText("Минимум — 1 000 $ в год")).toBeTruthy();
   });
 });
+
+describe("salary error shake", () => {
+  it("shakes when a bad value is committed, not while typing, and stops once fixed", () => {
+    const input = renderSalary();
+
+    fireEvent.change(input, { target: { value: "20" } });
+    expect(input.classList.contains("shake")).toBe(false);
+
+    fireEvent.blur(input);
+    expect(input.classList.contains("shake")).toBe(true);
+
+    fireEvent.change(input, { target: { value: "2000" } });
+    expect(input.classList.contains("shake")).toBe(false);
+  });
+
+  it("does not shake a bad value that came with the address", () => {
+    const input = renderSalary({ salaryText: "20" });
+
+    expect(input.classList.contains("shake")).toBe(false);
+  });
+});
