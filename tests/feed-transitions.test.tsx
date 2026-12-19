@@ -128,12 +128,21 @@ describe("filter checkboxes", () => {
     );
     const boxes = container.querySelectorAll<HTMLInputElement>('.checkrow input[type="checkbox"]');
 
-    expect(boxes).toHaveLength(4);
+    expect(boxes).toHaveLength(7);
+    expect(
+      Array.from(boxes)
+        .filter((box) => box.name === "format")
+        .map((box) => box.value),
+    ).toEqual(["remote", "hybrid", "office"]);
     for (const box of boxes) {
       expect(box.nextElementSibling?.tagName.toLowerCase()).toBe("svg");
       expect(box.nextElementSibling?.getAttribute("aria-hidden")).toBe("true");
     }
-    expect(boxes[0]?.checked).toBe(true);
+    expect(
+      Array.from(boxes)
+        .filter((box) => box.checked)
+        .map((box) => [box.name, box.value]),
+    ).toEqual([["verdict", "fit"]]);
     expect((screen.getByLabelText("Junior") as HTMLInputElement).name).toBe("level");
   });
 });
