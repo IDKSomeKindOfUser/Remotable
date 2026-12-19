@@ -1,0 +1,1469 @@
+{
+  "version": 1,
+  "jobs": [
+    {
+      "id": "telegram-ru-1",
+      "part": "work",
+      "source": "telegram",
+      "url": "https://t.me/wntddev/2562",
+      "input": {
+        "title": "Middle / Middle+ Frontend React Developer",
+        "company": "",
+        "description": "Middle / Middle+ Frontend React Developer\n\nМестоположение: РФ\nФормат работы: Удаленно\nОпубликована: 11.12.2026\n\nТребования:\n• Профильное образование\n• Коммерческий опыт разработки на React от 4 лет\n• Опыт с Redux от 3 лет\n• Практический опыт с Next.js, Redux Toolkit, TypeScript, CSS Modules (PostCSS), Webpack и React Testing Library\n\nВажно:\n📌 Удалённо, строго РФ\n📌 Обязательно наличие мобильного номера Билайн\n📌 Full-time, по ИП или СМЗ\n\nО компании:\nНе указано\n\nКонтакт: [handle], [email]\n\nВакансия опубликована в [handle]",
+        "meta": {}
+      },
+      "raw": {
+        "id": "wntddev/2562",
+        "date": "2026-12-18T08:30:37.000Z",
+        "text": "Middle / Middle+ Frontend React Developer\n\nМестоположение: РФ\nФормат работы: Удаленно\nОпубликована: 11.12.2026\n\nТребования:\n• Профильное образование\n• Коммерческий опыт разработки на React от 4 лет\n• Опыт с Redux от 3 лет\n• Практический опыт с Next.js, Redux Toolkit, TypeScript, CSS Modules (PostCSS), Webpack и React Testing Library\n\nВажно:\n📌 Удалённо, строго РФ\n📌 Обязательно наличие мобильного номера Билайн\n📌 Full-time, по ИП или СМЗ\n\nО компании:\nНе указано\n\nКонтакт: [handle], [email]\n\nВакансия опубликована в [handle]"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "React",
+            "Redux",
+            "Next.js",
+            "TypeScript",
+            "CSS",
+            "Webpack",
+            "Testing Library"
+          ],
+          "preferred": [],
+          "outsideCatalog": [
+            "CSS Modules",
+            "PostCSS"
+          ]
+        },
+        "salary": null,
+        "level": [
+          "Mid"
+        ],
+        "location": {
+          "kind": "countries",
+          "countries": [
+            "RU"
+          ],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "remote",
+        "city": null
+      },
+      "notes": "Both Middle and Middle+ map to Mid (rule 3). РФ comes from location lines; CSS Modules and PostCSS are outsideCatalog."
+    },
+    {
+      "id": "telegram-ru-2",
+      "part": "work",
+      "source": "telegram",
+      "url": "https://t.me/wntddev/2566",
+      "input": {
+        "title": "QA-инженер (Middle+)",
+        "company": "",
+        "description": "QA-инженер (Middle+)\n\nЗарплата: от 100 000 ₽\nМестоположение: РФ\nФормат работы: Удаленно\nОпубликована: 13.12.2026\n\nТребования:\n• Опыт работы в тестировании от 3 лет\n• Опыт в сфере ритейла или e-commerce от 3 лет\n• Понимание клиент-серверной архитектуры\n• Умение самостоятельно локализовать проблему\n\nВажно:\n📌 Гражданство: РФ\n📌 Кандидат не должен планировать отпуск в ближайшие 3 месяца\n📌 Гарантия 100% явки на собеседование\n\nО компании:\nКомпания не указана; вакансия размещена рекрутером (КА) [name]\n\nКонтакт: [handle]\n\nВакансия опубликована в [handle]",
+        "meta": {}
+      },
+      "raw": {
+        "id": "wntddev/2566",
+        "date": "2026-12-18T11:02:34.000Z",
+        "text": "QA-инженер (Middle+)\n\nЗарплата: от 100 000 ₽\nМестоположение: РФ\nФормат работы: Удаленно\nОпубликована: 13.12.2026\n\nТребования:\n• Опыт работы в тестировании от 3 лет\n• Опыт в сфере ритейла или e-commerce от 3 лет\n• Понимание клиент-серверной архитектуры\n• Умение самостоятельно локализовать проблему\n\nВажно:\n📌 Гражданство: РФ\n📌 Кандидат не должен планировать отпуск в ближайшие 3 месяца\n📌 Гарантия 100% явки на собеседование\n\nО компании:\nКомпания не указана; вакансия размещена рекрутером (КА) [name]\n\nКонтакт: [handle]\n\nВакансия опубликована в [handle]"
+      },
+      "expected": {
+        "skills": {
+          "required": [],
+          "preferred": [],
+          "outsideCatalog": []
+        },
+        "salary": {
+          "min": 100000,
+          "max": null,
+          "currency": "RUB",
+          "period": "monthly"
+        },
+        "level": [
+          "Mid"
+        ],
+        "location": {
+          "kind": "countries",
+          "countries": [
+            "RU"
+          ],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "remote",
+        "city": null
+      },
+      "notes": "Middle+ maps to Mid (rule 3); salary «от 100 000 ₽» has max null (rule 7). No named technologies in requirements."
+    },
+    {
+      "id": "telegram-ru-3",
+      "part": "holdout",
+      "source": "telegram",
+      "url": "https://t.me/wntddev/2573",
+      "input": {
+        "title": "Team Lead команды сетевых инженеров (развитие сети ЦОД) / DevOps-инженер",
+        "company": "",
+        "description": "Вакансия: Team Lead команды сетевых инженеров (развитие сети ЦОД) / DevOps-инженер\n\nМестоположение: Санкт-Петербург\nФормат работы: Гибрид\nЗанятость: Гибкий график\nОпубликована: 10.12.2026\n\nТребования:\n• Опыт управления командой\n• Уверенный TCP/IP и BGP/OSPF, большие сети\n• Опыт с NGFW/UTM и DMVPN\n• Автоматизация (Python/Ansible)\n\nВажно:\n📌 Две роли в одном посте\n📌 Гибкий график (офис/гибрид)\n📌 Офис в СПб\n\nО компании:\nАккредитованная ИТ компания\n\nКонтакт: [handle]\n\nВакансия опубликована в LinkedIn у [name]",
+        "meta": {}
+      },
+      "raw": {
+        "id": "wntddev/2573",
+        "date": "2026-12-18T14:32:10.000Z",
+        "text": "Вакансия: Team Lead команды сетевых инженеров (развитие сети ЦОД) / DevOps-инженер\n\nМестоположение: Санкт-Петербург\nФормат работы: Гибрид\nЗанятость: Гибкий график\nОпубликована: 10.12.2026\n\nТребования:\n• Опыт управления командой\n• Уверенный TCP/IP и BGP/OSPF, большие сети\n• Опыт с NGFW/UTM и DMVPN\n• Автоматизация (Python/Ansible)\n\nВажно:\n📌 Две роли в одном посте\n📌 Гибкий график (офис/гибрид)\n📌 Офис в СПб\n\nО компании:\nАккредитованная ИТ компания\n\nКонтакт: [handle]\n\nВакансия опубликована в LinkedIn у [name]"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "Python",
+            "Ansible"
+          ],
+          "preferred": [],
+          "outsideCatalog": [
+            "TCP/IP",
+            "BGP",
+            "OSPF",
+            "NGFW",
+            "UTM",
+            "DMVPN"
+          ]
+        },
+        "salary": null,
+        "level": [
+          "Lead"
+        ],
+        "location": {
+          "kind": "countries",
+          "countries": [
+            "RU"
+          ],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "hybrid",
+        "city": "Санкт-Петербург"
+      },
+      "notes": "Team Lead in title gives Lead (rule 3); hybrid and city Санкт-Петербург come from location lines (rules 4-5). Two roles in one post; no company name is given."
+    },
+    {
+      "id": "telegram-ru-4",
+      "part": "work",
+      "source": "telegram",
+      "url": "https://t.me/wntddev/2575",
+      "input": {
+        "title": "Android Senior Developer",
+        "company": "ТОО Fourmi LAB",
+        "description": "Android Senior Developer ТОО Fourmi LAB\n\nЗарплата: до 28 евро/час\nМестоположение: Алматы (удаленно, любая локация кроме РФ, РБ и Украины)\nФормат работы: Удаленно\nОпубликована: 15.12.2026\n\nТребования:\n• 7+ лет опыта практической разработки нативных Android-приложений на языке Kotlin\n• Глубокие знания Android Studio и Android SDK\n• Опыт модуляции, рефакторинга и модернизации крупных Android-приложений\n• Уверенное владение паттерном MVVM и принципами Clean Architecture\n\nВажно:\n📌 Владение немецким языком на уровне не ниже В2 является обязательным\n📌 Английский язык — не ниже В2\n📌 Локация: любая, кроме РФ, РБ и Украины\n\nО компании:\nТОО Fourmi LAB — компания, разрабатывающая приложение, объединяющее ключевые почтовые и курьерские услуги, включая отслеживание отправлений, оформление цифровых почтовых отправлений\n\nКонтакт: [handle]\n\nВакансия опубликована в [handle]",
+        "meta": {}
+      },
+      "raw": {
+        "id": "wntddev/2575",
+        "date": "2026-12-18T15:33:46.000Z",
+        "text": "Android Senior Developer ТОО Fourmi LAB\n\nЗарплата: до 28 евро/час\nМестоположение: Алматы (удаленно, любая локация кроме РФ, РБ и Украины)\nФормат работы: Удаленно\nОпубликована: 15.12.2026\n\nТребования:\n• 7+ лет опыта практической разработки нативных Android-приложений на языке Kotlin\n• Глубокие знания Android Studio и Android SDK\n• Опыт модуляции, рефакторинга и модернизации крупных Android-приложений\n• Уверенное владение паттерном MVVM и принципами Clean Architecture\n\nВажно:\n📌 Владение немецким языком на уровне не ниже В2 является обязательным\n📌 Английский язык — не ниже В2\n📌 Локация: любая, кроме РФ, РБ и Украины\n\nО компании:\nТОО Fourmi LAB — компания, разрабатывающая приложение, объединяющее ключевые почтовые и курьерские услуги, включая отслеживание отправлений, оформление цифровых почтовых отправлений\n\nКонтакт: [handle]\n\nВакансия опубликована в [handle]"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "Kotlin",
+            "Android"
+          ],
+          "preferred": [],
+          "outsideCatalog": [
+            "Android Studio",
+            "Android SDK",
+            "MVVM",
+            "Clean Architecture"
+          ]
+        },
+        "salary": {
+          "min": null,
+          "max": 28,
+          "currency": "EUR",
+          "period": "hourly"
+        },
+        "level": [
+          "Senior"
+        ],
+        "location": {
+          "kind": "countries",
+          "countries": [
+            "AC",
+            "AD",
+            "AE",
+            "AF",
+            "AG",
+            "AI",
+            "AL",
+            "AM",
+            "AO",
+            "AQ",
+            "AR",
+            "AS",
+            "AT",
+            "AU",
+            "AW",
+            "AX",
+            "AZ",
+            "BA",
+            "BB",
+            "BD",
+            "BE",
+            "BF",
+            "BG",
+            "BH",
+            "BI",
+            "BJ",
+            "BL",
+            "BM",
+            "BN",
+            "BO",
+            "BQ",
+            "BR",
+            "BS",
+            "BT",
+            "BV",
+            "BW",
+            "BZ",
+            "CA",
+            "CC",
+            "CD",
+            "CF",
+            "CG",
+            "CH",
+            "CI",
+            "CK",
+            "CL",
+            "CM",
+            "CN",
+            "CO",
+            "CR",
+            "CU",
+            "CV",
+            "CW",
+            "CX",
+            "CY",
+            "CZ",
+            "DE",
+            "DJ",
+            "DK",
+            "DM",
+            "DO",
+            "DZ",
+            "EC",
+            "EE",
+            "EG",
+            "EH",
+            "ER",
+            "ES",
+            "ET",
+            "FI",
+            "FJ",
+            "FK",
+            "FM",
+            "FO",
+            "FR",
+            "GA",
+            "GB",
+            "GD",
+            "GE",
+            "GF",
+            "GG",
+            "GH",
+            "GI",
+            "GL",
+            "GM",
+            "GN",
+            "GP",
+            "GQ",
+            "GR",
+            "GS",
+            "GT",
+            "GU",
+            "GW",
+            "GY",
+            "HK",
+            "HM",
+            "HN",
+            "HR",
+            "HT",
+            "HU",
+            "ID",
+            "IE",
+            "IL",
+            "IM",
+            "IN",
+            "IO",
+            "IQ",
+            "IR",
+            "IS",
+            "IT",
+            "JE",
+            "JM",
+            "JO",
+            "JP",
+            "KE",
+            "KG",
+            "KH",
+            "KI",
+            "KM",
+            "KN",
+            "KP",
+            "KR",
+            "KW",
+            "KY",
+            "KZ",
+            "LA",
+            "LB",
+            "LC",
+            "LI",
+            "LK",
+            "LR",
+            "LS",
+            "LT",
+            "LU",
+            "LV",
+            "LY",
+            "MA",
+            "MC",
+            "MD",
+            "ME",
+            "MF",
+            "MG",
+            "MH",
+            "MK",
+            "ML",
+            "MM",
+            "MN",
+            "MO",
+            "MP",
+            "MQ",
+            "MR",
+            "MS",
+            "MT",
+            "MU",
+            "MV",
+            "MW",
+            "MX",
+            "MY",
+            "MZ",
+            "NA",
+            "NC",
+            "NE",
+            "NF",
+            "NG",
+            "NI",
+            "NL",
+            "NO",
+            "NP",
+            "NR",
+            "NU",
+            "NZ",
+            "OM",
+            "PA",
+            "PE",
+            "PF",
+            "PG",
+            "PH",
+            "PK",
+            "PL",
+            "PM",
+            "PN",
+            "PR",
+            "PS",
+            "PT",
+            "PW",
+            "PY",
+            "QA",
+            "RE",
+            "RO",
+            "RS",
+            "RW",
+            "SA",
+            "SB",
+            "SC",
+            "SD",
+            "SE",
+            "SG",
+            "SH",
+            "SI",
+            "SJ",
+            "SK",
+            "SL",
+            "SM",
+            "SN",
+            "SO",
+            "SR",
+            "SS",
+            "ST",
+            "SV",
+            "SX",
+            "SY",
+            "SZ",
+            "TA",
+            "TC",
+            "TD",
+            "TF",
+            "TG",
+            "TH",
+            "TJ",
+            "TK",
+            "TL",
+            "TM",
+            "TN",
+            "TO",
+            "TR",
+            "TT",
+            "TV",
+            "TW",
+            "TZ",
+            "UG",
+            "UM",
+            "US",
+            "UY",
+            "UZ",
+            "VA",
+            "VC",
+            "VE",
+            "VG",
+            "VI",
+            "VN",
+            "VU",
+            "WF",
+            "WS",
+            "XK",
+            "YE",
+            "YT",
+            "ZA",
+            "ZM",
+            "ZW"
+          ],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "remote",
+        "city": null
+      },
+      "notes": "company «ТОО Fourmi LAB» trails the title line and appears in «О компании:» without a «Компания:» label; rule 2 has no branch for this, so best reading splits title and company. Remote; location is all countries except RU, BY, UA by rule 6 «кроме»; «до 28 евро/час» gives max 28 EUR hourly."
+    },
+    {
+      "id": "telegram-ru-5",
+      "part": "work",
+      "source": "telegram",
+      "url": "https://t.me/wntddev/2577",
+      "input": {
+        "title": "Стажер системного администратора / IT-инженер",
+        "company": "Группа компаний Fixit.kz",
+        "description": "Стажер системного администратора / IT-инженер Группа компаний Fixit.kz\n\nЗарплата: 150к на стажировке, от 450к сисадмин\nМестоположение: Алматы\nФормат работы: Офис\nОпубликована: 14.12.2026\n\nТребования:\n• Базовые знания устройства ПК и принципов работы локальных сетей\n• Желание развиваться в системном администрировании\n• Ответственность и готовность к долгосрочному сотрудничеству\n• Нацеленность на постоянную работу в команде после стажировки\n\nВажно:\n📌 Сперва бесплатный недельный \"курс молодого бойца\"\n📌 Потом оплачиваемая стажировка под руководством наставников\n📌 Работа в офисе в Алматы (график 5/2)\n\nО компании:\nГруппа IT-компаний FixIT.kz с 2010 года занимается комплексным B2B IT-аутсорсингом, построением корпоративной инфраструктуры, облачными сервисами и сопровождением 1С в Казахстане.\n\nКонтакт: [handle]\n\nВакансия опубликована в [handle]",
+        "meta": {}
+      },
+      "raw": {
+        "id": "wntddev/2577",
+        "date": "2026-12-18T16:32:11.000Z",
+        "text": "Стажер системного администратора / IT-инженер Группа компаний Fixit.kz\n\nЗарплата: 150к на стажировке, от 450к сисадмин\nМестоположение: Алматы\nФормат работы: Офис\nОпубликована: 14.12.2026\n\nТребования:\n• Базовые знания устройства ПК и принципов работы локальных сетей\n• Желание развиваться в системном администрировании\n• Ответственность и готовность к долгосрочному сотрудничеству\n• Нацеленность на постоянную работу в команде после стажировки\n\nВажно:\n📌 Сперва бесплатный недельный \"курс молодого бойца\"\n📌 Потом оплачиваемая стажировка под руководством наставников\n📌 Работа в офисе в Алматы (график 5/2)\n\nО компании:\nГруппа IT-компаний FixIT.kz с 2010 года занимается комплексным B2B IT-аутсорсингом, построением корпоративной инфраструктуры, облачными сервисами и сопровождением 1С в Казахстане.\n\nКонтакт: [handle]\n\nВакансия опубликована в [handle]"
+      },
+      "expected": {
+        "skills": {
+          "required": [],
+          "preferred": [],
+          "outsideCatalog": []
+        },
+        "salary": {
+          "min": 150000,
+          "max": null,
+          "currency": "KZT",
+          "period": "monthly"
+        },
+        "level": [
+          "Junior"
+        ],
+        "location": {
+          "kind": "countries",
+          "countries": [
+            "KZ"
+          ],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "office",
+        "city": "Алматы"
+      },
+      "notes": "Стажёр gives Junior. Sums on the «Зарплата:» line have no currency and the office is in Алматы, so KZT (rule 7a); lowest min 150 000, max null because «от 450к» is open-ended. Company from the legal-form tail of the title line."
+    },
+    {
+      "id": "telegram-ru-6",
+      "part": "holdout",
+      "source": "telegram",
+      "url": "https://t.me/devops_jobs_vakansii/1341",
+      "input": {
+        "title": "SRE/DevOps-инженер (Middle+ / Senior)",
+        "company": "Блэнси",
+        "description": "📑 Вакансия SRE/DevOps-инженер (Middle+ / Senior)\n\nУдалённо (локация — РФ, работа по МСК) · Полная занятость\n\n💎 Блэнси ищут SRE/DevOps-инженера для развития и поддержки инфраструктуры высоконагруженных сервисов. Задачи: настройка и поддержка CI/CD-пайплайнов; автоматизация и документирование DevOps-процессов; развёртывание и сопровождение инфраструктуры и стендов; настройка мониторинга, логирования и алертинга; участие в разработке архитектурных решений; исследование и тестирование новых технологий для инфраструктуры; поиск причин инцидентов и участие в их устранении; взаимодействие с разработчиками по дефектам и вопросам эксплуатации. Длительность — долгосрочно, языки работы — русский.\n\n🧩 Требования: опыт работы DevOps- или SRE-инженером от 3 лет; глубокие знания Linux; понимание принципов CI/CD и подхода Infrastructure as Code; опыт настройки CI/CD (GitLab CI, Jenkins или аналоги); уверенная работа с Ansible и Terraform; опыт с Docker, Kubernetes и Helm; знание сетевых технологий и протоколов; опыт автоматизации на Bash и Python; опыт настройки мониторинга и алертинга (Prometheus, Grafana, Zabbix); опыт эксплуатации баз данных и сервисов (PostgreSQL, Redis, RabbitMQ и т.п.). Будет плюсом: платформы виртуализации (VMware, oVirt, OpenStack), облачные платформы, OpenShift и Helmfile, хранилища артефактов (Nexus, Artifactory), ClickHouse и Elasticsearch/OpenSearch, системы логирования (ELK, Loki), практики SRE (SLO/SLI, error budget, управление инцидентами), HashiCorp Vault или другие системы управления секретами.\n\n🌐 Откликнуться\n\n🔮 POSTER — бесплатно постим IT-вакансии",
+        "meta": {}
+      },
+      "raw": {
+        "id": "devops_jobs_vakansii/1341",
+        "date": "2026-12-05T16:05:34.000Z",
+        "text": "📑 Вакансия SRE/DevOps-инженер (Middle+ / Senior)\n\nУдалённо (локация — РФ, работа по МСК) · Полная занятость\n\n💎 Блэнси ищут SRE/DevOps-инженера для развития и поддержки инфраструктуры высоконагруженных сервисов. Задачи: настройка и поддержка CI/CD-пайплайнов; автоматизация и документирование DevOps-процессов; развёртывание и сопровождение инфраструктуры и стендов; настройка мониторинга, логирования и алертинга; участие в разработке архитектурных решений; исследование и тестирование новых технологий для инфраструктуры; поиск причин инцидентов и участие в их устранении; взаимодействие с разработчиками по дефектам и вопросам эксплуатации. Длительность — долгосрочно, языки работы — русский.\n\n🧩 Требования: опыт работы DevOps- или SRE-инженером от 3 лет; глубокие знания Linux; понимание принципов CI/CD и подхода Infrastructure as Code; опыт настройки CI/CD (GitLab CI, Jenkins или аналоги); уверенная работа с Ansible и Terraform; опыт с Docker, Kubernetes и Helm; знание сетевых технологий и протоколов; опыт автоматизации на Bash и Python; опыт настройки мониторинга и алертинга (Prometheus, Grafana, Zabbix); опыт эксплуатации баз данных и сервисов (PostgreSQL, Redis, RabbitMQ и т.п.). Будет плюсом: платформы виртуализации (VMware, oVirt, OpenStack), облачные платформы, OpenShift и Helmfile, хранилища артефактов (Nexus, Artifactory), ClickHouse и Elasticsearch/OpenSearch, системы логирования (ELK, Loki), практики SRE (SLO/SLI, error budget, управление инцидентами), HashiCorp Vault или другие системы управления секретами.\n\n🌐 Откликнуться\n\n🔮 POSTER — бесплатно постим IT-вакансии"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "Linux",
+            "CI/CD",
+            "GitLab CI",
+            "Jenkins",
+            "Ansible",
+            "Terraform",
+            "Docker",
+            "Kubernetes",
+            "Helm",
+            "Bash",
+            "Python",
+            "Prometheus",
+            "Grafana",
+            "PostgreSQL",
+            "Redis",
+            "RabbitMQ"
+          ],
+          "preferred": [
+            "ClickHouse",
+            "Elasticsearch"
+          ],
+          "outsideCatalog": [
+            "Zabbix",
+            "VMware",
+            "oVirt",
+            "OpenStack",
+            "OpenShift",
+            "Helmfile",
+            "Nexus",
+            "Artifactory",
+            "OpenSearch",
+            "ELK",
+            "Loki",
+            "HashiCorp Vault"
+          ]
+        },
+        "salary": null,
+        "level": [
+          "Mid",
+          "Senior"
+        ],
+        "location": {
+          "kind": "countries",
+          "countries": [
+            "RU"
+          ],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "remote",
+        "city": null
+      },
+      "notes": "Middle+ / Senior in title gives Mid, Senior (rule 3); remote and РФ come from the line «Удалённо (локация — РФ...)», «по МСК» ignored (rule 6). Company Блэнси from body «Блэнси ищут ...» (rule 2 X ищет Y); «Будет плюсом:» makes the rest of the paragraph preferred (rule 8)."
+    },
+    {
+      "id": "telegram-ru-7",
+      "part": "work",
+      "source": "telegram",
+      "url": "https://t.me/devops_jobs_vakansii/1343",
+      "input": {
+        "title": "DevOps-инженер",
+        "company": "TopSelection",
+        "description": "📑 Вакансия DevOps-инженер\n\nот 240 000 до 260 000 ₽/мес или 1 500 ₽/час · Удалённо, РФ · Полная занятость\n\n💎 TopSelection ищет DevOps-инженера для проектирования гибридного контура ИИ-сервисов: часть инфраструктуры находится в закрытом контуре предприятия, часть — в managed-облаке. Задачи: развёртывание VictoriaMetrics, VictoriaLogs, Qdrant, ClickHouse и LangFuse, балансировка нагрузки, интеграция Keycloak и Object Storage. Самостоятельная роль без управления командой, долгосрочное сотрудничество с оформлением через ИП. Требуется гражданство РФ.\n\n🧩 Требования: Опыт в DevOps от 7 лет и самостоятельном проектировании инфраструктуры; работа с гибридными схемами «закрытый контур + managed cloud», Yandex Cloud, VPC, Compute/GPU, IAM, AI Studio, Astra Linux SE, РЕД ОС или RHEL; Kubernetes, Docker, Vault, Terraform, Terragrunt, Ansible и CI/CD; VictoriaMetrics, VictoriaLogs, ClickHouse, LangFuse, PostgreSQL, Keycloak, Qdrant и Object Storage. Умение обосновывать технические решения через бизнес-задачи, в том числе перед ИБ. Плюсом будут Selectel, опыт в промышленности или развёртывании инфраструктуры для ИИ-сервисов.\n\n💬 Резюме отправлять [handle]\n\n🔮 POSTER — бесплатно постим IT-вакансии",
+        "meta": {}
+      },
+      "raw": {
+        "id": "devops_jobs_vakansii/1343",
+        "date": "2026-12-08T09:05:27.000Z",
+        "text": "📑 Вакансия DevOps-инженер\n\nот 240 000 до 260 000 ₽/мес или 1 500 ₽/час · Удалённо, РФ · Полная занятость\n\n💎 TopSelection ищет DevOps-инженера для проектирования гибридного контура ИИ-сервисов: часть инфраструктуры находится в закрытом контуре предприятия, часть — в managed-облаке. Задачи: развёртывание VictoriaMetrics, VictoriaLogs, Qdrant, ClickHouse и LangFuse, балансировка нагрузки, интеграция Keycloak и Object Storage. Самостоятельная роль без управления командой, долгосрочное сотрудничество с оформлением через ИП. Требуется гражданство РФ.\n\n🧩 Требования: Опыт в DevOps от 7 лет и самостоятельном проектировании инфраструктуры; работа с гибридными схемами «закрытый контур + managed cloud», Yandex Cloud, VPC, Compute/GPU, IAM, AI Studio, Astra Linux SE, РЕД ОС или RHEL; Kubernetes, Docker, Vault, Terraform, Terragrunt, Ansible и CI/CD; VictoriaMetrics, VictoriaLogs, ClickHouse, LangFuse, PostgreSQL, Keycloak, Qdrant и Object Storage. Умение обосновывать технические решения через бизнес-задачи, в том числе перед ИБ. Плюсом будут Selectel, опыт в промышленности или развёртывании инфраструктуры для ИИ-сервисов.\n\n💬 Резюме отправлять [handle]\n\n🔮 POSTER — бесплатно постим IT-вакансии"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "Kubernetes",
+            "Docker",
+            "Terraform",
+            "Ansible",
+            "CI/CD",
+            "ClickHouse",
+            "PostgreSQL",
+            "Linux"
+          ],
+          "preferred": [],
+          "outsideCatalog": [
+            "Yandex Cloud",
+            "VPC",
+            "IAM",
+            "AI Studio",
+            "Astra Linux SE",
+            "РЕД ОС",
+            "RHEL",
+            "Vault",
+            "Terragrunt",
+            "VictoriaMetrics",
+            "VictoriaLogs",
+            "LangFuse",
+            "Keycloak",
+            "Qdrant",
+            "Object Storage",
+            "Selectel"
+          ]
+        },
+        "salary": {
+          "min": 240000,
+          "max": 260000,
+          "currency": "RUB",
+          "period": "monthly"
+        },
+        "level": [],
+        "location": {
+          "kind": "countries",
+          "countries": [
+            "RU"
+          ],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "remote",
+        "city": null
+      },
+      "notes": "salary line mixes a monthly range and an hourly rate («₽/мес или … ₽/час»); rule 7 does not cover different periods, best reading takes the main monthly range 240 000–260 000 RUB monthly. Company TopSelection from body «TopSelection ищет ...» (rule 2); remote and РФ from the salary/format line, «Плюсом будут Selectel» marks only Selectel preferred."
+    },
+    {
+      "id": "telegram-ru-8",
+      "part": "work",
+      "source": "telegram",
+      "url": "https://t.me/devops_jobs_vakansii/1345",
+      "input": {
+        "title": "DevOps Tech Lead / DevOps Team Lead",
+        "company": "Spice IT",
+        "description": "📑 Вакансия DevOps Tech Lead / DevOps Team Lead\n\nУдалённо, вне РФ · Полная занятость\n\n💎 Spice IT ищет DevOps Tech Lead для международного игрока рынка iGaming, более 10 лет разрабатывающего решения для платформ по всему миру. Предстоит проектировать инфраструктуру высоконагруженных и отказоустойчивых систем от Bare Metal до Kubernetes в облаке, формировать дорожную карту миграций, HA, observability и безопасности, отвечать за надёжность и производительность платформы, руководить DevOps-командой, планировать и декомпозировать задачи, взаимодействовать с командами разработки и продакт-менеджерами, управлять техническими инцидентами. Оформление по ИП (B2B) вне РФ. Предусмотрены гибкое начало рабочего дня, 20 дней отпуска, 5 семейных дней, больничные, база знаний, митапы и обучение новым технологиям.\n\n🧩 Требования: от 5 лет опыта Team Lead или Tech Lead в продуктовой компании, опыт управления командой и найма, системное мышление, проактивность и ответственность за результат. Знание Linux, Debian/Ubuntu, Proxmox VE, QEMU/KVM, libvirt, сетей, Routing, VPN, BGP, DNS, балансировки нагрузки, High Availability и Cloudflare. Опыт с Docker, Kubernetes, Helm, ArgoCD, GitLab CI, Terraform, Ansible, Grafana, Prometheus, VictoriaMetrics, Zabbix, ELK, Opsgenie, PostgreSQL, MongoDB, ClickHouse, Redis, Kafka и RabbitMQ. Глубокое понимание GitOps, DevOps и SRE. Плюсом будут AWS или GCP, Python или Golang, опыт создания high-load/HA-продуктов и миграции в Kubernetes или облако.\n\n💬 Резюме отправлять [handle]\n\n🔮 POSTER — бесплатно постим IT-вакансии",
+        "meta": {}
+      },
+      "raw": {
+        "id": "devops_jobs_vakansii/1345",
+        "date": "2026-12-09T09:05:27.000Z",
+        "text": "📑 Вакансия DevOps Tech Lead / DevOps Team Lead\n\nУдалённо, вне РФ · Полная занятость\n\n💎 Spice IT ищет DevOps Tech Lead для международного игрока рынка iGaming, более 10 лет разрабатывающего решения для платформ по всему миру. Предстоит проектировать инфраструктуру высоконагруженных и отказоустойчивых систем от Bare Metal до Kubernetes в облаке, формировать дорожную карту миграций, HA, observability и безопасности, отвечать за надёжность и производительность платформы, руководить DevOps-командой, планировать и декомпозировать задачи, взаимодействовать с командами разработки и продакт-менеджерами, управлять техническими инцидентами. Оформление по ИП (B2B) вне РФ. Предусмотрены гибкое начало рабочего дня, 20 дней отпуска, 5 семейных дней, больничные, база знаний, митапы и обучение новым технологиям.\n\n🧩 Требования: от 5 лет опыта Team Lead или Tech Lead в продуктовой компании, опыт управления командой и найма, системное мышление, проактивность и ответственность за результат. Знание Linux, Debian/Ubuntu, Proxmox VE, QEMU/KVM, libvirt, сетей, Routing, VPN, BGP, DNS, балансировки нагрузки, High Availability и Cloudflare. Опыт с Docker, Kubernetes, Helm, ArgoCD, GitLab CI, Terraform, Ansible, Grafana, Prometheus, VictoriaMetrics, Zabbix, ELK, Opsgenie, PostgreSQL, MongoDB, ClickHouse, Redis, Kafka и RabbitMQ. Глубокое понимание GitOps, DevOps и SRE. Плюсом будут AWS или GCP, Python или Golang, опыт создания high-load/HA-продуктов и миграции в Kubernetes или облако.\n\n💬 Резюме отправлять [handle]\n\n🔮 POSTER — бесплатно постим IT-вакансии"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "Linux",
+            "Docker",
+            "Kubernetes",
+            "Helm",
+            "GitLab CI",
+            "Terraform",
+            "Ansible",
+            "Grafana",
+            "Prometheus",
+            "PostgreSQL",
+            "MongoDB",
+            "ClickHouse",
+            "Redis",
+            "Kafka",
+            "RabbitMQ"
+          ],
+          "preferred": [
+            "AWS",
+            "Google Cloud",
+            "Python",
+            "Go"
+          ],
+          "outsideCatalog": [
+            "Debian",
+            "Ubuntu",
+            "Proxmox VE",
+            "QEMU",
+            "KVM",
+            "libvirt",
+            "VPN",
+            "BGP",
+            "DNS",
+            "Cloudflare",
+            "ArgoCD",
+            "VictoriaMetrics",
+            "Zabbix",
+            "ELK",
+            "Opsgenie"
+          ]
+        },
+        "salary": null,
+        "level": [
+          "Lead"
+        ],
+        "location": {
+          "kind": "countries",
+          "countries": [
+            "AC",
+            "AD",
+            "AE",
+            "AF",
+            "AG",
+            "AI",
+            "AL",
+            "AM",
+            "AO",
+            "AQ",
+            "AR",
+            "AS",
+            "AT",
+            "AU",
+            "AW",
+            "AX",
+            "AZ",
+            "BA",
+            "BB",
+            "BD",
+            "BE",
+            "BF",
+            "BG",
+            "BH",
+            "BI",
+            "BJ",
+            "BL",
+            "BM",
+            "BN",
+            "BO",
+            "BQ",
+            "BR",
+            "BS",
+            "BT",
+            "BV",
+            "BW",
+            "BY",
+            "BZ",
+            "CA",
+            "CC",
+            "CD",
+            "CF",
+            "CG",
+            "CH",
+            "CI",
+            "CK",
+            "CL",
+            "CM",
+            "CN",
+            "CO",
+            "CR",
+            "CU",
+            "CV",
+            "CW",
+            "CX",
+            "CY",
+            "CZ",
+            "DE",
+            "DJ",
+            "DK",
+            "DM",
+            "DO",
+            "DZ",
+            "EC",
+            "EE",
+            "EG",
+            "EH",
+            "ER",
+            "ES",
+            "ET",
+            "FI",
+            "FJ",
+            "FK",
+            "FM",
+            "FO",
+            "FR",
+            "GA",
+            "GB",
+            "GD",
+            "GE",
+            "GF",
+            "GG",
+            "GH",
+            "GI",
+            "GL",
+            "GM",
+            "GN",
+            "GP",
+            "GQ",
+            "GR",
+            "GS",
+            "GT",
+            "GU",
+            "GW",
+            "GY",
+            "HK",
+            "HM",
+            "HN",
+            "HR",
+            "HT",
+            "HU",
+            "ID",
+            "IE",
+            "IL",
+            "IM",
+            "IN",
+            "IO",
+            "IQ",
+            "IR",
+            "IS",
+            "IT",
+            "JE",
+            "JM",
+            "JO",
+            "JP",
+            "KE",
+            "KG",
+            "KH",
+            "KI",
+            "KM",
+            "KN",
+            "KP",
+            "KR",
+            "KW",
+            "KY",
+            "KZ",
+            "LA",
+            "LB",
+            "LC",
+            "LI",
+            "LK",
+            "LR",
+            "LS",
+            "LT",
+            "LU",
+            "LV",
+            "LY",
+            "MA",
+            "MC",
+            "MD",
+            "ME",
+            "MF",
+            "MG",
+            "MH",
+            "MK",
+            "ML",
+            "MM",
+            "MN",
+            "MO",
+            "MP",
+            "MQ",
+            "MR",
+            "MS",
+            "MT",
+            "MU",
+            "MV",
+            "MW",
+            "MX",
+            "MY",
+            "MZ",
+            "NA",
+            "NC",
+            "NE",
+            "NF",
+            "NG",
+            "NI",
+            "NL",
+            "NO",
+            "NP",
+            "NR",
+            "NU",
+            "NZ",
+            "OM",
+            "PA",
+            "PE",
+            "PF",
+            "PG",
+            "PH",
+            "PK",
+            "PL",
+            "PM",
+            "PN",
+            "PR",
+            "PS",
+            "PT",
+            "PW",
+            "PY",
+            "QA",
+            "RE",
+            "RO",
+            "RS",
+            "RW",
+            "SA",
+            "SB",
+            "SC",
+            "SD",
+            "SE",
+            "SG",
+            "SH",
+            "SI",
+            "SJ",
+            "SK",
+            "SL",
+            "SM",
+            "SN",
+            "SO",
+            "SR",
+            "SS",
+            "ST",
+            "SV",
+            "SX",
+            "SY",
+            "SZ",
+            "TA",
+            "TC",
+            "TD",
+            "TF",
+            "TG",
+            "TH",
+            "TJ",
+            "TK",
+            "TL",
+            "TM",
+            "TN",
+            "TO",
+            "TR",
+            "TT",
+            "TV",
+            "TW",
+            "TZ",
+            "UA",
+            "UG",
+            "UM",
+            "US",
+            "UY",
+            "UZ",
+            "VA",
+            "VC",
+            "VE",
+            "VG",
+            "VI",
+            "VN",
+            "VU",
+            "WF",
+            "WS",
+            "XK",
+            "YE",
+            "YT",
+            "ZA",
+            "ZM",
+            "ZW"
+          ],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "remote",
+        "city": null
+      },
+      "notes": "Company Spice IT from body «Spice IT ищет ...» (rule 2); Tech Lead/Team Lead in title gives Lead (rule 3); «Удалённо, вне РФ» gives remote and all countries except RU (rule 6). «Плюсом будут AWS или GCP, Python или Golang» makes all listed skills preferred; remote has no city (rule 5)."
+    },
+    {
+      "id": "telegram-ru-9",
+      "part": "holdout",
+      "source": "telegram",
+      "url": "https://t.me/devops_jobs_vakansii/1348",
+      "input": {
+        "title": "DevOps / SRE-инженер (AWS / Kubernetes)",
+        "company": "АО ТМГТ",
+        "description": "📑 Вакансия DevOps / SRE-инженер (AWS / Kubernetes)\n\nот 300 000 до 380 000 ₽ на руки · Офис или удалённо · Полная занятость\n\n💎 АО ТМГТ в поисках двух DevOps / SRE-инженеров уровня Middle+ / Senior в платформенную команду финтех-продукта. Вы будете развивать общую AWS-платформу для сервисов платежей, счетов, верификации и документов и отвечать за надёжность production: развитие dev- и production-окружений на AWS (EKS, VPC, IAM, RDS PostgreSQL, Amazon MSK), инфраструктура как код на OpenTofu / Terraform и Terragrunt с развёртыванием сервисов через Argo CD, GitOps и Helm, развитие CI/CD на GitHub Actions (сборка образов, ECR, автоматические проверки, выпуск и откат), сопровождение Istio — маршрутизация, mTLS, политики доступа, поддержка Kafka и CDC на Debezium с диагностикой задержек и восстановлением обработки событий, построение наблюдаемости (OpenTelemetry, Prometheus, Grafana, алерты, SLO), управление секретами и доступами (External Secrets, KMS, IRSA, минимальные права, аудит), проверка резервного копирования и аварийного восстановления, разбор инцидентов с закреплением выводов в платформе, а также организация безопасной работы ИИ-агентов с инфраструктурой — отдельные роли, доступ только на чтение для диагностики и журналирование. Работа устроена так: разработка с ИИ-агентами по письменным спецификациям — постановка задачи, реализация, автоматические проверки, выпуск и проверка результата. График 5/2, рабочие часы — 8. Обратите внимание: в отклике просят описать платформу, которую вы сопровождали, личную ответственность и один production-инцидент — как нашли причину, восстановили работу и что изменили после разбора, а также кратко рассказать, как используете ИИ-инструменты.\n\n🧩 Требования: от 3 лет в DevOps / SRE для Middle+ и от 5 лет для Senior с личной ответственностью за production; практический опыт с AWS — EKS, VPC, IAM, RDS, S3, KMS; Kubernetes — развёртывание, диагностика, ресурсы, сети и RBAC; Terraform или OpenTofu с модульной организацией окружений, GitOps и Helm; CI/CD и доступ к облаку через OIDC без долгоживущих ключей; Linux, DNS, TLS, балансировка и маршрутизация; скрипты на Bash и Python или Go; наблюдаемость, диагностика инцидентов и письменные разборы причин; практика работы с ИИ-агентами и критическая проверка их предложений; завершённое высшее образование. Для Senior: опыт проектирования платформы или её значимой части и ответственность за доступность сервисов, работающих с деньгами или персональными данными. Будет плюсом Istio, Kafka, Debezium и MSK Connect в production, опыт в финтехе и регулируемых средах, участие в аудитах, оптимизация стоимости AWS и учения по аварийному восстановлению.\n\n🌐 Откликнуться\n\n🔮 POSTER — бесплатно постим IT-вакансии",
+        "meta": {}
+      },
+      "raw": {
+        "id": "devops_jobs_vakansii/1348",
+        "date": "2026-12-09T16:05:37.000Z",
+        "text": "📑 Вакансия DevOps / SRE-инженер (AWS / Kubernetes)\n\nот 300 000 до 380 000 ₽ на руки · Офис или удалённо · Полная занятость\n\n💎 АО ТМГТ в поисках двух DevOps / SRE-инженеров уровня Middle+ / Senior в платформенную команду финтех-продукта. Вы будете развивать общую AWS-платформу для сервисов платежей, счетов, верификации и документов и отвечать за надёжность production: развитие dev- и production-окружений на AWS (EKS, VPC, IAM, RDS PostgreSQL, Amazon MSK), инфраструктура как код на OpenTofu / Terraform и Terragrunt с развёртыванием сервисов через Argo CD, GitOps и Helm, развитие CI/CD на GitHub Actions (сборка образов, ECR, автоматические проверки, выпуск и откат), сопровождение Istio — маршрутизация, mTLS, политики доступа, поддержка Kafka и CDC на Debezium с диагностикой задержек и восстановлением обработки событий, построение наблюдаемости (OpenTelemetry, Prometheus, Grafana, алерты, SLO), управление секретами и доступами (External Secrets, KMS, IRSA, минимальные права, аудит), проверка резервного копирования и аварийного восстановления, разбор инцидентов с закреплением выводов в платформе, а также организация безопасной работы ИИ-агентов с инфраструктурой — отдельные роли, доступ только на чтение для диагностики и журналирование. Работа устроена так: разработка с ИИ-агентами по письменным спецификациям — постановка задачи, реализация, автоматические проверки, выпуск и проверка результата. График 5/2, рабочие часы — 8. Обратите внимание: в отклике просят описать платформу, которую вы сопровождали, личную ответственность и один production-инцидент — как нашли причину, восстановили работу и что изменили после разбора, а также кратко рассказать, как используете ИИ-инструменты.\n\n🧩 Требования: от 3 лет в DevOps / SRE для Middle+ и от 5 лет для Senior с личной ответственностью за production; практический опыт с AWS — EKS, VPC, IAM, RDS, S3, KMS; Kubernetes — развёртывание, диагностика, ресурсы, сети и RBAC; Terraform или OpenTofu с модульной организацией окружений, GitOps и Helm; CI/CD и доступ к облаку через OIDC без долгоживущих ключей; Linux, DNS, TLS, балансировка и маршрутизация; скрипты на Bash и Python или Go; наблюдаемость, диагностика инцидентов и письменные разборы причин; практика работы с ИИ-агентами и критическая проверка их предложений; завершённое высшее образование. Для Senior: опыт проектирования платформы или её значимой части и ответственность за доступность сервисов, работающих с деньгами или персональными данными. Будет плюсом Istio, Kafka, Debezium и MSK Connect в production, опыт в финтехе и регулируемых средах, участие в аудитах, оптимизация стоимости AWS и учения по аварийному восстановлению.\n\n🌐 Откликнуться\n\n🔮 POSTER — бесплатно постим IT-вакансии"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "AWS",
+            "Kubernetes",
+            "Terraform",
+            "Helm",
+            "CI/CD",
+            "Linux",
+            "Bash",
+            "Python",
+            "Go",
+            "PostgreSQL",
+            "GitHub Actions",
+            "Prometheus",
+            "Grafana"
+          ],
+          "preferred": [
+            "Kafka"
+          ],
+          "outsideCatalog": [
+            "EKS",
+            "VPC",
+            "IAM",
+            "RDS",
+            "S3",
+            "KMS",
+            "OpenTofu",
+            "Terragrunt",
+            "Argo CD",
+            "ECR",
+            "OpenTelemetry",
+            "External Secrets",
+            "IRSA",
+            "OIDC",
+            "DNS",
+            "TLS",
+            "RBAC",
+            "mTLS",
+            "Istio",
+            "Debezium",
+            "MSK Connect"
+          ]
+        },
+        "salary": {
+          "min": 300000,
+          "max": 380000,
+          "currency": "RUB",
+          "period": "monthly"
+        },
+        "level": [
+          "Mid",
+          "Senior"
+        ],
+        "location": {
+          "kind": "unknown",
+          "countries": [],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "remote",
+        "city": null
+      },
+      "notes": "Level from the phrase «уровня Middle+ / Senior» (rule 3a): Mid, Senior. Company АО ТМГТ from body «АО ТМГТ в поисках ...» treated as a variant of X ищет Y; remote wins over «Офис» (rule 4), but no location line names a country or city, so unknown (rule 6); Kafka is under «Будет плюсом», so preferred despite body mention."
+    },
+    {
+      "id": "telegram-ru-10",
+      "part": "work",
+      "source": "telegram",
+      "url": "https://t.me/devops_jobs_vakansii/1354",
+      "input": {
+        "title": "Главный сетевой администратор / старший сетевой инженер (VPN)",
+        "company": "ИП [name]",
+        "description": "📑 Вакансия Главный сетевой администратор / старший сетевой инженер (VPN)\n\nот 200 000 до 400 000 ₽ на руки · Удалённо · Полная занятость\n\n💎 ИП [name] ищет специалиста для развития, масштабирования и обеспечения стабильности инфраструктуры VPN-сервиса с аудиторией более 250 000 активных пользователей в России. Предстоит возглавить направление сетевой инфраструктуры, проектировать отказоустойчивые решения, проводить исследования и нагрузочные тесты, находить причины сбоев и внедрять системные улучшения. Вакансия предполагает высокую техническую самостоятельность и только основную работу — без параллельной занятости и учёбы.\n\n🧩 Требования: Опыт работы с крупными VPN-проектами и проектирования инфраструктуры для сотен тысяч пользователей. Глубокое знание TCP/IP, UDP, DNS, TLS/HTTPS, NAT, маршрутизации, DPI, фильтрации трафика и сетевых ограничений; практический опыт с VPN, туннелированием, Xray, Linux, Dedicated-серверами, VPS/VDS, CDN, дата-центрами и хостинг-провайдерами. Умение создавать масштабируемую отказоустойчивую архитектуру, диагностировать деградацию соединений, проводить эксперименты и нагрузочное тестирование, принимать технические решения и отвечать за них. Важно следить за развитием VPN-индустрии и проверять новые подходы на практике. Опыт колокации собственного оборудования будет преимуществом.\n\n💬 Резюме отправлять [handle]\n\n\n\n> ⚠️ Если работодатель просит войти в их систему через iCloud/Google, прислать код, запустить код/ПО - это мошенники. Обязательно пишите в поддержку.\n\n\n\n🔮 POSTER — бесплатно постим IT-вакансии",
+        "meta": {}
+      },
+      "raw": {
+        "id": "devops_jobs_vakansii/1354",
+        "date": "2026-12-12T09:05:26.000Z",
+        "text": "📑 Вакансия Главный сетевой администратор / старший сетевой инженер (VPN)\n\nот 200 000 до 400 000 ₽ на руки · Удалённо · Полная занятость\n\n💎 ИП [name] ищет специалиста для развития, масштабирования и обеспечения стабильности инфраструктуры VPN-сервиса с аудиторией более 250 000 активных пользователей в России. Предстоит возглавить направление сетевой инфраструктуры, проектировать отказоустойчивые решения, проводить исследования и нагрузочные тесты, находить причины сбоев и внедрять системные улучшения. Вакансия предполагает высокую техническую самостоятельность и только основную работу — без параллельной занятости и учёбы.\n\n🧩 Требования: Опыт работы с крупными VPN-проектами и проектирования инфраструктуры для сотен тысяч пользователей. Глубокое знание TCP/IP, UDP, DNS, TLS/HTTPS, NAT, маршрутизации, DPI, фильтрации трафика и сетевых ограничений; практический опыт с VPN, туннелированием, Xray, Linux, Dedicated-серверами, VPS/VDS, CDN, дата-центрами и хостинг-провайдерами. Умение создавать масштабируемую отказоустойчивую архитектуру, диагностировать деградацию соединений, проводить эксперименты и нагрузочное тестирование, принимать технические решения и отвечать за них. Важно следить за развитием VPN-индустрии и проверять новые подходы на практике. Опыт колокации собственного оборудования будет преимуществом.\n\n💬 Резюме отправлять [handle]\n\n\n\n> ⚠️ Если работодатель просит войти в их систему через iCloud/Google, прислать код, запустить код/ПО - это мошенники. Обязательно пишите в поддержку.\n\n\n\n🔮 POSTER — бесплатно постим IT-вакансии"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "Linux"
+          ],
+          "preferred": [],
+          "outsideCatalog": [
+            "TCP/IP",
+            "UDP",
+            "DNS",
+            "TLS",
+            "HTTPS",
+            "NAT",
+            "DPI",
+            "VPN",
+            "Xray",
+            "VPS/VDS",
+            "CDN"
+          ]
+        },
+        "salary": {
+          "min": 200000,
+          "max": 400000,
+          "currency": "RUB",
+          "period": "monthly"
+        },
+        "level": [
+          "Senior",
+          "Principal"
+        ],
+        "location": {
+          "kind": "unknown",
+          "countries": [],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "remote",
+        "city": null
+      },
+      "notes": "Title has Главный (Principal) and старший (Senior), so both levels (rule 3). Company ИП [name] from body «... ищет специалиста» (rule 2); remote; «в России» is audience context in a body line without label or format word, so location unknown (rule 6); salary 200 000–400 000 RUB monthly; колокация advantage gives no other catalog skill."
+    },
+    {
+      "id": "telegram-ru-11",
+      "part": "work",
+      "source": "telegram",
+      "url": "https://t.me/job_python/8183",
+      "input": {
+        "title": "Старший разработчик python",
+        "company": "РТЛабс",
+        "description": "#senior #гибрид #офис\n\nРТЛабс\nСтарший разработчик python\nОпыт работы: 3–6 лет\nПолная занятость\nГрафик: 5/2\nФормат работы: гибрид или офис (Москва)\n\n☑️ Чем предстоит заниматься\n-Обеспечивать качество (Testing): писать и актуализировать unit- и интеграционные тесты для наших AI-продуктов, повышая общую надежность системы\n-Поддерживать актуальность: регулярно мониторить и обновлять версии библиотек, устранять уязвимости в зависимостях\n-Работать с техдолгом: проводить точечный рефакторинг кода и помогать поддерживать чистоту кодовой базы\n-Помогать команде: забирать на себя понятные рутинные задачи по бэкенду, освобождая старших разработчиков для проектирования архитектуры и R&D\n-Устранять баги: анализировать логи, находить и исправлять дефекты в существующих микросервисах\n-Вести документацию: поддерживать технические описания проектов и API в актуальном состоянии\n\n☑️ Наши пожелания к кандидатам\n-Уверенно владеешь Python и имеешь базовое понимание работы с FastAPI\n-Опыт написания unit-тестов (например, с использованием pytest)\n-Имеешь понимание базовых принципов работы с базами данных и брокерами сообщений (представление о Kafka или OpenSearch будет плюсом)\n-Ответственность, внимательность к деталям и готовность к спокойной, планомерной работе\n-Умение работать с Git и понимание процесса code review\n\nКонтакты: [email]\n\nPython Job в Telegram | в VK | в Max",
+        "meta": {}
+      },
+      "raw": {
+        "id": "job_python/8183",
+        "date": "2026-12-09T15:10:03.000Z",
+        "text": "#senior #гибрид #офис\n\nРТЛабс\nСтарший разработчик python\nОпыт работы: 3–6 лет\nПолная занятость\nГрафик: 5/2\nФормат работы: гибрид или офис (Москва)\n\n☑️ Чем предстоит заниматься\n-Обеспечивать качество (Testing): писать и актуализировать unit- и интеграционные тесты для наших AI-продуктов, повышая общую надежность системы\n-Поддерживать актуальность: регулярно мониторить и обновлять версии библиотек, устранять уязвимости в зависимостях\n-Работать с техдолгом: проводить точечный рефакторинг кода и помогать поддерживать чистоту кодовой базы\n-Помогать команде: забирать на себя понятные рутинные задачи по бэкенду, освобождая старших разработчиков для проектирования архитектуры и R&D\n-Устранять баги: анализировать логи, находить и исправлять дефекты в существующих микросервисах\n-Вести документацию: поддерживать технические описания проектов и API в актуальном состоянии\n\n☑️ Наши пожелания к кандидатам\n-Уверенно владеешь Python и имеешь базовое понимание работы с FastAPI\n-Опыт написания unit-тестов (например, с использованием pytest)\n-Имеешь понимание базовых принципов работы с базами данных и брокерами сообщений (представление о Kafka или OpenSearch будет плюсом)\n-Ответственность, внимательность к деталям и готовность к спокойной, планомерной работе\n-Умение работать с Git и понимание процесса code review\n\nКонтакты: [email]\n\nPython Job в Telegram | в VK | в Max"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "Python",
+            "FastAPI",
+            "pytest",
+            "Git"
+          ],
+          "preferred": [
+            "Kafka"
+          ],
+          "outsideCatalog": [
+            "OpenSearch"
+          ]
+        },
+        "salary": null,
+        "level": [
+          "Senior"
+        ],
+        "location": {
+          "kind": "countries",
+          "countries": [
+            "RU"
+          ],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "hybrid",
+        "city": "Москва"
+      },
+      "notes": "Hashtag-only first line skipped; company РТЛабс and title «Старший разработчик python» follow rule 2 job_python order; «Старший» and hashtag #senior give Senior (rule 3). «Наши пожелания к кандидатам» gives required Python/FastAPI/pytest/Git, while Kafka/OpenSearch are marked «будет плюсом» so preferred; hybrid and city Москва come from «Формат работы» line (rules 4-5)."
+    },
+    {
+      "id": "telegram-ru-12",
+      "part": "holdout",
+      "source": "telegram",
+      "url": "https://t.me/job_python/8190",
+      "input": {
+        "title": "Python-разработчик (Airflow) — стажёр / junior",
+        "company": "SWiP",
+        "description": "#intern #100k #удаленка #гибрид\n\nSWiP\nPython-разработчик (Airflow) — стажёр / junior\nдо 80 000 ₽ за месяц, на руки\nОпыт работы: не требуется\nПолная занятость\nГрафик: 5/2\nФормат работы: удалённо или гибрид\n\n☑️ Чем предстоит заниматься\n-Разработка и доработка Airflow-DAG-ов: логика отбора, параметры, проверки данных\n-Разработка вместе с ИИ-агентами (Claude Code, Codex): постановка задачи, проверка кода, доведение решения до ревью\n-Покрытие кода тестами — нового и уже работающего\n-Проверка изменений на тестовом стенде перед релизом\n-Контроль ежедневных прогонов и алертов, разбор сбоев вместе с наставником\n-Ведение технической документации\n\n☑️ Наши пожелания к кандидатам\n-Python: функции, классы, исключения; умение читать трейсбеки и чужой код\n-Git: ветки, коммиты, merge request, чтение diff\n-Базовое понимание Airflow (DAG, таск, расписание) — достаточно учебного опыта\n-Практика работы с ИИ-ассистентом в коде и привычка проверять его результат\n-Готовность учиться и разбираться в задаче до конца\n-Внимательность к деталям — аккуратная работа с данными, умение замечать неточности и проверять информацию\n-Ответственность за результат — готовность не просто исправлять ошибки, но и находить способы предотвратить их повторение\n-Открытость в коммуникации — не бояться задавать вопросы, признавать, если чего-то не знаешь или не проверил\n-Проактивность и ownership — желание постепенно брать на себя ответственность за свою часть продукта, самостоятельно разбираться в задачах и доводить их до результата\n\n☑️ Будет плюсом\n-SQL (SELECT, JOIN, GROUP BY), pandas\n-pytest\n-Linux CLI, Docker\n-Понимание работы с датами и часовыми поясами\n-Знакомство с gRPC, Kafka\n-Техническое образование (в том числе незаконченное)\n\nКонтакты: [email]\n\nPython Job в Telegram | в VK | в Max",
+        "meta": {}
+      },
+      "raw": {
+        "id": "job_python/8190",
+        "date": "2026-12-12T07:10:10.000Z",
+        "text": "#intern #100k #удаленка #гибрид\n\nSWiP\nPython-разработчик (Airflow) — стажёр / junior\nдо 80 000 ₽ за месяц, на руки\nОпыт работы: не требуется\nПолная занятость\nГрафик: 5/2\nФормат работы: удалённо или гибрид\n\n☑️ Чем предстоит заниматься\n-Разработка и доработка Airflow-DAG-ов: логика отбора, параметры, проверки данных\n-Разработка вместе с ИИ-агентами (Claude Code, Codex): постановка задачи, проверка кода, доведение решения до ревью\n-Покрытие кода тестами — нового и уже работающего\n-Проверка изменений на тестовом стенде перед релизом\n-Контроль ежедневных прогонов и алертов, разбор сбоев вместе с наставником\n-Ведение технической документации\n\n☑️ Наши пожелания к кандидатам\n-Python: функции, классы, исключения; умение читать трейсбеки и чужой код\n-Git: ветки, коммиты, merge request, чтение diff\n-Базовое понимание Airflow (DAG, таск, расписание) — достаточно учебного опыта\n-Практика работы с ИИ-ассистентом в коде и привычка проверять его результат\n-Готовность учиться и разбираться в задаче до конца\n-Внимательность к деталям — аккуратная работа с данными, умение замечать неточности и проверять информацию\n-Ответственность за результат — готовность не просто исправлять ошибки, но и находить способы предотвратить их повторение\n-Открытость в коммуникации — не бояться задавать вопросы, признавать, если чего-то не знаешь или не проверил\n-Проактивность и ownership — желание постепенно брать на себя ответственность за свою часть продукта, самостоятельно разбираться в задачах и доводить их до результата\n\n☑️ Будет плюсом\n-SQL (SELECT, JOIN, GROUP BY), pandas\n-pytest\n-Linux CLI, Docker\n-Понимание работы с датами и часовыми поясами\n-Знакомство с gRPC, Kafka\n-Техническое образование (в том числе незаконченное)\n\nКонтакты: [email]\n\nPython Job в Telegram | в VK | в Max"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "Python",
+            "Git",
+            "Airflow"
+          ],
+          "preferred": [
+            "SQL",
+            "Pandas",
+            "pytest",
+            "Linux",
+            "Docker",
+            "gRPC",
+            "Kafka"
+          ],
+          "outsideCatalog": [
+            "Claude Code",
+            "Codex"
+          ]
+        },
+        "salary": {
+          "min": null,
+          "max": 80000,
+          "currency": "RUB",
+          "period": "monthly"
+        },
+        "level": [
+          "Junior"
+        ],
+        "location": {
+          "kind": "unknown",
+          "countries": [],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "remote",
+        "city": null
+      },
+      "notes": "Job_python order gives company SWiP and title from the next line; «стажёр / junior», #intern give Junior (rule 3); remote wins over гибрид (rule 4). Location lines name no country, so unknown (rule 6); explicit «до 80 000 ₽ за месяц» gives max 80 000 RUB monthly and is used over hashtag #100k; Claude Code and Codex are outsideCatalog."
+    },
+    {
+      "id": "telegram-ru-13",
+      "part": "work",
+      "source": "telegram",
+      "url": "https://t.me/job_python/8193",
+      "input": {
+        "title": "Разработчик IoT-платформы (Python)",
+        "company": "Weiss Group",
+        "description": "#middle #200k #гибрид #офис\n\nWeiss Group\nРазработчик IoT-платформы (Python)\nот 250 000 ₽ за месяц, на руки\nОпыт работы: 3–6 лет\nПолная занятость\nГрафик: 5/2\nФормат работы: гибрид или офис (Екатеринбург)\n\n☑️ Чем предстоит заниматься\n-Разрабатывать и развивать облачную IoT-платформу\n-Проектировать архитектуру и принимать технические решения\n-Разрабатывать серверную и клиентскую части приложения\n-Проектировать и реализовывать интеграции с оборудованием\n-Участвовать в выборе технологий и подходов к реализации продукта\n-Обеспечивать надёжность, производительность и масштабируемость решения\n-Поддерживать и совершенствовать существующие продукты компании\n-Анализировать и устранять технические проблемы\n-Также предстоит участвовать в оценке задач и проводить code review\n-Backend: Python, Rust\n-Frontend: TypeScript, JavaScript\n-Фреймворки: Django, FastAPI, Vue.js\n\n☑️ Наши пожелания к кандидатам\n-Опыт коммерческой разработки от 4 лет\n-Отличное знание Python\n-Опыт разработки с использованием Django или FastAPI\n-Опыт разработки облачных решений или IoT-продуктов\n-Опыт проектирования архитектуры приложений и принятия самостоятельных технических решений\n-Умение писать асинхронный и типизированный код\n-Понимание основных принципов разработки (ООП, SOLID, KISS)\n-Понимание архитектурных подходов (DDD, Onion Architecture, Clean Architecture)\n-Знание основных паттернов проектирования\n-Опыт работы с базами данных\n-Умение тестировать собственный код, анализировать и дорабатывать существующий\n-Опыт администрирования Linux\n-Навыки работы с ИИ-инструментами для разработки (Claude, Codex)\n-Опыт Frontend-разработки или готовность развиваться в этом направлении\n-Опыт коммерческой разработки от 4 лет\n-Отличное знание Python\n-Опыт разработки с использованием Django или FastAPI\n-Опыт разработки облачных решений или IoT-продуктов\n-Опыт проектирования архитектуры приложений и принятия самостоятельных технических решений\n-Умение писать асинхронный и типизированный код\n-Понимание основных принципов разработки (ООП, SOLID, KISS)\n-Понимание архитектурных подходов (DDD, Onion Architecture, Clean Architecture)\n-Знание основных паттернов проектирования\n-Опыт работы с базами данных\n-Умение тестировать собственный код, анализировать и дорабатывать существующий\n-Опыт администрирования Linux\n-Навыки работы с ИИ-инструментами для разработки (Claude, Codex)\n-Опыт Frontend-разработки или готовность развиваться в этом направлении\n\n☑️ Будет плюсом\n-Знание JavaScript, TypeScript, CSS, HTML\n-Опыт работы с Vue.js или другими Frontend-фреймворками\n-Знание Rust\n-Готовы рассматривать сильных Backend-разработчиков, которые хотят развиваться в направлении Fullstack\n\nКонтакты: [email]\n\nPython Job в Telegram | в VK | в Max",
+        "meta": {}
+      },
+      "raw": {
+        "id": "job_python/8193",
+        "date": "2026-12-13T15:10:09.000Z",
+        "text": "#middle #200k #гибрид #офис\n\nWeiss Group\nРазработчик IoT-платформы (Python)\nот 250 000 ₽ за месяц, на руки\nОпыт работы: 3–6 лет\nПолная занятость\nГрафик: 5/2\nФормат работы: гибрид или офис (Екатеринбург)\n\n☑️ Чем предстоит заниматься\n-Разрабатывать и развивать облачную IoT-платформу\n-Проектировать архитектуру и принимать технические решения\n-Разрабатывать серверную и клиентскую части приложения\n-Проектировать и реализовывать интеграции с оборудованием\n-Участвовать в выборе технологий и подходов к реализации продукта\n-Обеспечивать надёжность, производительность и масштабируемость решения\n-Поддерживать и совершенствовать существующие продукты компании\n-Анализировать и устранять технические проблемы\n-Также предстоит участвовать в оценке задач и проводить code review\n-Backend: Python, Rust\n-Frontend: TypeScript, JavaScript\n-Фреймворки: Django, FastAPI, Vue.js\n\n☑️ Наши пожелания к кандидатам\n-Опыт коммерческой разработки от 4 лет\n-Отличное знание Python\n-Опыт разработки с использованием Django или FastAPI\n-Опыт разработки облачных решений или IoT-продуктов\n-Опыт проектирования архитектуры приложений и принятия самостоятельных технических решений\n-Умение писать асинхронный и типизированный код\n-Понимание основных принципов разработки (ООП, SOLID, KISS)\n-Понимание архитектурных подходов (DDD, Onion Architecture, Clean Architecture)\n-Знание основных паттернов проектирования\n-Опыт работы с базами данных\n-Умение тестировать собственный код, анализировать и дорабатывать существующий\n-Опыт администрирования Linux\n-Навыки работы с ИИ-инструментами для разработки (Claude, Codex)\n-Опыт Frontend-разработки или готовность развиваться в этом направлении\n-Опыт коммерческой разработки от 4 лет\n-Отличное знание Python\n-Опыт разработки с использованием Django или FastAPI\n-Опыт разработки облачных решений или IoT-продуктов\n-Опыт проектирования архитектуры приложений и принятия самостоятельных технических решений\n-Умение писать асинхронный и типизированный код\n-Понимание основных принципов разработки (ООП, SOLID, KISS)\n-Понимание архитектурных подходов (DDD, Onion Architecture, Clean Architecture)\n-Знание основных паттернов проектирования\n-Опыт работы с базами данных\n-Умение тестировать собственный код, анализировать и дорабатывать существующий\n-Опыт администрирования Linux\n-Навыки работы с ИИ-инструментами для разработки (Claude, Codex)\n-Опыт Frontend-разработки или готовность развиваться в этом направлении\n\n☑️ Будет плюсом\n-Знание JavaScript, TypeScript, CSS, HTML\n-Опыт работы с Vue.js или другими Frontend-фреймворками\n-Знание Rust\n-Готовы рассматривать сильных Backend-разработчиков, которые хотят развиваться в направлении Fullstack\n\nКонтакты: [email]\n\nPython Job в Telegram | в VK | в Max"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "Python",
+            "Django",
+            "FastAPI",
+            "Linux"
+          ],
+          "preferred": [
+            "TypeScript",
+            "JavaScript",
+            "Vue.js",
+            "CSS",
+            "HTML",
+            "Rust"
+          ],
+          "outsideCatalog": [
+            "Claude",
+            "Codex"
+          ]
+        },
+        "salary": {
+          "min": 250000,
+          "max": null,
+          "currency": "RUB",
+          "period": "monthly"
+        },
+        "level": [
+          "Mid"
+        ],
+        "location": {
+          "kind": "countries",
+          "countries": [
+            "RU"
+          ],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "hybrid",
+        "city": "Екатеринбург"
+      },
+      "notes": "Job_python order gives company Weiss Group and title from the next line; hashtag #middle gives Mid (rule 3); hybrid and city Екатеринбург come from «Формат работы» line (rules 4-5). JS/TS/Vue.js/Rust appear both in the stack list and under «Будет плюсом»; the explicit «Будет плюсом» marker wins, so they are preferred while Python/Django/FastAPI/Linux are required; explicit salary «от 250 000 ₽ за месяц» gives min 250 000, max null and is used over hashtag #200k."
+    },
+    {
+      "id": "telegram-ru-14",
+      "part": "work",
+      "source": "telegram",
+      "url": "https://t.me/jobs_in_it_remoute/39614",
+      "input": {
+        "title": "Architect / CTO",
+        "company": "Ledger Lab",
+        "description": "Новая вакансия\n👇👇👇👇👇\n\nТребуется «Architect / CTO» (Москва, до 400 000 ₽)\n\nКомпания «Ledger Lab» ищет хорошего специалиста на вакансию «Architect / CTO». Москва (Россия). До 400 000 ₽. Полный рабочий день. Требуемые навыки: #Python, #TypeScript.\n\n👉Доступно в источнике\n\nДоступно в источнике\n\n🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻\nНаш бесплатный сайт с вакансиями\n👉👉 Dream offer 👈👈\n🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺",
+        "meta": {}
+      },
+      "raw": {
+        "id": "jobs_in_it_remoute/39614",
+        "date": "2026-12-17T06:50:06.000Z",
+        "text": "Новая вакансия\n👇👇👇👇👇\n\nТребуется «Architect / CTO» (Москва, до 400 000 ₽)\n\nКомпания «Ledger Lab» ищет хорошего специалиста на вакансию «Architect / CTO». Москва (Россия). До 400 000 ₽. Полный рабочий день. Требуемые навыки: #Python, #TypeScript.\n\n👉Доступно в источнике\n\nДоступно в источнике\n\n🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻\nНаш бесплатный сайт с вакансиями\n👉👉 Dream offer 👈👈\n🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "Python",
+            "TypeScript"
+          ],
+          "preferred": [],
+          "outsideCatalog": []
+        },
+        "salary": {
+          "min": null,
+          "max": 400000,
+          "currency": "RUB",
+          "period": "monthly"
+        },
+        "level": [],
+        "location": {
+          "kind": "countries",
+          "countries": [
+            "RU"
+          ],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "unknown",
+        "city": null
+      },
+      "notes": "title line «Требуется «Architect / CTO» (Москва, до 400 000 ₽)» has a parenthetical city before «до» that rule 2 cut list does not remove; best reading is title «Architect / CTO». CTO gives no level (rule 3); company Ledger Lab from body «Компания «Ledger Lab» ищет ...»; no format words gives unknown and city null, location RU from Москва in the title line (rule 6); «до 400 000 ₽» gives max 400 000 RUB monthly."
+    },
+    {
+      "id": "telegram-ru-15",
+      "part": "holdout",
+      "source": "telegram",
+      "url": "https://t.me/jobs_in_it_remoute/39620",
+      "input": {
+        "title": "Fullstack-разработчик",
+        "company": "Мой горящий тур",
+        "description": "Новая вакансия\n👇👇👇👇👇\n\nFullstack-разработчик • 200 000 ₽ на руки\nНовосибирск, офис в центре, 5/2. «Мой горящий тур».\nРазвивать агрегатор туров, подключать API туроператоров и ускорять поиск. Ищем разработчика с опытом 3–6 лет, знанием PHP или Node.js, Vue/Nuxt, SSR и SQL. Оплачиваем Claude Code или Codex.\nРезюме в Telegram — Доступно в источнике\n\n🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻\nНаш бесплатный сайт с вакансиями\n👉👉 Dream offer 👈👈\n🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺",
+        "meta": {}
+      },
+      "raw": {
+        "id": "jobs_in_it_remoute/39620",
+        "date": "2026-12-17T06:50:17.000Z",
+        "text": "Новая вакансия\n👇👇👇👇👇\n\nFullstack-разработчик • 200 000 ₽ на руки\nНовосибирск, офис в центре, 5/2. «Мой горящий тур».\nРазвивать агрегатор туров, подключать API туроператоров и ускорять поиск. Ищем разработчика с опытом 3–6 лет, знанием PHP или Node.js, Vue/Nuxt, SSR и SQL. Оплачиваем Claude Code или Codex.\nРезюме в Telegram — Доступно в источнике\n\n🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻\nНаш бесплатный сайт с вакансиями\n👉👉 Dream offer 👈👈\n🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "PHP",
+            "Node.js",
+            "Vue.js",
+            "Nuxt",
+            "SQL"
+          ],
+          "preferred": [],
+          "outsideCatalog": [
+            "SSR",
+            "Claude Code",
+            "Codex"
+          ]
+        },
+        "salary": {
+          "min": 200000,
+          "max": 200000,
+          "currency": "RUB",
+          "period": "monthly"
+        },
+        "level": [],
+        "location": {
+          "kind": "countries",
+          "countries": [
+            "RU"
+          ],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "office",
+        "city": "Новосибирск"
+      },
+      "notes": "company «Мой горящий тур» is a standalone quoted name in the body, not «Компания:» or X ищет Y; rule 2 has no branch for it, best reading uses it as company. Title cut at « • » gives Fullstack-разработчик; office and city Новосибирск from the line containing «офис» (rules 4-5); PHP or Node.js, Vue/Nuxt, SQL all required; SSR outsideCatalog."
+    },
+    {
+      "id": "telegram-ru-16",
+      "part": "work",
+      "source": "telegram",
+      "url": "https://t.me/jobs_in_it_remoute/39624",
+      "input": {
+        "title": "Аналитик-разработчик 1С (Middle)",
+        "company": "Дриада",
+        "description": "Новая вакансия\n👇👇👇👇👇\n\n🧑🏻‍💻Аналитик-разработчик 1С (Middle), удалённо, «Дриада»\n\nО компании:\n🔸Внедряем 1С:ITILIUM Service Desk.\n\nОбязанности:\n🔸Разбирать задачи с заказчиком и согласовывать критерии приёмки.\n🔸Настраивать каталог услуг, SLA, согласование обращений, учёт оборудования и права доступа.\n🔸Загружать данные, разрабатывать расширения и отчёты, настраивать обмены через API.\n🔸Проверять результат в 1С под рабочими ролями и показывать его заказчику.\n\nТребования:\n🔸Опыт работы с 1С 8.3 от двух лет или сопоставимая практика. Участие во внедрениях.\n🔸Уверенная работа с Конфигуратором, BSL, запросами, управляемыми формами, регистрами и расширениями.\n🔸Понимание HTTP, REST API, JSON и XML.\n🔸Готовность работать с ИИ-агентами, проверять их код и вести базу знаний проекта.\n\nБудет плюсом:\n🔸Опыт с Итилиумом или другими ITSM-системами\n\nУсловия:\n🔸Проект на 4 месяца.\n🔸Полная занятость, 160 часов в месяц.\n\nЗарплата:\n🔸150 000 - 180 000 рублей в месяц на руки при полной занятости\n🔸Если можете работать меньше 8 часов в день, тоже пишите. Укажите, сколько часов в день готовы выделять. Обсудим условия.\n\nКонтакт: откликнуться на вакансию можно с помощью кнопочки ✉️ ниже\n\n#вакансия #разработка #аналитик #1с #удаленка #инхаус #дриада #2026год #51неделя #декабрь\n\n🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻\nНаш бесплатный сайт с вакансиями\n👉👉 Dream offer 👈👈\n🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺",
+        "meta": {}
+      },
+      "raw": {
+        "id": "jobs_in_it_remoute/39624",
+        "date": "2026-12-18T06:50:06.000Z",
+        "text": "Новая вакансия\n👇👇👇👇👇\n\n🧑🏻‍💻Аналитик-разработчик 1С (Middle), удалённо, «Дриада»\n\nО компании:\n🔸Внедряем 1С:ITILIUM Service Desk.\n\nОбязанности:\n🔸Разбирать задачи с заказчиком и согласовывать критерии приёмки.\n🔸Настраивать каталог услуг, SLA, согласование обращений, учёт оборудования и права доступа.\n🔸Загружать данные, разрабатывать расширения и отчёты, настраивать обмены через API.\n🔸Проверять результат в 1С под рабочими ролями и показывать его заказчику.\n\nТребования:\n🔸Опыт работы с 1С 8.3 от двух лет или сопоставимая практика. Участие во внедрениях.\n🔸Уверенная работа с Конфигуратором, BSL, запросами, управляемыми формами, регистрами и расширениями.\n🔸Понимание HTTP, REST API, JSON и XML.\n🔸Готовность работать с ИИ-агентами, проверять их код и вести базу знаний проекта.\n\nБудет плюсом:\n🔸Опыт с Итилиумом или другими ITSM-системами\n\nУсловия:\n🔸Проект на 4 месяца.\n🔸Полная занятость, 160 часов в месяц.\n\nЗарплата:\n🔸150 000 - 180 000 рублей в месяц на руки при полной занятости\n🔸Если можете работать меньше 8 часов в день, тоже пишите. Укажите, сколько часов в день готовы выделять. Обсудим условия.\n\nКонтакт: откликнуться на вакансию можно с помощью кнопочки ✉️ ниже\n\n#вакансия #разработка #аналитик #1с #удаленка #инхаус #дриада #2026год #51неделя #декабрь\n\n🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻\nНаш бесплатный сайт с вакансиями\n👉👉 Dream offer 👈👈\n🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "REST"
+          ],
+          "preferred": [],
+          "outsideCatalog": [
+            "1С",
+            "Конфигуратор",
+            "BSL",
+            "HTTP",
+            "JSON",
+            "XML",
+            "Итилиум"
+          ]
+        },
+        "salary": {
+          "min": 150000,
+          "max": 180000,
+          "currency": "RUB",
+          "period": "monthly"
+        },
+        "level": [
+          "Mid"
+        ],
+        "location": {
+          "kind": "unknown",
+          "countries": [],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "remote",
+        "city": null
+      },
+      "notes": "company «Дриада» appears only after «удалённо» (removed by rule 2 cut «удал») and as hashtag #дриада; rule 2 has no company branch for it, best reading uses «Дриада». «(Middle)» in title gives Mid (rule 3); remote, no country in location lines so unknown (rule 6); salary range 150 000–180 000 RUB monthly; 1С/BSL/HTTP/JSON/XML outsideCatalog, REST required, Итилиум preferred under «Будет плюсом»."
+    },
+    {
+      "id": "telegram-ru-17",
+      "part": "work",
+      "source": "telegram",
+      "url": "https://t.me/jobs_in_it_remoute/39626",
+      "input": {
+        "title": "QA-инженер (автоматизация + ручное тестирование) в научный IT-центр",
+        "company": "Кадровое агентство CareeRoom",
+        "description": "Новая вакансия\n👇👇👇👇👇\n\n#вакансия #QA #middle #senior #onsite #офис #Москва\n\n🔬 QA-инженер (автоматизация + ручное тестирование) в научный IT-центр, Москва\nКадровое агентство CareeRoom ищет QA-инженера (Middle+/Senior) во внутреннюю IT-команду научного центра в области геномики и медицины. Вы будете тестировать веб-системы для сбора и анализа научных данных, а процессы тестирования выстраиваются прямо сейчас.\n\nЧто делать:\n• писать автотесты на Python, Pytest и Playwright;\n• принять существующий автотестовый контур и закрыть непокрытые участки;\n• писать и сопровождать нагрузочные скрипты;\n• ручное тестирование, методики и документация.\n\nЧто нужно:\n• от 4 лет в автоматизации (Python, Pytest, Playwright);\n• базовый опыт нагрузочного тестирования;\n• CI/CD (GitLab), SQL (PostgreSQL), Git, Docker, Linux;\n• знание SQL-инъекций на уровне применения при тестировании;\n• Grafana или Zabbix;\n• высшее образование в IT, математике или инженерной области.\n\nУсловия:\n• от 250 000 ₽ на руки;\n•📍 Москва, метро Щукинская, офис на ИС (гибрид после испытательного срока);\n•оформление по ТК РФ, 5/2, плавающее начало дня;\n•корпоративная поликлиника, парковка, обучение.\n\n⚠️ Только гражданство РФ, будет проверка СБ.\n\n📩 Пишите: Доступно в источнике\n\n🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻\nНаш бесплатный сайт с вакансиями\n👉👉 Dream offer 👈👈\n🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺",
+        "meta": {}
+      },
+      "raw": {
+        "id": "jobs_in_it_remoute/39626",
+        "date": "2026-12-18T06:50:12.000Z",
+        "text": "Новая вакансия\n👇👇👇👇👇\n\n#вакансия #QA #middle #senior #onsite #офис #Москва\n\n🔬 QA-инженер (автоматизация + ручное тестирование) в научный IT-центр, Москва\nКадровое агентство CareeRoom ищет QA-инженера (Middle+/Senior) во внутреннюю IT-команду научного центра в области геномики и медицины. Вы будете тестировать веб-системы для сбора и анализа научных данных, а процессы тестирования выстраиваются прямо сейчас.\n\nЧто делать:\n• писать автотесты на Python, Pytest и Playwright;\n• принять существующий автотестовый контур и закрыть непокрытые участки;\n• писать и сопровождать нагрузочные скрипты;\n• ручное тестирование, методики и документация.\n\nЧто нужно:\n• от 4 лет в автоматизации (Python, Pytest, Playwright);\n• базовый опыт нагрузочного тестирования;\n• CI/CD (GitLab), SQL (PostgreSQL), Git, Docker, Linux;\n• знание SQL-инъекций на уровне применения при тестировании;\n• Grafana или Zabbix;\n• высшее образование в IT, математике или инженерной области.\n\nУсловия:\n• от 250 000 ₽ на руки;\n•📍 Москва, метро Щукинская, офис на ИС (гибрид после испытательного срока);\n•оформление по ТК РФ, 5/2, плавающее начало дня;\n•корпоративная поликлиника, парковка, обучение.\n\n⚠️ Только гражданство РФ, будет проверка СБ.\n\n📩 Пишите: Доступно в источнике\n\n🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻🔻\nНаш бесплатный сайт с вакансиями\n👉👉 Dream offer 👈👈\n🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺🔺"
+      },
+      "expected": {
+        "skills": {
+          "required": [
+            "Python",
+            "pytest",
+            "Playwright",
+            "CI/CD",
+            "SQL",
+            "PostgreSQL",
+            "Git",
+            "Docker",
+            "Linux",
+            "Grafana"
+          ],
+          "preferred": [],
+          "outsideCatalog": [
+            "GitLab",
+            "Zabbix"
+          ]
+        },
+        "salary": {
+          "min": 250000,
+          "max": null,
+          "currency": "RUB",
+          "period": "monthly"
+        },
+        "level": [
+          "Mid",
+          "Senior"
+        ],
+        "location": {
+          "kind": "countries",
+          "countries": [
+            "RU"
+          ],
+          "regions": []
+        },
+        "usOnly": false,
+        "workFormat": "hybrid",
+        "city": "Москва"
+      },
+      "notes": "Hashtag-only line skipped; title keeps «в научный IT-центр, Москва» because rule 2 cuts « в » only before an uppercase letter. #middle #senior give Mid, Senior (rule 3); «гибрид» in the conditions line makes hybrid (rule 4) and city Москва comes from #Москва/location line (rule 5); company from body «Кадровое агентство CareeRoom ищет ...» (rule 2); «от 250 000 ₽» gives min 250 000, max null monthly."
+    }
+  ]
+}
