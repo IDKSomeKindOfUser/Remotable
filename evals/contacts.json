@@ -1,0 +1,182 @@
+[
+  {
+    "id": "wntddev/2562",
+    "text": "Контакт: @profile1_1, job1@example.org\nВакансия опубликована в @profile1_3",
+    "expected": {
+      "email": "job1@example.org",
+      "telegram": "@profile1_1",
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "wntddev/2563",
+    "text": "📌 По любым вопросам @profile2_1\nКонтакт: @profile2_1",
+    "expected": {
+      "email": null,
+      "telegram": "@profile2_1",
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "wntddev/2564",
+    "text": "Контакт: @profile3_1\nВакансия опубликована в @profile3_2",
+    "expected": {
+      "email": null,
+      "telegram": "@profile3_1",
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "wntddev/2571",
+    "text": "Контакт: job4@example.org",
+    "expected": {
+      "email": "job4@example.org",
+      "telegram": null,
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "devops_jobs_vakansii/1341",
+    "text": "🌐 Откликнуться https://example.org/jobs/4",
+    "expected": {
+      "email": null,
+      "telegram": null,
+      "applyUrl": "https://example.org/jobs/4"
+    }
+  },
+  {
+    "id": "devops_jobs_vakansii/1343",
+    "text": "💬 Резюме отправлять @profile6_1",
+    "expected": {
+      "email": null,
+      "telegram": "@profile6_1",
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "devops_jobs_vakansii/1344",
+    "text": "💬 Ищут через пост на LinkedIn\n🔮 POSTER — бесплатно постим IT-вакансии",
+    "expected": {
+      "email": null,
+      "telegram": null,
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "job_python/8182",
+    "text": "Контакты: job8@example.org",
+    "expected": {
+      "email": "job8@example.org",
+      "telegram": null,
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "job_python/8183",
+    "text": "Контакты: job9@example.org",
+    "expected": {
+      "email": "job9@example.org",
+      "telegram": null,
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "job_python/8184",
+    "text": "Контакты: job10@example.org",
+    "expected": {
+      "email": "job10@example.org",
+      "telegram": null,
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "jobs_in_it_remoute/39611",
+    "text": "Apply: Доступно в источнике",
+    "expected": {
+      "email": null,
+      "telegram": null,
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "jobs_in_it_remoute/39612",
+    "text": "APPLY: Доступно в источнике",
+    "expected": {
+      "email": null,
+      "telegram": null,
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "remote_devops_jobs/570",
+    "text": "👉👉 ( Job Description & Apply ) 👈️👈️ https://example.org/jobs/12",
+    "expected": {
+      "email": null,
+      "telegram": null,
+      "applyUrl": "https://example.org/jobs/12"
+    }
+  },
+  {
+    "id": "remote_devops_jobs/571",
+    "text": "👉👉 ( Job Description & Apply ) 👈️👈️ https://example.org/jobs/13",
+    "expected": {
+      "email": null,
+      "telegram": null,
+      "applyUrl": "https://example.org/jobs/13"
+    }
+  },
+  {
+    "id": "Jobs_global_startups/801",
+    "text": "Send your CV https://www.linkedin.com/in/example",
+    "expected": {
+      "email": null,
+      "telegram": null,
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "Jobs_global_startups/802",
+    "text": "Remote, 10-15 hrs per week, long term. Please contact and send your cv to @profile16_1",
+    "expected": {
+      "email": null,
+      "telegram": "@profile16_1",
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "Jobs_global_startups/803",
+    "text": "📩 Interested? Contact me on Telegram: @profile17_1",
+    "expected": {
+      "email": null,
+      "telegram": "@profile17_1",
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "Jobs_global_startups/804",
+    "text": "✅ 30 Paid Days Off per Year https://example.org/jobs/18",
+    "expected": {
+      "email": null,
+      "telegram": null,
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "Jobs_global_startups/815",
+    "text": "👉 Interested? Apply directly via email to job19@example.org",
+    "expected": {
+      "email": "job19@example.org",
+      "telegram": null,
+      "applyUrl": null
+    }
+  },
+  {
+    "id": "Jobs_global_startups/816",
+    "text": "📩 Interested candidates can share their updated resumes at job20@example.org",
+    "expected": {
+      "email": "job20@example.org",
+      "telegram": null,
+      "applyUrl": null
+    }
+  }
+]
