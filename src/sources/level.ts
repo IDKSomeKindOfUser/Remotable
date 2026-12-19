@@ -57,3 +57,57 @@ export function levelsFromTitleOrSource(
   const levels = levelsFromTitle(title);
   return levels.length > 0 ? levels : levelFromName(sourceLevel);
 }
+
+const LEVEL_ORDER = ["Junior", "Mid", "Senior", "Staff", "Principal", "Lead"];
+
+const RU_LEVELS: [level: string, source: string][] = [
+  ["Junior", "джун\\p{L}*|младш\\p{L}*|стаж[её]р\\p{L}*"],
+  ["Mid", "мидл\\p{L}*"],
+  ["Senior", "сеньор\\p{L}*|синьор\\p{L}*|старш\\p{L}*|ведущ\\p{L}*"],
+  ["Principal", "главн\\p{L}*"],
+  ["Lead", "тимлид\\p{L}*|техлид\\p{L}*|руководител\\p{L}*\\s+(?:группы|команды)"],
+];
+
+const RU_LEVEL_PATTERNS: [level: string, pattern: RegExp][] = RU_LEVELS.map(
+  ([level, source]): [string, RegExp] => [
+    level,
+    new RegExp(`(?<![\\p{L}])(?:${source})(?![\\p{L}])`, "iu"),
+  ],
+);
+
+/** Levels named by English or Russian words, hashtags and labels. */
+function levelsFromMarkers(text: string): string[] {
+  const found = new Set(levelsFromTitle(text));
+  for (const [level, pattern] of RU_LEVEL_PATTERNS) {
+    if (pattern.test(text)) found.add(level);
+  }
+  if (/(?<![\p{L}\p{N}])mid(?![\p{L}\p{N}-])/iu.test(text)) found.add("Mid");
+  return LEVEL_ORDER.filter((level) => found.has(level));
+}
+
+/** Seniority of a channel vacancy: title, then hashtags, then a level line or phrase. */
+export function levelsFromPost(title: string, text: string): string[] {
+  const fromTitle = levelsFromMarkers(title);
+  if (fromTitle.length > 0) return fromTitle;
+
+  const fromTags = new Set<string>();
+  for (const match of text.matchAll(/#([\p{L}\p{N}_+]+)/gu)) {
+    for (const level of levelsFromMarkers(match[1] ?? "")) fromTags.add(level);
+  }
+  if (fromTags.size > 0) return LEVEL_ORDER.filter((level) => fromTags.has(level));
+
+  for (const line of text.split("\n")) {
+    const stripped = line
+      .trim()
+      .replace(/^[^\p{L}\p{N}]+/u, "")
+      .trim();
+    const label = /^(?:Уровень|Грейд|Level)\s*:\s*(.+)$/iu.exec(stripped);
+    if (label?.[1]) {
+      const levels = levelsFromMarkers(label[1]);
+      if (levels.length > 0) return levels;
+    }
+  }
+
+  const phrase = /(?<![\p{L}])(?:уровня|уровень)\s+([^.\n;]+)/iu.exec(text);
+  return phrase?.[1] ? levelsFromMarkers(phrase[1]) : [];
+}

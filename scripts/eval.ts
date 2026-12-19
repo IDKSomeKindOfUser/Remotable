@@ -11,10 +11,11 @@ const part: "work" | "holdout" | "all" = args.includes("--all")
   : args.includes("--holdout")
     ? "holdout"
     : "work";
+const ru = args.includes("--ru");
 const check = args.includes("--check");
 
-const records = loadEvalRecords();
-const run: EvalRun = runEval(records, part);
+const records = ru ? loadEvalRecords("evals/jobs-ru.json") : loadEvalRecords();
+const run: EvalRun = runEval(records, part, !ru);
 
 console.log(`Part: ${part} (${run.summary.jobs} jobs)`);
 
@@ -25,10 +26,13 @@ const ratioKeys: (keyof EvalSummary)[] = [
   "salaryExact",
   "levelExact",
   "locationExact",
+  "formatExact",
   "kgExact",
-  "verdictSame",
+  ...(ru ? [] : (["verdictSame"] as const)),
 ];
-const countKeys: (keyof EvalSummary)[] = ["salaryInvented", "kgFalseYes", "verdictFalseMatch"];
+const countKeys: (keyof EvalSummary)[] = ru
+  ? ["salaryInvented", "kgFalseYes"]
+  : ["salaryInvented", "kgFalseYes", "verdictFalseMatch"];
 
 console.table([
   ...ratioKeys.map((key) => ({
@@ -67,7 +71,9 @@ for (const field of fields) {
 }
 
 if (check) {
-  const failures = checkThresholds(run.summary, loadEvalConfig());
+  const config = loadEvalConfig();
+  const thresholds = ru ? (config.ru ?? { min: {}, max: {} }) : config;
+  const failures = checkThresholds(run.summary, thresholds);
   if (failures.length === 0) {
     console.log("\nThresholds: all met");
   } else {
@@ -92,5 +98,10 @@ const payload = {
 const json = `${JSON.stringify(payload, null, 2)}\n`;
 const dir = "evals/results";
 mkdirSync(dir, { recursive: true });
-writeFileSync(join(dir, "latest.json"), json);
-writeFileSync(join(dir, `${stamp}-${part}.json`), json);
+if (ru) {
+  writeFileSync(join(dir, "latest-ru.json"), json);
+  writeFileSync(join(dir, `${stamp}-${part}-ru.json`), json);
+} else {
+  writeFileSync(join(dir, "latest.json"), json);
+  writeFileSync(join(dir, `${stamp}-${part}.json`), json);
+}

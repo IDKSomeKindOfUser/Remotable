@@ -1,3 +1,4 @@
+import { workFormatOf } from "@/jobs/job";
 import { extractSkills } from "@/skills/extract";
 import { parseRaw } from "@/sources/parse-raw";
 import type { EvalRecord, ExpectedLocation } from "./dataset";
@@ -121,8 +122,12 @@ function mismatchesFor(
   return result;
 }
 
-export function runEval(records: EvalRecord[], part: "work" | "holdout" | "all"): EvalRun {
-  return runEvalWith(records, part, (_record, rules) => rules);
+export function runEval(
+  records: EvalRecord[],
+  part: "work" | "holdout" | "all",
+  scoreVerdict = true,
+): EvalRun {
+  return runEvalWith(records, part, (_record, rules) => rules, scoreVerdict);
 }
 
 /** Scores answers from any parser; the rules' own answer is passed in for hybrids. */
@@ -130,6 +135,7 @@ export function runEvalWith(
   records: EvalRecord[],
   part: "work" | "holdout" | "all",
   answerFor: AnswerFor,
+  scoreVerdict = true,
 ): EvalRun {
   const chosen = part === "all" ? records : records.filter((record) => record.part === part);
   const scores: { id: string; score: JobScore }[] = [];
@@ -146,11 +152,13 @@ export function runEvalWith(
       salary: job.salary,
       level: job.seniority,
       location: job.location,
+      workFormat: workFormatOf(job),
+      city: job.city ?? null,
     };
     const given = answerFor(record, rules);
     if (given === null) broken += 1;
     const answer = given ?? EMPTY_ANSWER;
-    const score = scoreJob(record.expected, answer);
+    const score = scoreJob(record.expected, answer, scoreVerdict);
     scores.push({ id: record.id, score });
     mismatches.push(...mismatchesFor(record, record.expected, answer, score));
   }

@@ -62,3 +62,80 @@ export function countriesIn(text: string): string[] {
     ...new Set(PLACES.filter(([pattern]) => pattern.test(text)).flatMap(([, codes]) => codes)),
   ].sort();
 }
+
+/** CIS member states named by СНГ in Russian job posts. */
+export const CIS_COUNTRIES = ["AM", "AZ", "BY", "KG", "KZ", "MD", "RU", "TJ", "UZ"];
+
+function withWordBounds(source: string): RegExp {
+  return new RegExp(`(?<![\\p{L}])(?:${source})(?![\\p{L}])`, "iu");
+}
+
+const RU_COUNTRIES: [code: string, pattern: RegExp][] = [
+  ["RU", withWordBounds("Росси(?:я|и|ю|ей|е)|РФ")],
+  ["BY", withWordBounds("Беларус\\p{L}*|Белорусс\\p{L}*|РБ")],
+  ["KZ", withWordBounds("Казахстан\\p{L}*")],
+  ["KG", withWordBounds("Кыргызстан\\p{L}*|Киргиз\\p{L}*")],
+  ["UZ", withWordBounds("Узбекистан\\p{L}*")],
+  ["AM", withWordBounds("Армени(?:я|и|ю|ей|е)")],
+  ["GE", withWordBounds("Грузи(?:я|и|ю|ей|е)")],
+  ["RS", withWordBounds("Серби(?:я|и|ю|ей|е)")],
+  ["CY", withWordBounds("Кипр\\p{L}*")],
+  ["TR", withWordBounds("Турци(?:я|и|ю|ей|е)")],
+  ["AE", withWordBounds("ОАЭ")],
+  ["PL", withWordBounds("Польш(?:а|и|у|ей|е)")],
+  ["UA", withWordBounds("Украин(?:а|ы|е|у|ой)")],
+];
+
+/** ISO codes of the countries written in Russian in the text. */
+export function russianCountriesIn(text: string): string[] {
+  return [
+    ...new Set(RU_COUNTRIES.filter(([, pattern]) => pattern.test(text)).map(([code]) => code)),
+  ].sort();
+}
+
+export type City = { name: string; country: string };
+
+const CITIES: [name: string, country: string, source: string][] = [
+  ["Москва", "RU", "Москв(?:а|е|ы|у|ой|ою)"],
+  ["Санкт-Петербург", "RU", "(?:Санкт[\\s-]?Петербург\\p{L}*|СПб|Питер\\p{L}*)"],
+  ["Новосибирск", "RU", "Новосибирск\\p{L}*"],
+  ["Екатеринбург", "RU", "Екатеринбург\\p{L}*"],
+  ["Казань", "RU", "Казан(?:ь|и|ью)"],
+  ["Нижний Новгород", "RU", "Нижн(?:ий|его|ем|яя|ей)\\s+Новгород\\p{L}*"],
+  ["Краснодар", "RU", "Краснодар\\p{L}*"],
+  ["Минск", "BY", "Минск\\p{L}*"],
+  ["Бишкек", "KG", "Бишкек\\p{L}*"],
+  ["Ош", "KG", "Ош(?:а|е|у|ем|и)?"],
+  ["Алматы", "KZ", "Алматы|Алма-Ат(?:а|ы|е)"],
+  ["Астана", "KZ", "Астан(?:а|е|ы|у|ой)"],
+  ["Ташкент", "UZ", "Ташкент\\p{L}*"],
+  ["Ереван", "AM", "Ереван\\p{L}*"],
+  ["Тбилиси", "GE", "Тбилиси"],
+  ["Белград", "RS", "Белград\\p{L}*"],
+  ["Лимассол", "CY", "Лимассол\\p{L}*"],
+];
+
+const CITY_PATTERNS = CITIES.map(([name, country, source]) => ({
+  name,
+  country,
+  pattern: withWordBounds(source),
+  full: new RegExp(`^(?:${source})$`, "iu"),
+}));
+
+/** The first city from the Russian city list in the text. */
+export function findCity(text: string): (City & { index: number }) | null {
+  let found: (City & { index: number }) | null = null;
+  for (const city of CITY_PATTERNS) {
+    const match = city.pattern.exec(text);
+    if (match && (found === null || match.index < found.index)) {
+      found = { name: city.name, country: city.country, index: match.index };
+    }
+  }
+  return found;
+}
+
+/** Whether the whole text is one city from the Russian city list. */
+export function isCityName(text: string): boolean {
+  const trimmed = text.trim();
+  return CITY_PATTERNS.some((city) => city.full.test(trimmed));
+}

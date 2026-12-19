@@ -49,6 +49,13 @@ function parseWwr(raw: unknown): Job {
 }
 
 function parseTelegram(raw: unknown): Job | null {
+  if (isRecord(raw)) {
+    const { id, date, text } = raw;
+    if (typeof id !== "string" || typeof date !== "string" || typeof text !== "string") {
+      throw new Error("Telegram post object needs string id, date and text");
+    }
+    return telegram.fromChannelPost({ id, date, text });
+  }
   if (typeof raw !== "string") throw new Error("Telegram item is not a string");
   const [post] = telegram.messages(raw);
   if (!post) throw new Error("Telegram item has no message block");

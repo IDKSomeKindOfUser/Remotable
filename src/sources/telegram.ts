@@ -4,9 +4,10 @@ import { countriesIn } from "@/jobs/places";
 import { salaryFromText } from "@/jobs/salary-text";
 import { isTechTitle } from "@/jobs/tech-title";
 import { htmlToText } from "./html";
-import { levelsFromTitle } from "./level";
+import { levelsFromPost, levelsFromTitle } from "./level";
 import { expiresInWeek, locationFromCountries } from "./shared";
 import type { FetchText } from "./source";
+import { parseChannelPost } from "./telegram-post";
 
 const CHANNELS = ["Remoteit", "remotejobss"] as const;
 
@@ -31,7 +32,7 @@ const NOT_COUNTRY_CODES = new Set([
   "UP",
 ]);
 
-export type Message = { id: string; date: string; text: string; applyUrl: string | null };
+export type Message = { id: string; date: string; text: string; applyUrl?: string | null };
 
 /** Splits a Telegram web-preview page into its message blocks. */
 export function messages(body: string): Message[] {
@@ -110,6 +111,40 @@ export function fromRemotejobss(post: Message): Job | null {
   if (!title || !company || !isTechTitle(title)) return null;
   const description = post.applyUrl ? `${post.text}\nApply: ${post.applyUrl}` : post.text;
   return build(post, title, company, { kind: "unknown" }, description);
+}
+
+/** Currency for a Russian salary without a currency, taken from the vacancy's country. */
+function defaultSalaryCurrency(location: JobLocation): string {
+  if (location.kind !== "countries" || location.countries.length !== 1) return "RUB";
+  const byCountry: Record<string, string> = { KZ: "KZT", KG: "KGS", UZ: "UZS", BY: "BYN" };
+  return byCountry[location.countries[0] ?? ""] ?? "RUB";
+}
+
+/** Parses a channel post written in Russian or English, without the channel's own layout. */
+export function fromChannelPost(post: Message): Job | null {
+  const parts = parseChannelPost(post.text);
+  if (!parts) return null;
+  const publishedAt = new Date(post.date);
+  if (Number.isNaN(publishedAt.getTime())) return null;
+
+  const job: Job = {
+    source: "telegram",
+    externalId: post.id,
+    url: `https://t.me/${post.id}`,
+    title: parts.title,
+    company: parts.company,
+    description: post.text,
+    location: parts.location,
+    seniority: levelsFromPost(parts.title, post.text),
+    salary: salaryFromText(post.text, { defaultCurrency: defaultSalaryCurrency(parts.location) }),
+    publishedAt,
+    expiresAt: expiresInWeek(publishedAt),
+  };
+  if (parts.workFormat !== "remote") job.workFormat = parts.workFormat;
+  if (parts.city !== null && (parts.workFormat === "hybrid" || parts.workFormat === "office")) {
+    job.city = parts.city;
+  }
+  return job;
 }
 
 export async function collectTelegram(fetchText: FetchText): Promise<Job[]> {

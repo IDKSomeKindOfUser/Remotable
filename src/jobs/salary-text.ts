@@ -69,6 +69,13 @@ type PayRange = {
   period: string;
 };
 
+type OpenPayRange = {
+  min: number | null;
+  max: number | null;
+  currency: string;
+  period: string;
+};
+
 function normalize(text: string): string {
   return text
     .replace(/\u00c2/g, "")
@@ -128,7 +135,7 @@ function isRejectedSuffix(text: string, end: number): boolean {
 }
 
 /** Pay range stated in a description, or null when the text names no salary. */
-export function salaryFromText(text: string): Job["salary"] {
+function salaryFromTextEnglish(text: string): Job["salary"] {
   const normalized = normalize(text);
   if (normalized === "") return null;
 
@@ -171,4 +178,159 @@ export function salaryFromText(text: string): Job["salary"] {
     currency: first.currency,
     period: first.period,
   };
+}
+
+const RU_CURRENCY = String.raw`(?<![\p{L}])(?:RUB|USD|EUR|KGS|KZT|UZS|BYN|руб\p{L}*\.?|тенге|сом(?:ов|а)?|сум(?:ов|а)?|евро|доллар(?:ов|а)?|р\.)(?![\p{L}])|₽|\$|€|₸`;
+const RU_MULTIPLIER = String.raw`(?:тыс\p{L}*\.?|т\.?\s*р\.?|[кk])`;
+const RU_NUMBER = String.raw`(?:\d{1,3}(?:[ \u00a0]\d{3})+|\d+)`;
+
+const RU_PAY = new RegExp(
+  String.raw`(?:(?<op>от|до)(?![\p{L}])\s+)?` +
+    String.raw`(?:(?<pre1>${RU_CURRENCY})\s*)?` +
+    String.raw`(?<![\p{L}\p{N}])(?<n1>${RU_NUMBER})(?:\s*(?<mul1>${RU_MULTIPLIER}))?(?![\p{L}\p{N}])` +
+    String.raw`(?:\s*(?<post1>${RU_CURRENCY}))?` +
+    String.raw`(?:\s*(?:[-–—−]|(?<![\p{L}])до(?![\p{L}]))\s*` +
+    String.raw`(?:(?<pre2>${RU_CURRENCY})\s*)?` +
+    String.raw`(?<![\p{L}\p{N}])(?<n2>${RU_NUMBER})(?:\s*(?<mul2>${RU_MULTIPLIER}))?(?![\p{L}\p{N}])` +
+    String.raw`(?:\s*(?<post2>${RU_CURRENCY}))?)?`,
+  "giu",
+);
+
+const RU_PERIODS: [string, RegExp][] = [
+  [
+    "hourly",
+    /в\s+час|за\s+час|\/\s*час|(?<![\p{L}])hourly|per\s+hour|an\s+hour|\/\s*(?:hour|hr)/iu,
+  ],
+  ["daily", /в\s+день|за\s+день|\/\s*день|(?<![\p{L}])daily|per\s+day|a\s+day|\/\s*day/iu],
+  [
+    "weekly",
+    /в\s+неделю|за\s+неделю|\/\s*недел|(?<![\p{L}])weekly|per\s+week|a\s+week|\/\s*(?:week|wk)/iu,
+  ],
+  [
+    "monthly",
+    /в\s+месяц|за\s+месяц|\/\s*мес|(?<![\p{L}])месяц\p{L}*|(?<![\p{L}])monthly|per\s+month|a\s+month|\/\s*(?:month|mo)(?![\p{L}])/iu,
+  ],
+  [
+    "annual",
+    /в\s+год|за\s+год|\/\s*год|(?<![\p{L}])год\p{L}*|(?<![\p{L}])annual|per\s+year|a\s+year|yearly|\/\s*(?:year|yr)/iu,
+  ],
+];
+
+const SALARY_LINE = /^\s*[^\p{L}\p{N}]*\s*(?:Зарплата|ЗП|Оплата|Доход|Вилка)\s*:/iu;
+
+function isRussianPost(text: string): boolean {
+  const letters = text.match(/\p{L}/gu) ?? [];
+  if (letters.length === 0) return false;
+  const cyrillic = text.match(/\p{Script=Cyrillic}/gu) ?? [];
+  return cyrillic.length / letters.length >= 0.3;
+}
+
+function ruCurrency(token: string | undefined): string | undefined {
+  if (!token) return undefined;
+  const value = token.trim().toLowerCase();
+  if (value.includes("₽") || value.includes("руб") || value === "р." || value.includes("rub")) {
+    return "RUB";
+  }
+  if (value.includes("$") || value.includes("usd") || value.startsWith("доллар")) return "USD";
+  if (value.includes("€") || value.includes("eur") || value.startsWith("евро")) return "EUR";
+  if (value.includes("₸") || value.includes("kzt") || value.startsWith("тенге")) return "KZT";
+  if (value.includes("kgs") || value.startsWith("сом")) return "KGS";
+  if (value.includes("uzs") || value.startsWith("сум")) return "UZS";
+  if (value.includes("byn")) return "BYN";
+  return undefined;
+}
+
+function ruNumber(token: string | undefined): number {
+  return Number((token ?? "").replace(/[\s\u00a0]/g, ""));
+}
+
+function ruPeriodOf(text: string): string | undefined {
+  for (const [period, pattern] of RU_PERIODS) {
+    if (pattern.test(text)) return period;
+  }
+  return undefined;
+}
+
+function salaryFromTextRussian(text: string, defaultCurrency: string): Job["salary"] {
+  const items: OpenPayRange[] = [];
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.replace(/#[\p{L}\p{N}_+-]+/gu, (tag) => " ".repeat(tag.length));
+    if (line.trim() === "") continue;
+    const salaryLine = SALARY_LINE.test(line);
+    RU_PAY.lastIndex = 0;
+    const matches = [...line.matchAll(RU_PAY)];
+    for (const [index, match] of matches.entries()) {
+      const groups = match.groups ?? {};
+      const start = match.index ?? 0;
+      const end = start + match[0].length;
+      const currency =
+        ruCurrency(groups.pre1) ??
+        ruCurrency(groups.post1) ??
+        ruCurrency(groups.pre2) ??
+        ruCurrency(groups.post2) ??
+        (salaryLine ? defaultCurrency : undefined);
+      if (!currency) continue;
+
+      const hasMultiplier = Boolean(groups.mul1) || Boolean(groups.mul2);
+      const scale = (token: string | undefined, own: string | undefined): number => {
+        const value = ruNumber(token);
+        const multiply = groups.n2 !== undefined ? hasMultiplier : Boolean(own);
+        return multiply ? value * 1000 : value;
+      };
+      const first = scale(groups.n1, groups.mul1);
+      if (!Number.isFinite(first)) continue;
+
+      let min: number | null;
+      let max: number | null;
+      if (groups.n2 !== undefined) {
+        const second = scale(groups.n2, groups.mul2);
+        if (!Number.isFinite(second)) continue;
+        min = first;
+        max = second;
+      } else if (groups.op === "от") {
+        min = first;
+        max = null;
+      } else if (groups.op === "до") {
+        min = null;
+        max = first;
+      } else {
+        min = first;
+        max = first;
+      }
+
+      const nextStart = matches[index + 1]?.index ?? line.length;
+      const after = line.slice(end, Math.min(nextStart, end + 50));
+      const period = ruPeriodOf(after) ?? "monthly";
+      items.push({ min, max, currency, period });
+    }
+  }
+
+  const first = items[0];
+  if (!first) return null;
+  const selected = items.filter(
+    (item) => item.period === first.period && item.currency === first.currency,
+  );
+  let min: number | null = null;
+  let max: number | null = null;
+  for (const item of selected) {
+    if (item.min !== null) min = min === null ? item.min : Math.min(min, item.min);
+  }
+  for (const item of selected) {
+    if (item.max === null) {
+      max = null;
+      break;
+    }
+    max = max === null ? item.max : Math.max(max, item.max);
+  }
+  if (selected.some((item) => item.min === null)) min = null;
+  if (selected.some((item) => item.max === null)) max = null;
+  return { min, max, currency: first.currency, period: first.period };
+}
+
+export function salaryFromText(
+  text: string,
+  options?: { defaultCurrency?: string },
+): Job["salary"] {
+  if (isRussianPost(text)) return salaryFromTextRussian(text, options?.defaultCurrency ?? "RUB");
+  return salaryFromTextEnglish(text);
 }

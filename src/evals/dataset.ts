@@ -28,6 +28,8 @@ const expectedSchema = z.object({
   level: z.array(z.string()),
   location: locationSchema,
   usOnly: z.boolean(),
+  workFormat: z.enum(["remote", "hybrid", "office", "unknown"]).optional(),
+  city: z.string().nullable().optional(),
 });
 
 const recordSchema = z.object({

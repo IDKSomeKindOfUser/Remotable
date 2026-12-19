@@ -9,36 +9,52 @@ export type RatioMetric =
   | "salaryExact"
   | "levelExact"
   | "locationExact"
+  | "formatExact"
   | "kgExact"
   | "verdictSame";
 
 export type CountMetric = "salaryInvented" | "kgFalseYes" | "verdictFalseMatch";
 
-export type EvalConfig = {
+export type EvalThresholds = {
   min: Partial<Record<RatioMetric, number>>;
   max: Partial<Record<CountMetric, number>>;
 };
 
+export type EvalConfig = EvalThresholds & {
+  ru?: EvalThresholds;
+};
+
+const minSchema = z
+  .object({
+    skillsPrecision: z.number().optional(),
+    skillsRecall: z.number().optional(),
+    skillsFlag: z.number().optional(),
+    salaryExact: z.number().optional(),
+    levelExact: z.number().optional(),
+    locationExact: z.number().optional(),
+    formatExact: z.number().optional(),
+    kgExact: z.number().optional(),
+    verdictSame: z.number().optional(),
+  })
+  .default({});
+
+const maxSchema = z
+  .object({
+    salaryInvented: z.number().optional(),
+    kgFalseYes: z.number().optional(),
+    verdictFalseMatch: z.number().optional(),
+  })
+  .default({});
+
 const configSchema = z.object({
-  min: z
+  min: minSchema,
+  max: maxSchema,
+  ru: z
     .object({
-      skillsPrecision: z.number().optional(),
-      skillsRecall: z.number().optional(),
-      skillsFlag: z.number().optional(),
-      salaryExact: z.number().optional(),
-      levelExact: z.number().optional(),
-      locationExact: z.number().optional(),
-      kgExact: z.number().optional(),
-      verdictSame: z.number().optional(),
+      min: minSchema,
+      max: maxSchema,
     })
-    .default({}),
-  max: z
-    .object({
-      salaryInvented: z.number().optional(),
-      kgFalseYes: z.number().optional(),
-      verdictFalseMatch: z.number().optional(),
-    })
-    .default({}),
+    .optional(),
 });
 
 export function loadEvalConfig(path = "evals/config.json"): EvalConfig {
@@ -46,7 +62,7 @@ export function loadEvalConfig(path = "evals/config.json"): EvalConfig {
   return configSchema.parse(json);
 }
 
-export function checkThresholds(summary: EvalSummary, config: EvalConfig): string[] {
+export function checkThresholds(summary: EvalSummary, config: EvalThresholds): string[] {
   const failures: string[] = [];
   for (const [metric, limit] of Object.entries(config.min)) {
     if (limit === undefined) continue;

@@ -6,6 +6,7 @@
     "salaryExact": 0.97,
     "levelExact": 0.88,
     "locationExact": 0.9,
+    "formatExact": 0.95,
     "kgExact": 0.97,
     "verdictSame": 0.91
   },
@@ -13,5 +14,20 @@
     "salaryInvented": 0,
     "kgFalseYes": 1,
     "verdictFalseMatch": 0
+  },
+  "ru": {
+    "min": {
+      "skillsPrecision": 0.8,
+      "skillsRecall": 0.85,
+      "skillsFlag": 0.7,
+      "salaryExact": 0.9,
+      "levelExact": 0.85,
+      "locationExact": 0.85,
+      "formatExact": 0.9,
+      "kgExact": 0.9
+    },
+    "max": {
+      "salaryInvented": 0
+    }
   }
 }

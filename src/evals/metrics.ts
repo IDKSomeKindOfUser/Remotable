@@ -1,4 +1,4 @@
-import type { Job, JobLocation } from "@/jobs/job";
+import type { Job, JobLocation, WorkFormat } from "@/jobs/job";
 import { countriesIn } from "@/jobs/places";
 import { judgeJob } from "@/jobs/verdict";
 import type { FoundSkill } from "@/skills/extract";
@@ -10,6 +10,8 @@ export type ExpectedAnswer = {
   level: string[];
   location: ExpectedLocation;
   usOnly: boolean;
+  workFormat?: WorkFormat;
+  city?: string | null;
 };
 
 export type ProgramAnswer = {
@@ -17,6 +19,8 @@ export type ProgramAnswer = {
   salary: Job["salary"];
   level: string[];
   location: JobLocation;
+  workFormat?: WorkFormat;
+  city?: string | null;
 };
 
 export type KgAnswer = "yes" | "no" | "unclear";
@@ -34,6 +38,7 @@ export type SkillScore = {
 export type SalaryScore = { exact: boolean; invented: boolean };
 export type LevelScore = { exact: boolean };
 export type LocationScore = { exact: boolean; kgExpected: KgAnswer; kgGot: KgAnswer };
+export type FormatScore = { exact: boolean };
 
 export type VerdictScore = {
   profile: "js" | "python";
@@ -46,6 +51,7 @@ export type JobScore = {
   salary: SalaryScore;
   level: LevelScore;
   location: LocationScore;
+  format: FormatScore;
   verdicts: VerdictScore[];
 };
 
@@ -58,6 +64,7 @@ export type EvalSummary = {
   salaryInvented: number;
   levelExact: number;
   locationExact: number;
+  formatExact: number;
   kgExact: number;
   kgFalseYes: number;
   verdictSame: number;
@@ -194,13 +201,26 @@ function scoreVerdicts(expected: ExpectedAnswer, got: ProgramAnswer): VerdictSco
   });
 }
 
-export function scoreJob(expected: ExpectedAnswer, got: ProgramAnswer): JobScore {
+function scoreFormat(expected: ExpectedAnswer, got: ProgramAnswer): FormatScore {
+  const expectedFormat = expected.workFormat ?? "remote";
+  const expectedCity = expected.city ?? null;
+  const gotFormat = got.workFormat ?? "remote";
+  const gotCity = got.city ?? null;
+  return { exact: expectedFormat === gotFormat && expectedCity === gotCity };
+}
+
+export function scoreJob(
+  expected: ExpectedAnswer,
+  got: ProgramAnswer,
+  scoreVerdict = true,
+): JobScore {
   return {
     skills: scoreSkills(expected.skills, got.skills),
     salary: scoreSalary(expected.salary, got.salary),
     level: { exact: sameSet(expected.level, got.level) },
     location: scoreLocation(expected.location, got.location),
-    verdicts: scoreVerdicts(expected, got),
+    format: scoreFormat(expected, got),
+    verdicts: scoreVerdict ? scoreVerdicts(expected, got) : [],
   };
 }
 
@@ -219,6 +239,7 @@ export function summarize(scores: JobScore[]): EvalSummary {
   let salaryInvented = 0;
   let levelExact = 0;
   let locationExact = 0;
+  let formatExact = 0;
   let kgExact = 0;
   let kgFalseYes = 0;
   let verdictTotal = 0;
@@ -235,6 +256,7 @@ export function summarize(scores: JobScore[]): EvalSummary {
     if (score.salary.invented) salaryInvented += 1;
     if (score.level.exact) levelExact += 1;
     if (score.location.exact) locationExact += 1;
+    if (score.format.exact) formatExact += 1;
     if (score.location.kgExpected === score.location.kgGot) kgExact += 1;
     if (score.location.kgExpected === "no" && score.location.kgGot === "yes") kgFalseYes += 1;
     for (const verdict of score.verdicts) {
@@ -253,6 +275,7 @@ export function summarize(scores: JobScore[]): EvalSummary {
     salaryInvented,
     levelExact: ratio(levelExact, jobs),
     locationExact: ratio(locationExact, jobs),
+    formatExact: ratio(formatExact, jobs),
     kgExact: ratio(kgExact, jobs),
     kgFalseYes,
     verdictSame: ratio(verdictSame, verdictTotal),
