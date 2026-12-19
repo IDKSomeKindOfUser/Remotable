@@ -9,7 +9,20 @@ import { expiresInWeek, locationFromCountries } from "./shared";
 import type { FetchText } from "./source";
 import { parseChannelPost } from "./telegram-post";
 
-const CHANNELS = ["Remoteit", "remotejobss"] as const;
+const EXISTING_CHANNELS = ["Remoteit", "remotejobss"] as const;
+const NEW_CHANNELS = [
+  "wntddev",
+  "jobs_in_it_remoute",
+  "devops_jobs_vakansii",
+  "job_python",
+  "remote_devops_jobs",
+  "Jobs_global_startups",
+] as const;
+
+/** Telegram channels collected by the Telegram source and credited in the page footer. */
+export const TELEGRAM_CHANNELS = [...EXISTING_CHANNELS, ...NEW_CHANNELS] as const;
+
+const MAX_NEW_CHANNEL_POSTS = 20;
 
 /** English words that are also two-letter country codes and never mean a country here. */
 const NOT_COUNTRY_CODES = new Set([
@@ -120,8 +133,23 @@ function defaultSalaryCurrency(location: JobLocation): string {
   return byCountry[location.countries[0] ?? ""] ?? "RUB";
 }
 
+const LINK = /(?:https?:\/\/|www\.|t\.me\/)\S*/giu;
+const VACANCY_LABEL = /(?:^|\n)\s*(?:Title|Position|Вакансия|Vacancy)\s*:/giu;
+const DIGEST_HEADING =
+  /^(?:дайджест|подборка\s+вакансий|вакансии\s+(?:недели|месяца|за\s+\S+)|свежие\s+вакансии|новые\s+вакансии|(?:job|vacancy)\s+digest|weekly\s+(?:jobs?|vacancies|roundup))(?!\p{L})/iu;
+
+/** A link-only post or a digest with several labeled vacancies is not one job. */
+function isSingleVacancyPost(text: string): boolean {
+  const withoutLinks = text.replace(LINK, " ");
+  const heading = withoutLinks.replace(/^[^\p{L}\p{N}]+/u, "");
+  if (!/\p{L}/u.test(heading) || DIGEST_HEADING.test(heading)) return false;
+  const labels = text.match(VACANCY_LABEL)?.length ?? 0;
+  return labels <= 1;
+}
+
 /** Parses a channel post written in Russian or English, without the channel's own layout. */
 export function fromChannelPost(post: Message): Job | null {
+  if (!isSingleVacancyPost(post.text)) return null;
   const parts = parseChannelPost(post.text);
   if (!parts) return null;
   const publishedAt = new Date(post.date);
@@ -149,18 +177,40 @@ export function fromChannelPost(post: Message): Job | null {
 
 export async function collectTelegram(fetchText: FetchText): Promise<Job[]> {
   const jobs: Job[] = [];
-  let messageCount = 0;
-  let datedCount = 0;
-  for (const channel of CHANNELS) {
-    const body = await fetchText(`https://t.me/s/${channel}`);
-    const found = messages(body);
-    messageCount += found.length;
-    datedCount += found.filter((post) => post.date !== "").length;
-    for (const post of found) {
-      const job = channel === "Remoteit" ? fromRemoteit(post) : fromRemotejobss(post);
-      if (job) jobs.push(job);
+  let validPage = false;
+  for (const channel of TELEGRAM_CHANNELS) {
+    let channelJobs: Job[] = [];
+    let channelMessages = 0;
+    try {
+      const body = await fetchText(`https://t.me/s/${channel}`);
+      const found = messages(body);
+      channelMessages = found.length;
+      const dated = found
+        .map((post) => ({ post, timestamp: Date.parse(post.date) }))
+        .filter(({ timestamp }) => Number.isFinite(timestamp));
+      validPage ||= dated.length > 0;
+      if ((NEW_CHANNELS as readonly string[]).includes(channel)) {
+        channelJobs = dated
+          .sort((left, right) => right.timestamp - left.timestamp)
+          .slice(0, MAX_NEW_CHANNEL_POSTS)
+          .map(({ post }) => fromChannelPost(post))
+          .filter((job): job is Job => job !== null);
+      } else {
+        for (const post of found) {
+          const job = channel === "Remoteit" ? fromRemoteit(post) : fromRemotejobss(post);
+          if (job) channelJobs.push(job);
+        }
+      }
+      jobs.push(...channelJobs);
+    } catch (error) {
+      console.error(
+        `Telegram channel ${channel} failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
+    console.info(
+      `Telegram channel ${channel}: ${channelJobs.length} jobs collected from ${channelMessages} messages`,
+    );
   }
-  if (messageCount === 0 || datedCount === 0) throw new Error("Telegram changed its page format");
+  if (!validPage) throw new Error("Telegram changed its page format");
   return jobs;
 }

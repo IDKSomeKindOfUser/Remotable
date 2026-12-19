@@ -12,6 +12,7 @@ import { checkSalary } from "@/jobs/salary-input";
 import type { Verdict } from "@/jobs/verdict";
 import { EMPTY_DETAILS, withGithub } from "@/letters/details";
 import { parseUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
+import { TELEGRAM_CHANNELS } from "@/sources/telegram";
 import { AccountControls } from "./_components/account-controls";
 import { countryName } from "./_components/countries";
 import { FeedFilters } from "./_components/feed-filters";
@@ -40,7 +41,6 @@ const BOARDS = (Object.keys(SOURCE_HOMES) as (keyof typeof SOURCE_HOMES)[]).flat
   const home = SOURCE_HOMES[source];
   return home ? [{ source, home }] : [];
 });
-const TELEGRAM_CHANNELS = ["Remoteit", "remotejobss"];
 const VERDICTS: Verdict[] = ["fit", "maybe", "no"];
 const FORMATS: WorkFormat[] = ["remote", "hybrid", "office"];
 

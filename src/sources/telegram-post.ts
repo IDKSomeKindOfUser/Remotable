@@ -74,9 +74,10 @@ function stripTitlePrefixes(text: string): { text: string; requiresQuotesAreTitl
       changed = true;
       continue;
     }
-    const other = /^(?:Вакансия(?![\p{L}])\s*:?\s*|Looking\s+for\s*:\s*|Position\s*:\s*)/iu.exec(
-      current,
-    );
+    const other =
+      /^(?:Вакансия(?![\p{L}])\s*:?\s*|Looking\s+for\s*:\s*|Position\s*:\s*|Title\s*:\s*)/iu.exec(
+        current,
+      );
     if (other) {
       current = current.slice(other[0].length);
       changed = true;
@@ -258,11 +259,15 @@ export function parseChannelPost(text: string): ChannelPostParts | null {
   const firstLooksTech = isTechTitle(stripLeadingDecoration(first.line.trim()));
   const secondLooksTech =
     second !== undefined && isTechTitle(stripLeadingDecoration(second.line.trim()));
+  const labeledTitle = meaningful.find((entry) =>
+    /^(?:Title|Position)\s*:\s*\S/iu.test(stripLeadingDecoration(entry.line.trim())),
+  );
   const useJobPython = !firstLooksTech && secondLooksTech;
-  const titleEntry = useJobPython && second ? second : first;
-  const jobPythonCompany = useJobPython
-    ? stripLeadingDecoration(first.line.trim()).trim() || null
-    : null;
+  const titleEntry = labeledTitle ?? (useJobPython && second ? second : first);
+  const jobPythonCompany =
+    labeledTitle === undefined && useJobPython
+      ? stripLeadingDecoration(first.line.trim()).trim() || null
+      : null;
 
   const strippedTitle = stripLeadingDecoration(titleEntry.line.trim());
   const prefixed = stripTitlePrefixes(strippedTitle);
