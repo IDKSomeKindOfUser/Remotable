@@ -1,15 +1,17 @@
 import { desc, getTableColumns, lte, sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { jobs } from "@/db/schema";
-import type { Job } from "./job";
+import { type Job, workFormatOf } from "./job";
 
 type JobRow = typeof jobs.$inferSelect;
 
 function toRow(job: Job): typeof jobs.$inferInsert {
-  const { location, salary, logo, ...fields } = job;
+  const { location, salary, logo, workFormat, city, ...fields } = job;
   return {
     ...fields,
     logoUrl: logo || null,
+    workFormat: workFormatOf({ workFormat }),
+    city: city?.trim() ? city : null,
     locationKind: location.kind,
     countries: location.kind === "countries" ? location.countries : [],
     salaryMin: salary?.min ?? null,
@@ -45,6 +47,8 @@ export function toJob(row: JobRow): Job {
     publishedAt: row.publishedAt,
     expiresAt: row.expiresAt,
     ...(row.logoUrl ? { logo: row.logoUrl } : {}),
+    ...(row.workFormat !== "remote" ? { workFormat: row.workFormat } : {}),
+    ...(row.city?.trim() ? { city: row.city } : {}),
   };
 }
 

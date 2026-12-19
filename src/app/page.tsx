@@ -7,6 +7,7 @@ import { sharedDatabase } from "@/db/client";
 import { LANG_COOKIE, type Lang, messages, parseLang } from "@/i18n/messages";
 import { buildFeed } from "@/jobs/feed";
 import { cachedFeedJobs } from "@/jobs/feed-cache";
+import type { WorkFormat } from "@/jobs/job";
 import { checkSalary } from "@/jobs/salary-input";
 import type { Verdict } from "@/jobs/verdict";
 import { EMPTY_DETAILS, withGithub } from "@/letters/details";
@@ -41,6 +42,7 @@ const BOARDS = (Object.keys(SOURCE_HOMES) as (keyof typeof SOURCE_HOMES)[]).flat
 });
 const TELEGRAM_CHANNELS = ["Remoteit", "remotejobss"];
 const VERDICTS: Verdict[] = ["fit", "maybe", "no"];
+const FORMATS: WorkFormat[] = ["remote", "hybrid", "office"];
 
 /** A count that rolls to its new value when the filters change; see .count in globals.css. */
 function Count({ value }: { value: number }) {
@@ -75,6 +77,14 @@ function parseVerdicts(values: string[]): Verdict[] {
   return [...seen];
 }
 
+function parseFormats(values: string[]): WorkFormat[] {
+  const seen = new Set<WorkFormat>();
+  for (const value of values) {
+    if (FORMATS.includes(value as WorkFormat)) seen.add(value as WorkFormat);
+  }
+  return [...seen];
+}
+
 const PAGE_SIZE = 24;
 
 function pageHref(params: Record<string, string | string[] | undefined>, page: number): string {
@@ -98,6 +108,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const query = (first(params.q) ?? "").trim();
   const country = parseCountry(first(params.country), lang);
   const verdicts = parseVerdicts(many(params.verdict));
+  const formats = parseFormats(many(params.format));
   const seniority = [...new Set(many(params.level).filter((level) => level !== ""))];
   const db = await sharedDatabase();
   const settings = accountSettings();
@@ -131,7 +142,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const feed = buildFeed(
     jobs,
     { country, skills },
-    { query, country, verdicts, seniority, sort, minSalary },
+    { query, country, verdicts, formats, seniority, sort, minSalary },
   );
 
   const pages = Math.max(1, Math.ceil(feed.items.length / PAGE_SIZE));
@@ -193,6 +204,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 lang={lang}
                 country={country}
                 verdicts={verdicts}
+                formats={formats}
                 verdictCounts={feed.verdictCounts}
                 levels={feed.seniorities}
                 seniority={seniority}

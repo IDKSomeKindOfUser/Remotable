@@ -2,6 +2,7 @@
 
 import {
   BriefcaseBusiness,
+  Building2,
   Check,
   CircleCheck,
   CircleDashed,
@@ -14,6 +15,7 @@ import {
 import { useState } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
+import { workFormatOf } from "@/jobs/job";
 import type { Verdict } from "@/jobs/verdict";
 import { countryName } from "./countries";
 import {
@@ -23,6 +25,7 @@ import {
   SOURCE_LABELS,
   salaryText,
   toneClass,
+  workFormatText,
 } from "./format";
 
 export const VERDICT_ICONS: Record<Verdict, typeof CircleCheck> = {
@@ -121,6 +124,10 @@ export function JobCard({ item, country, lang, onOpen }: Props) {
           <span className="meta-item">
             <MapPin size={16} strokeWidth={1.75} aria-hidden />
             {locationText(job.location, lang)}
+          </span>
+          <span className="meta-item">
+            <Building2 size={16} strokeWidth={1.75} aria-hidden />
+            {workFormatText(workFormatOf(job), job.city, lang)}
           </span>
           {job.seniority.length > 0 && (
             <span className="meta-item">

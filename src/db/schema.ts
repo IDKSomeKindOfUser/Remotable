@@ -27,6 +27,7 @@ export const sourceEnum = pgEnum("source", [
   "telegram",
 ]);
 export const locationKindEnum = pgEnum("location_kind", ["worldwide", "countries", "unknown"]);
+export const workFormatEnum = pgEnum("work_format", ["remote", "hybrid", "office", "unknown"]);
 
 export const jobs = pgTable(
   "jobs",
@@ -47,6 +48,8 @@ export const jobs = pgTable(
     salaryCurrency: text("salary_currency"),
     salaryPeriod: text("salary_period"),
     logoUrl: text("logo_url"),
+    workFormat: workFormatEnum("work_format").notNull().default("remote"),
+    city: text("city"),
     publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },

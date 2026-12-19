@@ -1,3 +1,10 @@
+export type WorkFormat = "remote" | "hybrid" | "office" | "unknown";
+
+/** A job without a work format is remote. */
+export function workFormatOf(job: Pick<Job, "workFormat">): WorkFormat {
+  return job.workFormat ?? "remote";
+}
+
 export type JobLocation =
   | { kind: "worldwide" }
   /** ISO 3166-1 alpha-2 codes. */
@@ -31,4 +38,7 @@ export type Job = {
   publishedAt: Date;
   expiresAt: Date;
   logo?: string;
+  /** Absent means remote. */
+  workFormat?: Exclude<WorkFormat, "remote">;
+  city?: string;
 };

@@ -1,18 +1,22 @@
 import { SlidersHorizontal } from "lucide-react";
 import type { ReactNode } from "react";
 import { type Lang, messages } from "@/i18n/messages";
+import type { WorkFormat } from "@/jobs/job";
 import type { Verdict } from "@/jobs/verdict";
 import { countryOptions } from "./countries";
+import { workFormatText } from "./format";
 import { SalaryField } from "./salary-field";
 import { SelectBox } from "./select-box";
 import { type SkillsAccount, SkillsEditor } from "./skills-editor";
 
 const VERDICT_OPTIONS: Verdict[] = ["fit", "maybe", "no"];
+const FORMAT_OPTIONS = ["remote", "hybrid", "office"] as const;
 
 type Props = {
   lang: Lang;
   country: string;
   verdicts: Verdict[];
+  formats?: WorkFormat[];
   verdictCounts: Record<Verdict, number>;
   levels: string[];
   seniority: string[];
@@ -31,6 +35,7 @@ export function FeedFilters({
   lang,
   country,
   verdicts,
+  formats = [],
   verdictCounts,
   levels,
   seniority,
@@ -67,6 +72,26 @@ export function FeedFilters({
             ))}
           </SelectBox>
         </div>
+
+        <fieldset className="fgroup">
+          <legend className="flabel">{t.filters.format}</legend>
+          {FORMAT_OPTIONS.map((option) => (
+            <label className="checkrow" key={option}>
+              <span className="check">
+                <input
+                  type="checkbox"
+                  name="format"
+                  value={option}
+                  defaultChecked={formats.includes(option)}
+                />
+                <svg aria-hidden="true" className="check-tick" viewBox="0 0 10.1668 10.1668">
+                  <path pathLength={1} d="M1 5.52L3.92 9.17L9.17 1" />
+                </svg>
+              </span>
+              {workFormatText(option, undefined, lang)}
+            </label>
+          ))}
+        </fieldset>
 
         <fieldset className="fgroup">
           <legend className="flabel">{t.filters.verdict}</legend>

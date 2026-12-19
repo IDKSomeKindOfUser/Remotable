@@ -1,5 +1,5 @@
 import { type Lang, pluralRu } from "@/i18n/messages";
-import type { Job, JobLocation } from "@/jobs/job";
+import type { Job, JobLocation, WorkFormat } from "@/jobs/job";
 import { countryName } from "./countries";
 
 export const SOURCE_LABELS: Record<Job["source"], string> = {
@@ -79,6 +79,33 @@ export function locationText(location: JobLocation, lang: Lang = "en"): string {
     if (code !== undefined) return countryName(code) ?? code;
   }
   return `${location.countries.length} countries`;
+}
+
+const WORK_FORMAT_LABELS: Record<Lang, Record<WorkFormat, string>> = {
+  en: {
+    remote: "Remote",
+    hybrid: "Hybrid",
+    office: "Office",
+    unknown: "Work format not stated",
+  },
+  ru: {
+    remote: "Удалённо",
+    hybrid: "Гибрид",
+    office: "Офис",
+    unknown: "Формат не указан",
+  },
+};
+
+/** "Office · Bishkek" for on-site and hybrid jobs; remote and unknown formats ignore the city. */
+export function workFormatText(
+  format: WorkFormat,
+  city: string | undefined,
+  lang: Lang = "en",
+): string {
+  const label = WORK_FORMAT_LABELS[lang][format];
+  if (format !== "office" && format !== "hybrid") return label;
+  const place = city?.trim() ?? "";
+  return place === "" ? label : `${label} · ${place}`;
 }
 
 function amount(value: number): string {
