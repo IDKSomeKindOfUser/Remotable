@@ -173,6 +173,7 @@ function salaryFromTextEnglish(text: string): Job["salary"] {
     const hasK2 = /[kK]$/.test(groups.n2 ?? "");
     const hasK = hasK1 || hasK2;
     if (!hasK1 && hasK2 && min * 1000 < max) min *= 1000;
+    if (min > max) continue;
     const period = rangePeriod(normalized, start, end, previousEnd, nextStart);
     if (min < 1000 && max < 1000 && !hasK && period === "annual") continue;
 
