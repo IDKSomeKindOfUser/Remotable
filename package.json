@@ -14,6 +14,7 @@
     "format": "biome check --write",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "e2e": "playwright test",
     "collect": "tsx scripts/collect.ts",
     "eval": "tsx scripts/eval.ts",
     "eval:llm": "tsx scripts/eval-llm.ts"
@@ -34,7 +35,9 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.4.2",
+    "@playwright/test": "1.66.0",
     "@tailwindcss/turbopack": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
