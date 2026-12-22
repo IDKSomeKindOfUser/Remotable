@@ -44,13 +44,16 @@ function merge(current: string[], found: string[]): { skills: string[]; added: n
 export type SkillsAccount = {
   resume: string | null;
   details?: LetterProfile;
+  /** Version of the saved profile, used to detect edits from another tab or device. */
+  version?: string | null;
   /** GitHub username the visitor signed in with. */
   login?: string;
   onSave: (profile: {
     skills: string[];
     resume: string | null;
     details?: LetterProfile;
-  }) => Promise<boolean>;
+    version?: string | null;
+  }) => Promise<boolean | "conflict">;
   onDelete: () => Promise<void>;
 };
 
@@ -81,6 +84,8 @@ export function SkillsEditor({
   const [skillShake, setSkillShake] = useState(false);
   const [countChanged, setCountChanged] = useState(false);
   const [status, setStatus] = useState("");
+  const [openedVersion, setOpenedVersion] = useState<string | null | undefined>(undefined);
+  const [conflict, setConflict] = useState(false);
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -150,6 +155,8 @@ export function SkillsEditor({
     setSkillShake(false);
     setCountChanged(false);
     setStatus("");
+    setOpenedVersion(account?.version);
+    setConflict(false);
     setDragging(false);
     const dialog = dialogRef.current;
     if (dialog !== null) {
@@ -217,7 +224,7 @@ export function SkillsEditor({
     }
   };
 
-  const save = async () => {
+  const save = async (overwrite = false) => {
     if (account) {
       setSaving(true);
       const hasDetails =
@@ -226,18 +233,27 @@ export function SkillsEditor({
         fields.about.trim() !== "" ||
         fields.github.trim() !== "" ||
         fields.portfolio.trim() !== "";
+      const version = overwrite ? account.version : openedVersion;
       const saved = await account
         .onSave({
           skills: draft,
           resume: resume.trim() === "" ? null : resume,
           ...(hasDetails ? { details: fields } : {}),
+          ...(version === undefined ? {} : { version }),
         })
         .catch(() => false);
       setSaving(false);
+      if (saved === "conflict") {
+        setConflict(true);
+        setStatus(t.account.conflict);
+        router.refresh();
+        return;
+      }
       if (!saved) {
         setStatus(t.account.saveFailed);
         return;
       }
+      setConflict(false);
       clearDetails();
     } else {
       writeDetails(fields);
@@ -528,7 +544,22 @@ export function SkillsEditor({
         <button className="btn-secondary" type="button" onClick={close}>
           {t.skills.cancel}
         </button>
-        <button className="btn-primary" type="button" disabled={saving} onClick={save}>
+        {conflict && (
+          <button
+            className="btn-secondary"
+            type="button"
+            disabled={saving}
+            onClick={() => void save(true)}
+          >
+            {t.account.overwrite}
+          </button>
+        )}
+        <button
+          className="btn-primary"
+          type="button"
+          disabled={saving}
+          onClick={() => void save(false)}
+        >
           {t.skills.save}
           <span
             key={draft.length}

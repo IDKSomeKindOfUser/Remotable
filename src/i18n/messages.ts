@@ -156,6 +156,9 @@ const en = {
     resumeSaved:
       "Your resume is saved to your account, encrypted. Only you can see it. The skills are found in this browser.",
     saveFailed: "Could not save. Sign in again and retry.",
+    conflict:
+      "Your profile was changed in another tab or on another device. Your edits are still here.",
+    overwrite: "Save my version anyway",
     deleteData: "Delete my data",
     deleteConfirm: "This deletes your account, skills and saved resume. It cannot be undone.",
     deleteYes: "Delete everything",
@@ -306,6 +309,9 @@ const ru: Messages = {
     resumeSaved:
       "Резюме сохраняется в вашем аккаунте в зашифрованном виде. Видите его только вы. Навыки ищутся в этом браузере.",
     saveFailed: "Не удалось сохранить. Войдите заново и повторите.",
+    conflict:
+      "Профиль изменён в другой вкладке или на другом устройстве. Ваши правки остались здесь.",
+    overwrite: "Всё равно сохранить мою версию",
     deleteData: "Удалить мои данные",
     deleteConfirm: "Будут удалены аккаунт, навыки и сохранённое резюме. Отменить нельзя.",
     deleteYes: "Удалить всё",

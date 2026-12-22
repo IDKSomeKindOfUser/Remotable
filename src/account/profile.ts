@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { profiles, users } from "@/db/schema";
 import type { LetterProfile } from "@/letters/template";
@@ -7,6 +7,12 @@ import { decryptText, encryptText } from "./crypto";
 import { validateSession } from "./session";
 
 export type Profile = { skills: string[]; resume: string | null; details?: LetterProfile };
+
+const profileVersion = sql<string>`to_char(${profiles.updatedAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+
+function nextUpdatedAt() {
+  return sql`greatest(clock_timestamp(), ${profiles.updatedAt} + interval '1 microsecond')`;
+}
 
 function readDetails(value: string, key: Buffer): LetterProfile {
   const parsed: unknown = JSON.parse(decryptText(value, key));
@@ -53,7 +59,7 @@ export async function seedSkills(db: Database, userId: number, skills: string[])
     .values({ userId, skills: names })
     .onConflictDoUpdate({
       target: profiles.userId,
-      set: { skills: names, updatedAt: sql`now()` },
+      set: { skills: names, updatedAt: nextUpdatedAt() },
       setWhere: sql`cardinality(${profiles.skills}) = 0`,
     });
 }
@@ -61,15 +67,10 @@ export async function seedSkills(db: Database, userId: number, skills: string[])
 // Every function below takes the session token, never a user id from the request,
 // so a visitor can only reach their own data.
 
-/** The signed-in user's login and profile, or null without a valid session. */
-export async function profileForSession(
-  db: Database,
-  token: string | undefined,
+function profileFromRow(
+  row: { skills: string[]; resume: string | null; details: string | null } | undefined,
   key: Buffer,
-): Promise<{ login: string; profile: Profile } | null> {
-  const session = await validateSession(db, token);
-  if (session === null) return null;
-  const [row] = await db.select().from(profiles).where(eq(profiles.userId, session.userId));
+): Profile {
   const profile: Profile = { skills: row?.skills ?? [], resume: null };
   // A changed RESUME_KEY makes the old fields unreadable. The user stays signed in and
   // sees them empty; the stored data is left as is, so the old key brings it back.
@@ -81,16 +82,55 @@ export async function profileForSession(
     profile.resume = null;
     delete profile.details;
   }
-  return { login: session.login, profile };
+  return profile;
 }
 
-/** Replaces the signed-in user's skills and resume. False without a valid session. */
+/** The signed-in user's login, profile and version, or null without a valid session. */
+export async function accountForSession(
+  db: Database,
+  token: string | undefined,
+  key: Buffer,
+): Promise<{ login: string; profile: Profile; version: string | null } | null> {
+  const session = await validateSession(db, token);
+  if (session === null) return null;
+  const [row] = await db
+    .select({
+      skills: profiles.skills,
+      resume: profiles.resume,
+      details: profiles.details,
+      version: profileVersion,
+    })
+    .from(profiles)
+    .where(eq(profiles.userId, session.userId));
+  return {
+    login: session.login,
+    profile: profileFromRow(row, key),
+    version: row?.version ?? null,
+  };
+}
+
+/** The signed-in user's login and profile, or null without a valid session. */
+export async function profileForSession(
+  db: Database,
+  token: string | undefined,
+  key: Buffer,
+): Promise<{ login: string; profile: Profile } | null> {
+  const account = await accountForSession(db, token, key);
+  if (account === null) return null;
+  return { login: account.login, profile: account.profile };
+}
+
+/**
+ * Replaces the signed-in user's skills and resume. False without a valid session.
+ * With expected, writes only if the stored version matches; null creates only a missing profile.
+ */
 export async function saveProfileForSession(
   db: Database,
   token: string | undefined,
   profile: Profile,
   key: Buffer,
-): Promise<boolean> {
+  expected?: string | null,
+): Promise<boolean | "conflict"> {
   const session = await validateSession(db, token);
   if (session === null) return false;
   const text = profile.resume?.trim() ?? "";
@@ -107,11 +147,30 @@ export async function saveProfileForSession(
       cleaned.portfolio === "";
     values.details = blank ? null : encryptText(JSON.stringify(cleaned), key);
   }
-  await db
-    .insert(profiles)
-    .values({ userId: session.userId, ...values })
-    .onConflictDoUpdate({ target: profiles.userId, set: { ...values, updatedAt: sql`now()` } });
-  return true;
+  if (expected === undefined) {
+    await db
+      .insert(profiles)
+      .values({ userId: session.userId, ...values })
+      .onConflictDoUpdate({
+        target: profiles.userId,
+        set: { ...values, updatedAt: nextUpdatedAt() },
+      });
+    return true;
+  }
+  if (expected === null) {
+    const inserted = await db
+      .insert(profiles)
+      .values({ userId: session.userId, ...values })
+      .onConflictDoNothing({ target: profiles.userId })
+      .returning({ userId: profiles.userId });
+    return inserted.length === 0 ? "conflict" : true;
+  }
+  const [updated] = await db
+    .update(profiles)
+    .set({ ...values, updatedAt: nextUpdatedAt() })
+    .where(and(eq(profiles.userId, session.userId), sql`${profileVersion} = ${expected}`))
+    .returning({ userId: profiles.userId });
+  return updated === undefined ? "conflict" : true;
 }
 
 /** Deletes the signed-in user with all sessions and the profile. False without a valid session. */

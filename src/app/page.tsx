@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { type CSSProperties, Fragment } from "react";
-import { profileForSession } from "@/account/profile";
+import { accountForSession } from "@/account/profile";
 import { SESSION_COOKIE } from "@/account/session";
 import { accountSettings } from "@/account/settings";
 import { sharedDatabase } from "@/db/client";
@@ -113,7 +113,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const db = await sharedDatabase();
   const settings = accountSettings();
   const account = settings
-    ? await profileForSession(db, cookieStore.get(SESSION_COOKIE)?.value, settings.key).catch(
+    ? await accountForSession(db, cookieStore.get(SESSION_COOKIE)?.value, settings.key).catch(
         (error: unknown) => {
           console.error("Could not read the signed-in profile", error);
           return null;
@@ -125,6 +125,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         resume: account.profile.resume,
         details: account.profile.details,
         login: account.login,
+        version: account.version,
         onSave: saveProfileAction,
         onDelete: deleteAccountAction,
       }

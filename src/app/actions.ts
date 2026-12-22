@@ -24,6 +24,7 @@ const profileInput = z.object({
   skills: z.array(z.string().max(80)).max(300),
   resume: z.string().max(100_000).nullable(),
   details: letterDetails.optional(),
+  version: z.string().nullable().optional(),
 });
 
 const jobRefInput = z.object({
@@ -32,12 +33,18 @@ const jobRefInput = z.object({
 });
 
 /** Saves the signed-in user's skills and resume. False when not signed in or the input is wrong. */
-export async function saveProfileAction(input: unknown): Promise<boolean> {
+export async function saveProfileAction(input: unknown): Promise<boolean | "conflict"> {
   const settings = accountSettings();
   const parsed = profileInput.safeParse(input);
   if (settings === null || !parsed.success) return false;
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  return saveProfileForSession(await sharedDatabase(), token, parsed.data, settings.key);
+  return saveProfileForSession(
+    await sharedDatabase(),
+    token,
+    parsed.data,
+    settings.key,
+    parsed.data.version ?? null,
+  );
 }
 
 /** The posting text of one stored job for the cover letter, or null when the request is wrong. */
