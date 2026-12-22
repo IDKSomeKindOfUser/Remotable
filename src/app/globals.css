@@ -1175,9 +1175,17 @@ select.select:focus-visible,
 
 .skills-dialog-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 16px;
+}
+
+/* A long label wraps on a narrow phone instead of leaving the dialog. */
+.skills-dialog-foot > .btn-secondary {
+  height: auto;
+  min-height: 38px;
+  white-space: normal;
 }
 
 .skills-count {
