@@ -54,6 +54,12 @@ const RANGE = new RegExp(
     `(?<pre2>${PREFIX})?\\s*(?<n2>${AMOUNT})(?<post2>\\s*${POSTFIX})?`,
   "gdi",
 );
+const ONE_SIDED = new RegExp(
+  `(?<op>\\b(?:from|up\\s+to)\\s+)?(?<pre>${PREFIX})?\\s*(?<n>${AMOUNT})\\s*(?<plus>\\+)?(?<post>\\s*${POSTFIX})?`,
+  "gdi",
+);
+const PAY_LABEL =
+  /\b(?:salar(?:y|ies)|pay|compensation|wages?|rate|income|earnings?|ote)\b(?:\s+(?:range|is))?\s*[:=-]?\s*$/i;
 
 const PERIODS: [string, RegExp][] = [
   ["hourly", /\b(?:per\s+hour|an\s+hour|hourly)\b|\/\s*(?:hour|hr)\b/i],
@@ -61,13 +67,6 @@ const PERIODS: [string, RegExp][] = [
   ["weekly", /\b(?:per\s+week|a\s+week|weekly)\b|\/\s*(?:week|wk)\b/i],
   ["monthly", /\b(?:per\s+month|a\s+month|monthly)\b|\/\s*(?:month|mo)\b/i],
 ];
-
-type PayRange = {
-  min: number;
-  max: number;
-  currency: string;
-  period: string;
-};
 
 type OpenPayRange = {
   min: number | null;
@@ -140,7 +139,7 @@ function salaryFromTextEnglish(text: string): Job["salary"] {
   if (normalized === "") return null;
 
   const matches = [...normalized.matchAll(RANGE)];
-  const ranges: PayRange[] = [];
+  const found: { start: number; item: OpenPayRange }[] = [];
   for (const [index, match] of matches.entries()) {
     const groups = match.groups ?? {};
     const start = match.index ?? 0;
@@ -149,7 +148,7 @@ function salaryFromTextEnglish(text: string): Job["salary"] {
 
     const currency = currencyOf(groups);
     if (!currency) continue;
-    const min = amountOf(groups.n1);
+    let min = amountOf(groups.n1);
     const max = amountOf(groups.n2);
     if (min === undefined || max === undefined) continue;
 
@@ -157,27 +156,79 @@ function salaryFromTextEnglish(text: string): Job["salary"] {
     const next = matches[index + 1];
     const previousEnd = previous ? (previous.index ?? 0) + previous[0].length : 0;
     const nextStart = next?.index ?? normalized.length;
-    const hasK = /[kK]$/.test(groups.n1 ?? "") || /[kK]$/.test(groups.n2 ?? "");
+    const hasK1 = /[kK]$/.test(groups.n1 ?? "");
+    const hasK2 = /[kK]$/.test(groups.n2 ?? "");
+    const hasK = hasK1 || hasK2;
+    if (!hasK1 && hasK2 && min * 1000 < max) min *= 1000;
     const period = rangePeriod(normalized, start, end, previousEnd, nextStart);
     if (min < 1000 && max < 1000 && !hasK && period === "annual") continue;
 
-    ranges.push({ min, max, currency, period });
+    found.push({ start, item: { min, max, currency, period } });
   }
 
-  const first = ranges[0];
-  if (!first) return null;
-  if (ranges.length === 1) return first;
+  const rangeSpans = matches.map((match) => {
+    const start = match.index ?? 0;
+    return [start, start + match[0].length] as const;
+  });
+  const singles = found.length === 0 ? [...normalized.matchAll(ONE_SIDED)] : [];
+  for (const [index, match] of singles.entries()) {
+    const groups = match.groups ?? {};
+    const start = match.index ?? 0;
+    const end = start + match[0].length;
+    const op = groups.op ?? "";
+    const upTo = /^up/i.test(op);
+    if (!op && !groups.plus) continue;
+    if (rangeSpans.some(([from, to]) => start < to && end > from)) continue;
+    if (isRejectedSuffix(normalized, end)) continue;
 
-  const shared = ranges.every(
-    (range) => range.currency === first.currency && range.period === first.period,
+    const currency = currencyOf({ pre1: groups.pre, post1: groups.post });
+    if (!currency) continue;
+    const amount = amountOf(groups.n);
+    if (amount === undefined) continue;
+    const before = normalized.slice(Math.max(0, start - 60), start);
+    if (!PAY_LABEL.test(before)) continue;
+
+    const previous = singles[index - 1];
+    const next = singles[index + 1];
+    const previousEnd = previous ? (previous.index ?? 0) + previous[0].length : 0;
+    const nextStart = next?.index ?? normalized.length;
+    const hasK = /[kK]$/.test(groups.n ?? "");
+    const period = rangePeriod(normalized, start, end, previousEnd, nextStart);
+    if (amount < 1000 && !hasK && period === "annual") continue;
+
+    const item: OpenPayRange = upTo
+      ? { min: null, max: amount, currency, period }
+      : { min: amount, max: null, currency, period };
+    found.push({ start, item });
+  }
+
+  found.sort((left, right) => left.start - right.start);
+  const items = found.map((entry) => entry.item);
+  const first = items[0];
+  if (!first) return null;
+  if (items.length === 1) return first;
+
+  const shared = items.every(
+    (item) => item.currency === first.currency && item.period === first.period,
   );
   if (!shared) return first;
-  return {
-    min: Math.min(...ranges.map((range) => range.min)),
-    max: Math.max(...ranges.map((range) => range.max)),
-    currency: first.currency,
-    period: first.period,
-  };
+  let min: number | null = null;
+  let max: number | null = null;
+  for (const item of items) {
+    if (item.min === null) {
+      min = null;
+      break;
+    }
+    min = min === null ? item.min : Math.min(min, item.min);
+  }
+  for (const item of items) {
+    if (item.max === null) {
+      max = null;
+      break;
+    }
+    max = max === null ? item.max : Math.max(max, item.max);
+  }
+  return { min, max, currency: first.currency, period: first.period };
 }
 
 const RU_CURRENCY = String.raw`(?<![\p{L}])(?:RUB|USD|EUR|KGS|KZT|UZS|BYN|руб\p{L}*\.?|тенге|сом(?:ов|а)?|сум(?:ов|а)?|евро|доллар(?:ов|а)?|р\.)(?![\p{L}])|₽|\$|€|₸`;
