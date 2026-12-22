@@ -10,10 +10,33 @@ const LEVELS: [level: string, pattern: RegExp][] = [
   ["Lead", /\b(?:lead(?![\s-]+gen(?:erat\w*)?\b)|team lead|tech lead)\b/i],
 ];
 
+const LEVEL_ORDER = ["Junior", "Mid", "Senior", "Staff", "Principal", "Lead"];
+
+const RU_LEVELS: [level: string, source: string][] = [
+  ["Junior", "джун\\p{L}*|младш\\p{L}*|стаж[её]р\\p{L}*"],
+  ["Mid", "мидл\\p{L}*"],
+  ["Senior", "сеньор\\p{L}*|синьор\\p{L}*|старш\\p{L}*|ведущ\\p{L}*"],
+  ["Principal", "главн\\p{L}*"],
+  ["Lead", "тимлид\\p{L}*|техлид\\p{L}*|руководител\\p{L}*\\s+(?:группы|команды)"],
+];
+
+const RU_LEVEL_PATTERNS: [level: string, pattern: RegExp][] = RU_LEVELS.map(
+  ([level, source]): [string, RegExp] => [
+    level,
+    new RegExp(`(?<![\\p{L}])(?:${source})(?![\\p{L}])`, "iu"),
+  ],
+);
+
 /** Seniority levels named in a job title, for sources that do not give them. */
 export function levelsFromTitle(title: string): string[] {
-  const levels = LEVELS.filter(([, pattern]) => pattern.test(title)).map(([level]) => level);
-  return /\bsenior\s+staff\b/i.test(title) ? levels.filter((level) => level !== "Senior") : levels;
+  const found = new Set(
+    LEVELS.filter(([, pattern]) => pattern.test(title)).map(([level]) => level),
+  );
+  if (/\bsenior\s+staff\b/i.test(title)) found.delete("Senior");
+  for (const [level, pattern] of RU_LEVEL_PATTERNS) {
+    if (pattern.test(title)) found.add(level);
+  }
+  return LEVEL_ORDER.filter((level) => found.has(level));
 }
 
 const SOURCE_LEVELS: Record<string, string> = {
@@ -61,29 +84,9 @@ export function levelsFromTitleOrSource(
   return levels.length > 0 ? levels : levelFromName(sourceLevel);
 }
 
-const LEVEL_ORDER = ["Junior", "Mid", "Senior", "Staff", "Principal", "Lead"];
-
-const RU_LEVELS: [level: string, source: string][] = [
-  ["Junior", "джун\\p{L}*|младш\\p{L}*|стаж[её]р\\p{L}*"],
-  ["Mid", "мидл\\p{L}*"],
-  ["Senior", "сеньор\\p{L}*|синьор\\p{L}*|старш\\p{L}*|ведущ\\p{L}*"],
-  ["Principal", "главн\\p{L}*"],
-  ["Lead", "тимлид\\p{L}*|техлид\\p{L}*|руководител\\p{L}*\\s+(?:группы|команды)"],
-];
-
-const RU_LEVEL_PATTERNS: [level: string, pattern: RegExp][] = RU_LEVELS.map(
-  ([level, source]): [string, RegExp] => [
-    level,
-    new RegExp(`(?<![\\p{L}])(?:${source})(?![\\p{L}])`, "iu"),
-  ],
-);
-
 /** Levels named by English or Russian words, hashtags and labels. */
 function levelsFromMarkers(text: string): string[] {
   const found = new Set(levelsFromTitle(text));
-  for (const [level, pattern] of RU_LEVEL_PATTERNS) {
-    if (pattern.test(text)) found.add(level);
-  }
   if (/(?<![\p{L}\p{N}])mid(?![\p{L}\p{N}-])/iu.test(text)) found.add("Mid");
   return LEVEL_ORDER.filter((level) => found.has(level));
 }
