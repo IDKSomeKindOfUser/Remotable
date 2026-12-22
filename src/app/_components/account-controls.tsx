@@ -1,6 +1,5 @@
-import { LogIn } from "lucide-react";
 import { type Lang, messages } from "@/i18n/messages";
-import { Tooltip } from "./tooltip";
+import { AccountSignIn } from "./account-sign-in";
 
 /** Header part: a GitHub sign-in link, or the login with a sign-out button. Empty until set up. */
 export function AccountControls({
@@ -15,17 +14,8 @@ export function AccountControls({
   signOut: () => Promise<void>;
 }) {
   if (!enabled) return null;
+  if (login === null) return <AccountSignIn lang={lang} />;
   const t = messages(lang);
-  if (login === null) {
-    return (
-      <Tooltip label={t.account.signInTitle} className="account-tip">
-        <a className="account-signin" href="/auth/github">
-          <LogIn size={16} strokeWidth={1.75} aria-hidden />
-          {t.account.signIn}
-        </a>
-      </Tooltip>
-    );
-  }
   return (
     <form className="account" action={signOut}>
       <span className="account-login">{login}</span>
