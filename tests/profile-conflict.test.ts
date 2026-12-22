@@ -191,13 +191,23 @@ describe("profile version", () => {
 
 describe("saveProfileAction version", () => {
   it.each([
-    ["missing", draft],
-    ["undefined", { ...draft, version: undefined }],
     ["number", { ...draft, version: 5 }],
     ["object", { ...draft, version: {} }],
   ])("rejects a %s version before writing", async (_label, payload) => {
     expect(await saveProfileAction(payload)).toBe(false);
     expect(await db.select().from(profiles)).toHaveLength(0);
+  });
+
+  it.each([
+    ["missing", draft],
+    ["undefined", { ...draft, version: undefined }],
+  ])("lets a %s version create a profile but never replace one", async (_label, payload) => {
+    expect(await saveProfileAction(payload)).toBe(true);
+    await save(db, token, original, key);
+    const before = await db.select().from(profiles);
+
+    expect(await saveProfileAction(payload)).toBe("conflict");
+    expect(await db.select().from(profiles)).toEqual(before);
   });
 
   it("uses null for creation and preserves the stored row when it already exists", async () => {
