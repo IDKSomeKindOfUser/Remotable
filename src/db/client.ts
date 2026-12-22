@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
@@ -19,8 +20,18 @@ export function isServerAddress(target: string): boolean {
   return /^postgres(ql)?:\/\//.test(target);
 }
 
-/** Opens a local database and brings its tables up to date. Without a folder it lives in memory. */
-export async function openDatabase(folder = "memory://") {
+const MEMORY = "memory://";
+
+/**
+ * Opens a local database and brings its tables up to date. Without a folder it lives in memory.
+ * Tests put a migrated empty database into MEMORY_DB_SNAPSHOT, so the migrations are not repeated.
+ */
+export async function openDatabase(folder = MEMORY) {
+  const snapshot = process.env.MEMORY_DB_SNAPSHOT;
+  if (folder === MEMORY && snapshot) {
+    const loadDataDir = new Blob([await readFile(snapshot)]);
+    return drizzlePglite({ connection: { dataDir: MEMORY, loadDataDir }, schema });
+  }
   const db = drizzlePglite(folder, { schema });
   await migratePglite(db, { migrationsFolder: "drizzle" });
   return db;
