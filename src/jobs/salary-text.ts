@@ -40,13 +40,19 @@ const CURRENCY_SIGNS: Record<string, string> = {
   "₺": "TRY",
 };
 
+const SIGN_PREFIXES: Record<string, string> = {
+  A$: "AUD",
+};
 const CODE = `(?:${CURRENCY_CODES.join("|")})`;
 const SIGN = `[${Object.keys(CURRENCY_SIGNS).join("")}]`;
+const SIGN_PREFIX = Object.keys(SIGN_PREFIXES)
+  .map((sign) => `\\b${sign.replace("$", "\\$")}`)
+  .join("|");
 // A sign may stand alone or follow its code ("CAD $65,600"); a code may stand alone.
-const PREFIX = `(?:(?:\\b${CODE}\\b\\s*)?${SIGN}|\\b${CODE}\\b)`;
-const POSTFIX = `\\b${CODE}\\b`;
+const PREFIX = `(?:${SIGN_PREFIX}|(?:\\b${CODE}\\b\\s*)?${SIGN}|\\b${CODE}\\b)`;
+const POSTFIX = `(?:\\b${CODE}\\b|${SIGN})`;
 const AMOUNT =
-  "(?<![\\p{L}\\d.,])(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?(?:[kK](?![\\p{L}]))?(?![\\p{L}\\d]|[.,]\\d)";
+  "(?<![\\p{L}\\d.,])(?:\\d{1,3}(?:,\\d{3})+|\\d{1,3}(?:\\.\\d{3})+|\\d{1,3}(?:['’]\\d{3})+|\\d+)(?:\\.\\d+)?(?:[kK](?![\\p{L}]))?(?![\\p{L}\\d]|[.,]\\d)";
 const SEPARATOR = "(?:-|–|—|−|\\bto\\b|\\band\\b)";
 
 const RANGE = new RegExp(
@@ -93,8 +99,11 @@ function currencyOf(groups: Record<string, string | undefined>): string | undefi
     const code = codeIn(value);
     if (code) return code;
   }
-  for (const value of [groups.pre1, groups.pre2]) {
+  for (const value of [groups.pre1, groups.post1, groups.pre2, groups.post2]) {
     if (!value) continue;
+    for (const [sign, code] of Object.entries(SIGN_PREFIXES)) {
+      if (value.includes(sign)) return code;
+    }
     for (const [sign, code] of Object.entries(CURRENCY_SIGNS)) {
       if (value.includes(sign)) return code;
     }
@@ -105,7 +114,11 @@ function currencyOf(groups: Record<string, string | undefined>): string | undefi
 function amountOf(token: string | undefined): number | undefined {
   if (!token) return undefined;
   const hasK = /[kK]$/.test(token);
-  const number = Number(token.replace(/,/g, "").replace(/[kK]$/, ""));
+  let value = token.replace(/[kK]$/, "");
+  if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(value)) value = value.replace(/,/g, "");
+  else if (/^\d{1,3}(?:\.\d{3})+$/.test(value)) value = value.replace(/\./g, "");
+  else if (/^\d{1,3}(?:['’]\d{3})+$/.test(value)) value = value.replace(/['’]/g, "");
+  const number = Number(value);
   if (!Number.isFinite(number)) return undefined;
   return hasK ? number * 1000 : number;
 }
