@@ -55,7 +55,7 @@ export function LangToggle({ lang }: { lang: Lang }) {
         type="button"
         className="lang-toggle"
         onClick={toggle}
-        aria-label={t.lang.label}
+        aria-label={`${t.lang.label}: ${next.toUpperCase()}`}
         aria-busy={pending || undefined}
       >
         {next.toUpperCase()}

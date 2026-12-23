@@ -88,26 +88,20 @@ test("the chosen language survives a reload", async ({ page }) => {
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-/** Defects found when the scenario was written. Fix one, then delete it here; never add to the list. */
-const KNOWN = {
-  page: ["label-content-name-mismatch", "target-size"],
-  drawer: { light: ["color-contrast"], dark: [] },
-};
-
 async function violations(page: Page): Promise<string[]> {
   const result = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   return result.violations.map(({ id }) => id).sort();
 }
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`no new WCAG violations, ${colorScheme} theme`, async ({ page }) => {
+  test(`no WCAG violations, ${colorScheme} theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.goto("/");
     await expect(page.getByRole("article")).toHaveCount(3);
-    expect(await violations(page)).toEqual(KNOWN.page);
+    expect(await violations(page)).toEqual([]);
 
     await openJob(page, "Frontend Developer");
     await expect(page.getByRole("dialog").filter({ hasText: "Northwind" })).toBeVisible();
-    expect(await violations(page)).toEqual(KNOWN.drawer[colorScheme]);
+    expect(await violations(page)).toEqual([]);
   });
 }

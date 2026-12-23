@@ -13,7 +13,7 @@
   --line: #dfdbd1;
   --band: #d5dbcb;
   --band-ink: #222823;
-  --accent: #c2603d;
+  --accent: #b85735;
   --accent-ink: #ffffff;
   --fit-bg: #dce6d3;
   --fit-ink: #2f5a32;
@@ -56,7 +56,7 @@ html[data-theme="light"] {
   --line: #dfdbd1;
   --band: #d5dbcb;
   --band-ink: #222823;
-  --accent: #c2603d;
+  --accent: #b85735;
   --accent-ink: #ffffff;
   --fit-bg: #dce6d3;
   --fit-ink: #2f5a32;
@@ -1871,6 +1871,8 @@ select.select:focus-visible,
 .job-title a {
   position: relative;
   z-index: 1;
+  /* One line of text is 23px high, a touch target needs 24. */
+  padding-block: 1px;
 }
 
 .job-title a:focus-visible {

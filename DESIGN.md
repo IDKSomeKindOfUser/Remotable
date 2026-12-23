@@ -20,7 +20,7 @@ Light and dark follow `prefers-color-scheme`, with a manual toggle that sets `da
 | `--line` | #DFDBD1 | #323833 | borders |
 | `--band` | #D5DBCB | #232B25 | header + hero band |
 | `--band-ink` | #222823 | #ECEEE8 | text on the band |
-| `--accent` | #C2603D | #E08463 | primary action only |
+| `--accent` | #B85735 | #E08463 | primary action only |
 | `--accent-ink` | #FFFFFF | #161917 | text on accent |
 | `--fit-bg` / `--fit-ink` | #DCE6D3 / #2F5A32 | #22352A / #A6D2A9 | verdict "You fit" |
 | `--maybe-bg` / `--maybe-ink` | #F4E3C3 / #7A5410 | #3A2F1A / #E6C17E | verdict "Worth a try" |
