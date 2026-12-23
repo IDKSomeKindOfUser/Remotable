@@ -60,7 +60,7 @@ describe("tooltips", () => {
     );
 
     const theme = screen.getByRole("button", { name: "Switch theme" });
-    const language = screen.getByRole("button", { name: "Language" });
+    const language = screen.getByRole("button", { name: "Language: RU" });
 
     expect(tooltipOf(theme).textContent).toBe("Switch theme");
     expect(tooltipOf(language).textContent).toBe("Language");
@@ -122,7 +122,7 @@ describe("soft language swap", () => {
     expect(document.documentElement.dataset.langSwap).toBeUndefined();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Language" }));
+      fireEvent.click(screen.getByRole("button", { name: "Language: RU" }));
     });
     expect(document.documentElement.dataset.langSwap).toBe("out");
 
@@ -140,7 +140,7 @@ describe("soft language swap", () => {
     render(<LangToggle lang="en" />);
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Language" }));
+      fireEvent.click(screen.getByRole("button", { name: "Language: RU" }));
     });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5000);
