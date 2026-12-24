@@ -31,12 +31,16 @@ await saveJobs(db, [
   job("frontend", {
     title: "Frontend Developer",
     company: "Northwind",
-    description: "Requirements: React, TypeScript and Next.js. You will build the web app.",
+    description:
+      "Requirements: React, TypeScript and Next.js. You will build the web app. " +
+      "Need an accommodation? Contact access@northwind.example. " +
+      "Send your resume to jobs@northwind.example.",
   }),
   job("backend", {
     title: "Backend Engineer",
     company: "Contoso",
     description: "Requirements: Python, Django and PostgreSQL. You will build the API.",
+    language: "ru",
   }),
   job("us-only", {
     title: "Mobile Developer",

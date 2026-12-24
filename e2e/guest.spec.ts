@@ -77,6 +77,24 @@ test("a job opens with a cover letter that can be copied", async ({ page, contex
   await expect(drawer).toBeHidden();
 });
 
+test("the letter goes to the recruiter, not to the accommodation mailbox", async ({ page }) => {
+  await page.goto("/");
+  await addSkills(page, ["React", "TypeScript", "Next.js"]);
+  await openJob(page, "Frontend Developer");
+  const drawer = page.getByRole("dialog").filter({ hasText: "Northwind" });
+  await drawer.getByRole("button", { name: "Cover letter" }).click();
+
+  const write = drawer.getByRole("link", { name: "Write jobs@northwind.example" });
+  await expect(write).toHaveAttribute("href", /^mailto:jobs@northwind\.example\?.*Northwind/);
+  await expect(drawer.getByRole("link", { name: /access@/ })).toHaveCount(0);
+});
+
+test("the job language filter keeps only Russian vacancies", async ({ page }) => {
+  await page.goto("/?language=ru");
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(card(page, "Backend Engineer")).toBeVisible();
+});
+
 test("the chosen language survives a reload", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
