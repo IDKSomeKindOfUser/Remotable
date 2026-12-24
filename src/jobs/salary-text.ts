@@ -246,15 +246,15 @@ function salaryFromTextEnglish(text: string): Job["salary"] {
 }
 
 const RU_CURRENCY = String.raw`(?<![\p{L}])(?:RUB|USD|EUR|KGS|KZT|UZS|BYN|руб\p{L}*\.?|тенге|сом(?:ов|а)?|сум(?:ов|а)?|евро|доллар(?:ов|а)?|р\.)(?![\p{L}])|₽|\$|€|₸`;
-const RU_MULTIPLIER = String.raw`(?:тыс\p{L}*\.?|т\.?\s*р\.?|[кk])`;
-const RU_NUMBER = String.raw`(?:\d{1,3}(?:[ \u00a0]\d{3})+|\d+)`;
+const RU_MULTIPLIER = String.raw`(?:тыс\p{L}*\.?|млн\.?|т\.?\s*р\.?|[кk])`;
+const RU_NUMBER = String.raw`(?:\d{1,3}(?:[ \u00a0.,]\d{3})+(?!\d)|\d+(?:[.,]\d{1,2}(?!\d))?)`;
 
 const RU_PAY = new RegExp(
   String.raw`(?:(?<op>от|до)(?![\p{L}])\s+)?` +
     String.raw`(?:(?<pre1>${RU_CURRENCY})\s*)?` +
     String.raw`(?<![\p{L}\p{N}])(?<n1>${RU_NUMBER})(?:\s*(?<mul1>${RU_MULTIPLIER}))?(?![\p{L}\p{N}])` +
     String.raw`(?:\s*(?<post1>${RU_CURRENCY}))?` +
-    String.raw`(?:\s*(?:[-–—−]|(?<![\p{L}])до(?![\p{L}]))\s*` +
+    String.raw`(?:\s*(?:[-–—−]|\/(?=\s*${RU_NUMBER}\s*(?:${RU_MULTIPLIER}\s*)?(?:${RU_CURRENCY}))|(?<![\p{L}])до(?![\p{L}]))\s*` +
     String.raw`(?:(?<pre2>${RU_CURRENCY})\s*)?` +
     String.raw`(?<![\p{L}\p{N}])(?<n2>${RU_NUMBER})(?:\s*(?<mul2>${RU_MULTIPLIER}))?(?![\p{L}\p{N}])` +
     String.raw`(?:\s*(?<post2>${RU_CURRENCY}))?)?`,
@@ -281,6 +281,13 @@ const RU_PERIODS: [string, RegExp][] = [
   ],
 ];
 
+/** Money named right before the amount that is not the pay itself. */
+const NOT_PAY =
+  /(?<![\p{L}])(?:бонус|преми|компенсиру|спорт|обучени|реферал|порекоменд|привед|стоит|стоимост|скидк|выручк|оборот|инвестиц)[^.;+]*$/iu;
+
+/** Below this a bare number after "Зарплата:" is years or people, not money. */
+const SMALLEST_BARE_PAY = 1000;
+
 const SALARY_LINE = /^\s*[^\p{L}\p{N}]*\s*(?:Зарплата|ЗП|Оплата|Доход|Вилка)\s*:/iu;
 
 function isRussianPost(text: string): boolean {
@@ -306,7 +313,13 @@ function ruCurrency(token: string | undefined): string | undefined {
 }
 
 function ruNumber(token: string | undefined): number {
-  return Number((token ?? "").replace(/[\s\u00a0]/g, ""));
+  const digits = (token ?? "").replace(/[\s\u00a0]|[.,](?=\d{3})/g, "");
+  return Number(digits.replace(",", "."));
+}
+
+function ruScale(multiplier: string | undefined): number {
+  if (!multiplier) return 1;
+  return /^млн/iu.test(multiplier) ? 1_000_000 : 1000;
 }
 
 function ruPeriodOf(text: string): string | undefined {
@@ -328,34 +341,37 @@ function salaryFromTextRussian(text: string, defaultCurrency: string): Job["sala
       const groups = match.groups ?? {};
       const start = match.index ?? 0;
       const end = start + match[0].length;
-      const currency =
+      const named =
         ruCurrency(groups.pre1) ??
         ruCurrency(groups.post1) ??
         ruCurrency(groups.pre2) ??
-        ruCurrency(groups.post2) ??
-        (salaryLine ? defaultCurrency : undefined);
+        ruCurrency(groups.post2);
+      const currency = named ?? (salaryLine ? defaultCurrency : undefined);
       if (!currency) continue;
+      if (NOT_PAY.test(line.slice(0, start))) continue;
 
-      const hasMultiplier = Boolean(groups.mul1) || Boolean(groups.mul2);
-      const scale = (token: string | undefined, own: string | undefined): number => {
-        const value = ruNumber(token);
-        const multiply = groups.n2 !== undefined ? hasMultiplier : Boolean(own);
-        return multiply ? value * 1000 : value;
-      };
-      const first = scale(groups.n1, groups.mul1);
+      const nextStart = matches[index + 1]?.index ?? line.length;
+      const after = line.slice(end, Math.min(nextStart, end + 50));
+      const statedPeriod = ruPeriodOf(after);
+
+      const first = ruNumber(groups.n1) * ruScale(groups.mul1 ?? groups.mul2);
       if (!Number.isFinite(first)) continue;
 
+      const perShift = statedPeriod === "hourly" || statedPeriod === "daily";
+      if (!named && !perShift && first < SMALLEST_BARE_PAY) continue;
+
+      const op = groups.op?.toLowerCase();
       let min: number | null;
       let max: number | null;
       if (groups.n2 !== undefined) {
-        const second = scale(groups.n2, groups.mul2);
+        const second = ruNumber(groups.n2) * ruScale(groups.mul2 ?? groups.mul1);
         if (!Number.isFinite(second)) continue;
         min = first;
         max = second;
-      } else if (groups.op === "от") {
+      } else if (op === "от") {
         min = first;
         max = null;
-      } else if (groups.op === "до") {
+      } else if (op === "до") {
         min = null;
         max = first;
       } else {
@@ -363,10 +379,7 @@ function salaryFromTextRussian(text: string, defaultCurrency: string): Job["sala
         max = first;
       }
 
-      const nextStart = matches[index + 1]?.index ?? line.length;
-      const after = line.slice(end, Math.min(nextStart, end + 50));
-      const period = ruPeriodOf(after) ?? "monthly";
-      items.push({ min, max, currency, period });
+      items.push({ min, max, currency, period: statedPeriod ?? "monthly" });
     }
   }
 
@@ -396,6 +409,8 @@ export function salaryFromText(
   text: string,
   options?: { defaultCurrency?: string },
 ): Job["salary"] {
-  if (isRussianPost(text)) return salaryFromTextRussian(text, options?.defaultCurrency ?? "RUB");
-  return salaryFromTextEnglish(text);
+  // Some channels put a zero-width joiner after the dash and the slash.
+  const clean = text.replace(/[\u200b-\u200d\u2060\ufeff]/g, "");
+  if (isRussianPost(clean)) return salaryFromTextRussian(clean, options?.defaultCurrency ?? "RUB");
+  return salaryFromTextEnglish(clean);
 }
