@@ -1,0 +1,177 @@
+{
+    "jobs":  [
+                 {
+                     "title":  "Chief Financial Officer (Remote)",
+                     "shortcode":  "7F7F65FB7F",
+                     "telecommuting":  true,
+                     "published_on":  "2026-12-08",
+                     "country":  "United Kingdom",
+                     "locations":  [
+                                       {
+                                           "country":  "United Kingdom",
+                                           "countryCode":  "GB",
+                                           "city":  "London",
+                                           "region":  "England",
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "United States",
+                                           "countryCode":  "US",
+                                           "city":  "New York",
+                                           "region":  "New York",
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "United States",
+                                           "countryCode":  "US",
+                                           "city":  "Atlanta",
+                                           "region":  "Georgia",
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "Belgium",
+                                           "countryCode":  "BE",
+                                           "city":  "Brussels",
+                                           "region":  "Brussels",
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "Netherlands",
+                                           "countryCode":  "NL",
+                                           "city":  "Amsterdam",
+                                           "region":  "North Holland",
+                                           "hidden":  true
+                                       }
+                                   ],
+                     "url":  "https://apply.workable.com/j/7F7F65FB7F"
+                 },
+                 {
+                     "title":  "Head of Design (North America/Europe - Remote)",
+                     "shortcode":  "B5161621AB",
+                     "telecommuting":  true,
+                     "published_on":  "2026-10-02",
+                     "country":  "United States",
+                     "locations":  [
+                                       {
+                                           "country":  "United States",
+                                           "countryCode":  "US",
+                                           "city":  "Remote",
+                                           "region":  "Oregon",
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "Netherlands",
+                                           "countryCode":  "NL",
+                                           "city":  "",
+                                           "region":  null,
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "United Kingdom",
+                                           "countryCode":  "GB",
+                                           "city":  "",
+                                           "region":  null,
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "France",
+                                           "countryCode":  "FR",
+                                           "city":  "",
+                                           "region":  null,
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "Germany",
+                                           "countryCode":  "DE",
+                                           "city":  "",
+                                           "region":  null,
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "Spain",
+                                           "countryCode":  "ES",
+                                           "city":  "",
+                                           "region":  null,
+                                           "hidden":  true
+                                       }
+                                   ],
+                     "url":  "https://apply.workable.com/j/B5161621AB"
+                 },
+                 {
+                     "title":  "Product Engineer (Laravel - Remote)",
+                     "shortcode":  "A0F082F91A",
+                     "telecommuting":  true,
+                     "published_on":  "2026-09-04",
+                     "country":  "United States",
+                     "locations":  [
+                                       {
+                                           "country":  "United States",
+                                           "countryCode":  "US",
+                                           "city":  "Remote",
+                                           "region":  "Oregon",
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "Germany",
+                                           "countryCode":  "DE",
+                                           "city":  "",
+                                           "region":  null,
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "Netherlands",
+                                           "countryCode":  "NL",
+                                           "city":  "",
+                                           "region":  null,
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "United Kingdom",
+                                           "countryCode":  "GB",
+                                           "city":  "",
+                                           "region":  null,
+                                           "hidden":  true
+                                       }
+                                   ],
+                     "url":  "https://apply.workable.com/j/A0F082F91A"
+                 },
+                 {
+                     "title":  "Senior Platform Engineer (Remote)",
+                     "shortcode":  "A2091F150C",
+                     "telecommuting":  true,
+                     "published_on":  "2026-11-18",
+                     "country":  "United States",
+                     "locations":  [
+                                       {
+                                           "country":  "United States",
+                                           "countryCode":  "US",
+                                           "city":  "Remote",
+                                           "region":  "Oregon",
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "Germany",
+                                           "countryCode":  "DE",
+                                           "city":  "",
+                                           "region":  null,
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "Netherlands",
+                                           "countryCode":  "NL",
+                                           "city":  "",
+                                           "region":  null,
+                                           "hidden":  true
+                                       },
+                                       {
+                                           "country":  "United Kingdom",
+                                           "countryCode":  "GB",
+                                           "city":  "",
+                                           "region":  null,
+                                           "hidden":  true
+                                       }
+                                   ],
+                     "url":  "https://apply.workable.com/j/A2091F150C"
+                 }
+             ]
+}

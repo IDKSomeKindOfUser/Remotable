@@ -173,7 +173,12 @@ function hasAnyFormatWord(text: string): boolean {
   return REMOTE_WORD.test(text) || HYBRID_WORD.test(text) || OFFICE_WORD.test(text);
 }
 
-function workFormatFromText(text: string): WorkFormat {
+/** Remote work that is refused, and remote things that are not a work format. */
+const NOT_REMOTE_WORK =
+  /(?<!\p{L})(?:не|без|нет)\s+(?:полной\s+)?удал[её]н\p{L}*|удал[её]нк\p{L}*\s+нет(?!\p{L})|удал[её]нно\s+не(?!\p{L})|удал[её]нн(?:ых|ым|ыми|ого|ому)\s+(?:сервер|рабоч|пользовател|офис|доступ|подключ)\p{L}*|(?<![A-Za-z])(?:no|not)\s+remote(?![A-Za-z])|(?<![A-Za-z])remote\s+(?:teams|servers?|access|desktop)(?![A-Za-z])/giu;
+
+function workFormatFromText(whole: string): WorkFormat {
+  const text = whole.replace(NOT_REMOTE_WORK, " ");
   if (REMOTE_WORD.test(text)) return "remote";
   if (HYBRID_WORD.test(text)) return "hybrid";
   if (OFFICE_WORD.test(text)) return "office";

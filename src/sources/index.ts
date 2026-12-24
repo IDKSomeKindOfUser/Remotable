@@ -2,6 +2,7 @@ import { collectAiDevJobs } from "./aidevjobs";
 import { collectArbeitnow } from "./arbeitnow";
 import { collectArtificialIntelligenceJobs } from "./artificialintelligencejobs";
 import { collectCompanySites } from "./company-sites";
+import { collectEpam } from "./epam";
 import { collectHimalayas } from "./himalayas";
 import { collectHn } from "./hn";
 import { collectLevelJobs } from "./level-jobs";
@@ -17,6 +18,7 @@ export const sources: Record<string, Source> = {
   hn: collectHn,
   remoteok: collectRemoteOk,
   company: collectCompanySites,
+  epam: collectEpam,
   arbeitnow: collectArbeitnow,
   aidevjobs: collectAiDevJobs,
   level: collectLevelJobs,

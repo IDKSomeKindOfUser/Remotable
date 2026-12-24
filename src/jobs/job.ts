@@ -5,6 +5,24 @@ export function workFormatOf(job: Pick<Job, "workFormat">): WorkFormat {
   return job.workFormat ?? "remote";
 }
 
+export type JobLanguage = "en" | "ru";
+
+/**
+ * Russian when at least 30% of the Latin and Cyrillic letters are Cyrillic,
+ * matching the backfill in migration 0012. Text without letters is English.
+ */
+export function detectJobLanguage(title: string, description: string): JobLanguage {
+  const text = `${title} ${description}`;
+  const cyrillic = text.match(/[А-Яа-яЁё]/g)?.length ?? 0;
+  const letters = text.match(/[A-Za-zА-Яа-яЁё]/g)?.length ?? 0;
+  return 10 * cyrillic >= 3 * Math.max(1, letters) ? "ru" : "en";
+}
+
+/** An explicit language wins; otherwise it follows the title and description. */
+export function jobLanguageOf(job: Pick<Job, "title" | "description" | "language">): JobLanguage {
+  return job.language ?? detectJobLanguage(job.title, job.description);
+}
+
 export type JobLocation =
   | { kind: "worldwide" }
   /** ISO 3166-1 alpha-2 codes. */
@@ -41,4 +59,6 @@ export type Job = {
   /** Absent means remote. */
   workFormat?: Exclude<WorkFormat, "remote">;
   city?: string;
+  /** Absent means inferred from the title and description. */
+  language?: JobLanguage;
 };

@@ -1,7 +1,7 @@
 import { SlidersHorizontal } from "lucide-react";
 import type { ReactNode } from "react";
 import { type Lang, messages } from "@/i18n/messages";
-import type { WorkFormat } from "@/jobs/job";
+import type { JobLanguage, WorkFormat } from "@/jobs/job";
 import type { Verdict } from "@/jobs/verdict";
 import { countryOptions } from "./countries";
 import { workFormatText } from "./format";
@@ -17,6 +17,7 @@ type Props = {
   country: string;
   verdicts: Verdict[];
   formats?: WorkFormat[];
+  language?: JobLanguage;
   verdictCounts: Record<Verdict, number>;
   levels: string[];
   seniority: string[];
@@ -36,6 +37,7 @@ export function FeedFilters({
   country,
   verdicts,
   formats = [],
+  language,
   verdictCounts,
   levels,
   seniority,
@@ -70,6 +72,23 @@ export function FeedFilters({
                 {option.name}
               </option>
             ))}
+          </SelectBox>
+        </div>
+
+        <div className="fgroup">
+          <label className="flabel" htmlFor="language">
+            {t.filters.language}
+          </label>
+          <SelectBox
+            className="select"
+            id="language"
+            name="language"
+            defaultValue={language ?? ""}
+            label={t.filters.language}
+          >
+            <option value="">{t.filters.allLanguages}</option>
+            <option value="en">{t.filters.english}</option>
+            <option value="ru">{t.filters.russian}</option>
           </SelectBox>
         </div>
 

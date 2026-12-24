@@ -3,7 +3,7 @@ import type { Database } from "@/db/client";
 import { jobs as jobsTable, logoColors } from "@/db/schema";
 import type { FoundSkill } from "@/skills/extract";
 import { listJobSkills } from "@/skills/store";
-import { type Job, type WorkFormat, workFormatOf } from "./job";
+import { type Job, type JobLanguage, jobLanguageOf, type WorkFormat, workFormatOf } from "./job";
 import { toJob } from "./store";
 import { judgeJob, type Verdict, type VerdictResult } from "./verdict";
 
@@ -23,6 +23,8 @@ export type FeedFilters = {
   minSalary?: number | null;
   /** Absent or empty means every format. */
   formats?: WorkFormat[];
+  /** Absent means every language. */
+  language?: JobLanguage;
 };
 
 export type FeedItem = { job: FeedJob; result: VerdictResult };
@@ -81,6 +83,11 @@ function matchesFormat(job: FeedJob, formats: Set<WorkFormat>): boolean {
   if (formats.size === 0) return true;
   const format = workFormatOf(job);
   return format !== "unknown" && formats.has(format);
+}
+
+function matchesLanguage(job: FeedJob, language: JobLanguage | null): boolean {
+  if (language === null) return true;
+  return jobLanguageOf({ ...job, description: job.description ?? "" }) === language;
 }
 
 /** The top of the pay range, or the single amount when only one side is known. */
@@ -165,6 +172,8 @@ export function buildFeed(
   const levels = new Set(filters.seniority);
   const chosenVerdicts = new Set(filters.verdicts);
   const chosenFormats = new Set(filters.formats ?? []);
+  const chosenLanguage =
+    filters.language === "ru" || filters.language === "en" ? filters.language : null;
   const minSalary = activeMinSalary(filters.minSalary);
 
   const visibleJobs = jobs.filter((job) => visibleInCountry(job, filters.country));
@@ -179,6 +188,7 @@ export function buildFeed(
   const searched = judged.filter(
     (item) =>
       matchesFormat(item.job, chosenFormats) &&
+      matchesLanguage(item.job, chosenLanguage) &&
       matchesSearch(item.job, words) &&
       matchesSeniority(item.job, levels) &&
       matchesSalary(item.job, minSalary),

@@ -7,7 +7,7 @@ import { sharedDatabase } from "@/db/client";
 import { LANG_COOKIE, type Lang, messages, parseLang } from "@/i18n/messages";
 import { buildFeed } from "@/jobs/feed";
 import { cachedFeedJobs } from "@/jobs/feed-cache";
-import type { WorkFormat } from "@/jobs/job";
+import type { JobLanguage, WorkFormat } from "@/jobs/job";
 import { checkSalary } from "@/jobs/salary-input";
 import type { Verdict } from "@/jobs/verdict";
 import { EMPTY_DETAILS, withGithub } from "@/letters/details";
@@ -85,6 +85,10 @@ function parseFormats(values: string[]): WorkFormat[] {
   return [...seen];
 }
 
+function parseLanguage(raw: string | undefined): JobLanguage | undefined {
+  return raw === "ru" || raw === "en" ? raw : undefined;
+}
+
 const PAGE_SIZE = 24;
 
 function pageHref(params: Record<string, string | string[] | undefined>, page: number): string {
@@ -109,6 +113,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const country = parseCountry(first(params.country), lang);
   const verdicts = parseVerdicts(many(params.verdict));
   const formats = parseFormats(many(params.format));
+  const language = parseLanguage(first(params.language));
   const seniority = [...new Set(many(params.level).filter((level) => level !== ""))];
   const db = await sharedDatabase();
   const settings = accountSettings();
@@ -143,7 +148,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const feed = buildFeed(
     jobs,
     { country, skills },
-    { query, country, verdicts, formats, seniority, sort, minSalary },
+    { query, country, verdicts, formats, language, seniority, sort, minSalary },
   );
 
   const pages = Math.max(1, Math.ceil(feed.items.length / PAGE_SIZE));
@@ -206,6 +211,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 country={country}
                 verdicts={verdicts}
                 formats={formats}
+                language={language}
                 verdictCounts={feed.verdictCounts}
                 levels={feed.seniorities}
                 seniority={seniority}

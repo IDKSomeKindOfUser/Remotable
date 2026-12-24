@@ -1,14 +1,15 @@
 import { desc, getTableColumns, lte, sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { jobs } from "@/db/schema";
-import { type Job, workFormatOf } from "./job";
+import { detectJobLanguage, type Job, type JobLanguage, jobLanguageOf, workFormatOf } from "./job";
 
 type JobRow = typeof jobs.$inferSelect;
 
 function toRow(job: Job): typeof jobs.$inferInsert {
-  const { location, salary, logo, workFormat, city, ...fields } = job;
+  const { location, salary, logo, workFormat, city, language: _language, ...fields } = job;
   return {
     ...fields,
+    language: jobLanguageOf(job),
     logoUrl: logo || null,
     workFormat: workFormatOf({ workFormat }),
     city: city?.trim() ? city : null,
@@ -22,7 +23,7 @@ function toRow(job: Job): typeof jobs.$inferInsert {
 }
 
 export function toJob(row: JobRow): Job {
-  const { source, externalId, url, title, company, description, seniority } = row;
+  const { source, externalId, url, title, company, description, seniority, language } = row;
   return {
     source,
     externalId,
@@ -30,6 +31,7 @@ export function toJob(row: JobRow): Job {
     title,
     company,
     description,
+    language,
     location:
       row.locationKind === "countries"
         ? { kind: "countries", countries: row.countries }
@@ -60,30 +62,110 @@ function vacancyKey(company: string, title: string): string {
   return `${company.toLowerCase()}\n${title.toLowerCase()}`;
 }
 
-/**
- * Saves jobs in a few queries. A vacancy already held by another source is skipped,
- * and so is a later copy from another source in the same call. A repeated id keeps the later copy.
- */
+function idKeyOf(source: string, externalId: string): string {
+  return `${source}\n${externalId}`;
+}
+
+const TRACKING_PARAMS = new Set([
+  "_ga",
+  "_gl",
+  "dclid",
+  "fbclid",
+  "gclid",
+  "igshid",
+  "li_fat_id",
+  "mc_cid",
+  "mc_eid",
+  "msclkid",
+  "srsltid",
+  "ttclid",
+  "twclid",
+  "yclid",
+]);
+
+function isTrackingParam(name: string): boolean {
+  const key = name.toLowerCase();
+  return key.startsWith("utm_") || TRACKING_PARAMS.has(key);
+}
+
+/** Drops only tracking parameters; functional query selectors and meaningful fragments stay. */
+function canonicalJobUrl(raw: string): string {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return raw.trim();
+  }
+  const params = [...url.searchParams.entries()]
+    .filter(([name]) => !isTrackingParam(name))
+    .sort(([nameA, valueA], [nameB, valueB]) => {
+      if (nameA !== nameB) return nameA < nameB ? -1 : 1;
+      return valueA < valueB ? -1 : valueA > valueB ? 1 : 0;
+    });
+  url.search = "";
+  for (const [name, value] of params) url.searchParams.append(name, value);
+  return url.href;
+}
+
+/** Keep the first source for a vacancy and collapse translations with a shared posting URL. */
 export async function saveJobs(db: Database, found: Job[]): Promise<void> {
   const held = await db
-    .selectDistinct({ source: jobs.source, company: jobs.company, title: jobs.title })
+    .select({
+      source: jobs.source,
+      externalId: jobs.externalId,
+      company: jobs.company,
+      title: jobs.title,
+      url: jobs.url,
+      language: jobs.language,
+      hasDescription: sql<boolean>`${jobs.description} <> ''`,
+    })
     .from(jobs);
+  const heldById = new Map(held.map((row) => [idKeyOf(row.source, row.externalId), row]));
   const sourcesByVacancy = new Map<string, Set<Job["source"]>>();
-  for (const row of held) {
-    const key = vacancyKey(row.company, row.title);
+  const languagesByUrl = new Map<string, Map<string, string>>();
+  const languageKey = (title: string, language: JobLanguage) =>
+    `${language}/${detectJobLanguage(title, "")}`;
+  function remember(
+    job: Pick<Job, "source" | "externalId" | "company" | "title" | "url">,
+    language: JobLanguage,
+  ) {
+    const key = vacancyKey(job.company, job.title);
     const sources = sourcesByVacancy.get(key) ?? new Set();
-    sources.add(row.source);
+    sources.add(job.source);
     sourcesByVacancy.set(key, sources);
+    const url = canonicalJobUrl(job.url);
+    const owners = languagesByUrl.get(url) ?? new Map();
+    owners.set(idKeyOf(job.source, job.externalId), languageKey(job.title, language));
+    languagesByUrl.set(url, owners);
   }
+  for (const row of held) remember(row, row.language);
 
   const kept = new Map<string, Job>();
   for (const job of found) {
     const key = vacancyKey(job.company, job.title);
-    const sources = sourcesByVacancy.get(key) ?? new Set();
-    if ([...sources].some((source) => source !== job.source)) continue;
-    sources.add(job.source);
-    sourcesByVacancy.set(key, sources);
-    kept.set(`${job.source}\n${job.externalId}`, job);
+    const sources = sourcesByVacancy.get(key);
+    if (sources && [...sources].some((source) => source !== job.source)) continue;
+
+    const id = idKeyOf(job.source, job.externalId);
+    const previous = heldById.get(id);
+    const language =
+      job.language ??
+      (job.description === "" && previous?.hasDescription ? previous.language : jobLanguageOf(job));
+    const owners = languagesByUrl.get(canonicalJobUrl(job.url));
+    if (
+      !previous &&
+      owners &&
+      !owners.has(id) &&
+      [...owners.values()].some((lang) => lang !== languageKey(job.title, language))
+    )
+      continue;
+    const replaced = kept.get(id) ?? previous;
+    if (replaced && canonicalJobUrl(replaced.url) !== canonicalJobUrl(job.url)) {
+      languagesByUrl.get(canonicalJobUrl(replaced.url))?.delete(id);
+    }
+
+    remember(job, language);
+    kept.set(id, { ...job, language });
   }
 
   const { id: _, ...columns } = getTableColumns(jobs);
@@ -105,7 +187,14 @@ export async function saveJobs(db: Database, found: Job[]): Promise<void> {
 
 export async function listJobs(db: Database): Promise<Job[]> {
   const rows = await db.select().from(jobs).orderBy(desc(jobs.publishedAt));
-  return rows.map(toJob);
+  return rows.map((row) => {
+    const job = toJob(row);
+    if (job.language === "en" && detectJobLanguage(job.title, job.description) === "en") {
+      const { language: _, ...legacy } = job;
+      return legacy;
+    }
+    return job;
+  });
 }
 
 /** Jobs for the feed. Descriptions are left in the database: they are most of the bytes and the feed never shows them. */

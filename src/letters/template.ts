@@ -6,6 +6,8 @@ export type LetterProfile = {
   portfolio: string;
 };
 
+export { contactsFromText, EMPTY_CONTACTS, type LetterContacts } from "./contacts";
+
 export type LetterInput = {
   title: string;
   company: string;

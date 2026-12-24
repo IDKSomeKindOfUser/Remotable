@@ -17,7 +17,13 @@ import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
 import { readDetails } from "@/letters/details";
-import { type LetterProfile, templateLetter } from "@/letters/template";
+import {
+  contactsFromText,
+  EMPTY_CONTACTS,
+  type LetterContacts,
+  type LetterProfile,
+  templateLetter,
+} from "@/letters/template";
 import { cancelDialogClose, closeDialogAnimated } from "./close-animated";
 import { countryName } from "./countries";
 import {
@@ -84,6 +90,7 @@ function VerdictBody({
   const t = messages(lang);
   const letterId = useId();
   const [letter, setLetter] = useState<string | null>(null);
+  const [contacts, setContacts] = useState<LetterContacts>(EMPTY_CONTACTS);
   const [loading, setLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -119,14 +126,17 @@ function VerdictBody({
     setImproveUsed(false);
     setImproveFailed(false);
     let description: string | undefined;
+    let foundContacts: LetterContacts = EMPTY_CONTACTS;
     if (loadDescription !== undefined) {
       try {
         description = (await loadDescription(job.source, job.externalId)) ?? undefined;
+        if (description !== undefined) foundContacts = contactsFromText(description);
       } catch {
         setLoadFailed(true);
       }
     }
     const profile = details ?? readDetails();
+    setContacts(foundContacts);
     setLetter(
       templateLetter({
         title: job.title,
@@ -195,6 +205,19 @@ function VerdictBody({
   const blockedCountry = countryName(country, lang) ?? country;
   const have = result.matched.length;
   const total = have + result.missingRequired.length + result.missingOptional.length;
+  const mailtoHref =
+    contacts.email === null || letter === null
+      ? null
+      : `mailto:${encodeURIComponent(contacts.email).replace("%40", "@")}?subject=${encodeURIComponent(t.drawer.applicationSubject(job.title))}&body=${encodeURIComponent(letter)}`;
+  const telegramHref =
+    contacts.telegram === null ? null : `https://t.me/${contacts.telegram.slice(1)}`;
+  // A link back to the posting repeats the main button of the panel.
+  const applyUrl =
+    contacts.applyUrl !== null && URL.parse(contacts.applyUrl)?.host !== URL.parse(job.url)?.host
+      ? contacts.applyUrl
+      : null;
+  const hasContacts =
+    letter !== null && (mailtoHref !== null || telegramHref !== null || applyUrl !== null);
 
   const groups: Group[] = [
     { heading: t.drawer.youHave, skills: result.matched, mode: "fit" },
@@ -380,6 +403,35 @@ function VerdictBody({
                     </button>
                   )}
                 </div>
+                {hasContacts && (
+                  <div className="drawer-letter-actions" style={{ marginTop: 8 }}>
+                    {mailtoHref !== null && (
+                      <a className="btn-secondary" href={mailtoHref}>
+                        {t.drawer.write} {contacts.email}
+                      </a>
+                    )}
+                    {telegramHref !== null && (
+                      <a
+                        className="btn-secondary"
+                        href={telegramHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {contacts.telegram}
+                      </a>
+                    )}
+                    {applyUrl !== null && (
+                      <a
+                        className="btn-secondary"
+                        href={applyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t.drawer.apply}
+                      </a>
+                    )}
+                  </div>
+                )}
                 {copyError > 0 && (
                   <p key={`copy-${copyError}`} className="helper shake" role="alert">
                     {t.drawer.copyFailed}

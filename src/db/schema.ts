@@ -28,6 +28,7 @@ export const sourceEnum = pgEnum("source", [
 ]);
 export const locationKindEnum = pgEnum("location_kind", ["worldwide", "countries", "unknown"]);
 export const workFormatEnum = pgEnum("work_format", ["remote", "hybrid", "office", "unknown"]);
+export const jobLanguageEnum = pgEnum("job_language", ["en", "ru"]);
 
 export const jobs = pgTable(
   "jobs",
@@ -50,6 +51,7 @@ export const jobs = pgTable(
     logoUrl: text("logo_url"),
     workFormat: workFormatEnum("work_format").notNull().default("remote"),
     city: text("city"),
+    language: jobLanguageEnum("language").notNull().default("en"),
     publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },

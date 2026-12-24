@@ -1,3 +1,4 @@
+import { countries } from "countries-list";
 import { convert } from "html-to-text";
 import { z } from "zod";
 import type { Job, JobLocation } from "@/jobs/job";
@@ -28,11 +29,14 @@ export const GREENHOUSE_BOARDS: Board[] = [
   { token: "reddit", name: "Reddit", domain: "reddit.com" },
   { token: "netlify", name: "Netlify", domain: "netlify.com" },
   { token: "samsara", name: "Samsara", domain: "samsara.com" },
+  { token: "canonical", name: "Canonical", domain: "canonical.com" },
+  { token: "elastic", name: "Elastic", domain: "elastic.co" },
 ];
 
 export const LEVER_BOARDS: Board[] = [
   { token: "ro", name: "Ro", domain: "ro.co" },
   { token: "binance", name: "Binance", domain: "binance.com" },
+  { token: "superside", name: "Superside", domain: "superside.com" },
 ];
 
 export const ASHBY_BOARDS: Board[] = [
@@ -48,6 +52,15 @@ export const ASHBY_BOARDS: Board[] = [
   { token: "cohere", name: "Cohere", domain: "cohere.com" },
   { token: "temporal", name: "Temporal", domain: "temporal.io" },
   { token: "openai", name: "OpenAI", domain: "openai.com" },
+  { token: "webflow", name: "Webflow", domain: "webflow.com" },
+  { token: "resend", name: "Resend", domain: "resend.com" },
+];
+
+export const WORKABLE_BOARDS: Board[] = [
+  { token: "hospitable", name: "Hospitable", domain: "hospitable.com" },
+  { token: "tuxcare", name: "TuxCare", domain: "tuxcare.com" },
+  { token: "zyte", name: "Zyte", domain: "zyte.com" },
+  { token: "seeq", name: "Seeq", domain: "seeq.com" },
 ];
 
 const greenhouseFeedSchema = z.object({ jobs: z.array(z.unknown()) });
@@ -72,7 +85,7 @@ export async function collectGreenhouse(fetchText: FetchText, boards: Board[]): 
         schema: greenhouseJobSchema,
         urls: [`https://boards-api.greenhouse.io/v1/boards/${board.token}/jobs?content=true`],
         page: (json) => ({ items: greenhouseFeedSchema.parse(json).jobs, done: true }),
-        keep: (data) => isTechTitle(data.title) && /remote/i.test(data.location.name),
+        keep: (data) => isTechTitle(data.title) && greenhouseRemoteLocation(data, board) !== null,
         toJob: (data) => toGreenhouseJob(data, board),
       })),
     );
@@ -85,9 +98,24 @@ function decodeHtml(html: string): string {
   return convert(html, { wordwrap: false });
 }
 
+function greenhouseRemoteLocation(job: GreenhouseJob, board: Board): string | null {
+  const { name } = job.location;
+  if (board.token === "canonical") {
+    const home = name.split(";").filter((part) => /^\s*home based\b/i.test(part));
+    if (home.length > 0) return home.join("; ");
+  }
+  if (/\bremote\b/i.test(name)) return name;
+  if (board.token === "elastic") {
+    const description = htmlToText(decodeHtml(job.content));
+    return /^\s*Remote:\s*([^\r\n]+)/im.exec(description)?.[1]?.trim() || null;
+  }
+  return null;
+}
+
 export function toGreenhouseJob(job: GreenhouseJob, board: Board): Job {
   const description = htmlToText(decodeHtml(job.content));
   const logo = boardLogo(board);
+  const location = greenhouseRemoteLocation(job, board) ?? job.location.name;
   return {
     source: "company",
     externalId: `greenhouse:${board.token}:${job.id}`,
@@ -95,7 +123,10 @@ export function toGreenhouseJob(job: GreenhouseJob, board: Board): Job {
     title: job.title,
     company: board.name,
     description,
-    location: toLocation(job.location.name),
+    location:
+      board.token === "canonical" && /\bworldwide\b/i.test(location)
+        ? { kind: "worldwide" }
+        : toLocation(location),
     seniority: levelsFromTitle(job.title),
     salary: salaryFromText(description),
     publishedAt: job.first_published,
@@ -211,6 +242,78 @@ export function toAshbyJob(job: AshbyJob, board: Board): Job {
   };
 }
 
+const workableFeedSchema = z.object({ jobs: z.array(z.unknown()) });
+
+const workablePlaceSchema = z.object({
+  countryCode: z.string().nullish(),
+});
+
+const workableJobBaseSchema = z.object({
+  title: z.string(),
+  shortcode: z.string(),
+  telecommuting: z.boolean(),
+  published_on: z.coerce.date().nullish(),
+  created_at: z.coerce.date().nullish(),
+  country: z.string().nullish(),
+  locations: z.array(workablePlaceSchema).nullish(),
+  url: z.url({ protocol: /^https$/ }),
+  description: z.string().nullish(),
+});
+
+export const workableJobSchema = workableJobBaseSchema.refine(
+  (job) => job.published_on != null || job.created_at != null,
+);
+
+export type WorkableJob = z.infer<typeof workableJobSchema>;
+
+export async function collectWorkable(fetchText: FetchText, boards: Board[]): Promise<Job[]> {
+  const jobs: Job[] = [];
+  for (const board of boards) {
+    jobs.push(
+      ...(await collectPages(fetchText, {
+        name: "Workable",
+        schema: workableJobSchema,
+        urls: [`https://www.workable.com/api/accounts/${board.token}?details=true`],
+        page: (json) => ({ items: workableFeedSchema.parse(json).jobs, done: true }),
+        keep: (data) => isTechTitle(data.title) && data.telecommuting === true,
+        toJob: (data) => toWorkableJob(data, board),
+      })),
+    );
+  }
+  return jobs;
+}
+
+function workableLocation(job: WorkableJob): JobLocation {
+  const codes = new Set<string>();
+  for (const place of job.locations ?? []) {
+    const code = place.countryCode?.trim().toUpperCase();
+    if (code && code in countries) codes.add(code);
+  }
+  if (codes.size > 0) return locationFromCountries([...codes].sort());
+  return toLocation(job.country ?? "");
+}
+
+export function toWorkableJob(job: WorkableJob, board: Board): Job {
+  const publishedAt = job.published_on ?? job.created_at;
+  if (!publishedAt) throw new Error("Workable job has no publication date");
+  const description = job.description ? htmlToText(job.description) : "";
+  const logo = boardLogo(board);
+  return {
+    source: "company",
+    externalId: `workable:${board.token}:${job.shortcode}`,
+    url: job.url,
+    title: job.title,
+    company: board.name,
+    description,
+    location: workableLocation(job),
+    seniority: levelsFromTitle(job.title),
+    salary: salaryFromText(description),
+    publishedAt,
+    expiresAt: expiresInWeek(),
+    ...(logo ? { logo } : {}),
+  };
+}
+
 function toLocation(text: string): JobLocation {
   const countries = countriesIn(text);
   if (countries.length > 0) return locationFromCountries(countries);
@@ -222,6 +325,7 @@ export async function collectCompanySites(fetchText: FetchText): Promise<Job[]> 
     { collect: collectGreenhouse, boards: GREENHOUSE_BOARDS },
     { collect: collectLever, boards: LEVER_BOARDS },
     { collect: collectAshby, boards: ASHBY_BOARDS },
+    { collect: collectWorkable, boards: WORKABLE_BOARDS },
   ];
 
   const jobs: Job[] = [];

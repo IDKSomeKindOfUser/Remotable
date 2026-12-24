@@ -3,6 +3,7 @@ import type { Job, JobLocation } from "@/jobs/job";
 import { countriesIn } from "@/jobs/places";
 import { salaryFromText } from "@/jobs/salary-text";
 import { isTechTitle } from "@/jobs/tech-title";
+import { isContactLabel } from "@/letters/contacts";
 import { htmlToText } from "./html";
 import { levelsFromPost, levelsFromTitle } from "./level";
 import { expiresInWeek, locationFromCountries } from "./shared";
@@ -47,6 +48,41 @@ const NOT_COUNTRY_CODES = new Set([
 
 export type Message = { id: string; date: string; text: string; applyUrl?: string | null };
 
+const ANCHOR = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+const HREF = /(?:^|\s)href\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
+
+function decodeAttribute(value: string): string {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&#x27;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/** Keeps the href of a labeled contact or apply anchor as visible text for the contact extractor. */
+function keepLabeledLinkTargets(html: string): string {
+  return html.replace(ANCHOR, (whole, attrs: string, inner: string) => {
+    const hrefMatch = HREF.exec(attrs);
+    if (!hrefMatch) return whole;
+    const href = decodeAttribute(hrefMatch[1] ?? hrefMatch[2] ?? "").trim();
+    if (!/^https:\/\//i.test(href)) return whole;
+    try {
+      if (new URL(href).protocol !== "https:") return whole;
+    } catch {
+      return whole;
+    }
+    const label = htmlToText(inner).trim();
+    if (label === "" || !isContactLabel(label)) return whole;
+    if (label.includes(href) || /https?:\/\//i.test(label) || /t\.me\//i.test(label)) return whole;
+    return `${escapeHtml(label)} ${escapeHtml(href)}`;
+  });
+}
+
 /** Splits a Telegram web-preview page into its message blocks. */
 export function messages(body: string): Message[] {
   return body
@@ -55,11 +91,15 @@ export function messages(body: string): Message[] {
     .map((block) => {
       const id = block.slice(0, block.indexOf('"'));
       const date = /<time datetime="([^"]+)"/.exec(block)?.[1] ?? "";
-      const textHtml = /<div class="tgme_widget_message_text[^>]*dir="auto">([\s\S]*?)<\/div>/.exec(
-        block,
-      )?.[1];
+      const rawTextHtml =
+        /<div class="tgme_widget_message_text[^>]*dir="auto">([\s\S]*?)<\/div>/.exec(block)?.[1];
       const applyUrl = /url_button" href="([^"]+)"/.exec(block)?.[1] ?? null;
-      return { id, date, text: textHtml ? htmlToText(textHtml) : "", applyUrl };
+      return {
+        id,
+        date,
+        text: rawTextHtml ? htmlToText(keepLabeledLinkTargets(rawTextHtml)) : "",
+        applyUrl,
+      };
     });
 }
 
@@ -138,11 +178,26 @@ const VACANCY_LABEL = /(?:^|\n)\s*(?:Title|Position|Вакансия|Vacancy)\s*
 const DIGEST_HEADING =
   /^(?:дайджест|подборка\s+вакансий|вакансии\s+(?:недели|месяца|за\s+\S+)|свежие\s+вакансии|новые\s+вакансии|(?:job|vacancy)\s+digest|weekly\s+(?:jobs?|vacancies|roundup))(?!\p{L})/iu;
 
-/** A link-only post or a digest with several labeled vacancies is not one job. */
+const RESUME =
+  /(?<!\p{L})(?:ищу\s+(?:работу|вакансию)|в\s+поиске\s+работы)(?!\p{L})|open\s+to\s+work/iu;
+/** "QA engineer - 602": a role with the number of its openings. */
+const ROLE_COUNT = /\p{L}[^\n]*\s[-–—]\s*\d+\s*$/gmu;
+const NUMBERED = /^\s*\d+[.)]\s+(.+)$/gmu;
+
+/** Two or more numbered roles before any other heading, as in "1. Python разработчик". */
+function listsRoles(text: string): boolean {
+  const first = text.search(NUMBERED);
+  if (first < 0 || isTechTitle(text.slice(0, first))) return false;
+  return [...text.matchAll(NUMBERED)].filter((match) => isTechTitle(match[1] ?? "")).length > 1;
+}
+
+/** A link-only post, a résumé, or a digest with several vacancies is not one job. */
 function isSingleVacancyPost(text: string): boolean {
   const withoutLinks = text.replace(LINK, " ");
   const heading = withoutLinks.replace(/^[^\p{L}\p{N}]+/u, "");
   if (!/\p{L}/u.test(heading) || DIGEST_HEADING.test(heading)) return false;
+  if (RESUME.test(text) || listsRoles(text)) return false;
+  if ((text.match(ROLE_COUNT)?.length ?? 0) > 1) return false;
   const labels = text.match(VACANCY_LABEL)?.length ?? 0;
   return labels <= 1;
 }
