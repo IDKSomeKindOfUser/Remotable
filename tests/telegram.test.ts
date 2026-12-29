@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { collectTelegram } from "@/sources/telegram";
+import { collectTelegram, fromRemotejobss, messages } from "@/sources/telegram";
 
 const remoteit = readFileSync(new URL("fixtures/telegram-remoteit.html", import.meta.url), "utf8");
 const remotejobss = readFileSync(
@@ -42,10 +42,24 @@ test("a Remoteit post is converted to the common format", async () => {
   expect(description).not.toMatch(/<\w|&lt;|&amp;/);
 });
 
-test("a remotejobss post is converted with the apply link in the description", async () => {
-  const found = await collect({ [remoteitUrl]: "<html></html>" });
-  const job = found.find((item) => item.externalId === "remotejobss/13527");
-  if (!job) throw new Error("remotejobss/13527 not found");
+test("the @remotejobss channel is not collected", async () => {
+  const requested: string[] = [];
+  const found = await collectTelegram(async (url) => {
+    requested.push(url);
+    if (url === remoteitUrl) return remoteit;
+    return url === remotejobssUrl ? remotejobss : "";
+  });
+
+  expect(requested).toContain(remoteitUrl);
+  expect(requested).not.toContain(remotejobssUrl);
+  expect(found.filter((job) => job.externalId.startsWith("remotejobss/"))).toEqual([]);
+});
+
+test("a remotejobss post is converted with the apply link in the description", () => {
+  const post = messages(remotejobss).find((item) => item.id === "remotejobss/13527");
+  if (!post) throw new Error("remotejobss/13527 not found");
+  const job = fromRemotejobss(post);
+  if (!job) throw new Error("remotejobss/13527 is not parsed");
 
   expect(job).toEqual({
     source: "telegram",
@@ -66,9 +80,21 @@ test("a remotejobss post is converted with the apply link in the description", a
 });
 
 test("only tech jobs are kept", async () => {
-  const found = await collect({ [remoteitUrl]: "<html></html>" });
+  const post = (id: string, line: string) =>
+    [
+      '<div class="tgme_widget_message_wrap js-widget_message_wrap">',
+      `<div class="tgme_widget_message js-widget_message" data-post="Remoteit/${id}" data-view="x">`,
+      `<div class="tgme_widget_message_text js-message_text" dir="auto">${line}</div>`,
+      '<a class="tgme_widget_message_date"><time datetime="2026-12-09T03:17:01+00:00" class="time">03:17</time></a>',
+      "</div></div>",
+    ].join("");
+  const page =
+    post("99998", "SALES MANAGER | REMOTE GLOBAL | FINTECH") +
+    post("99999", "PYTHON DEVELOPER | REMOTE GLOBAL | FINTECH");
 
-  expect(found.map((job) => job.externalId)).toEqual(["remotejobss/13527"]);
+  const found = await collect({ [remoteitUrl]: page });
+
+  expect(found.map((job) => job.externalId)).toEqual(["Remoteit/99999"]);
 });
 
 test("a country code in the post becomes the list of countries", async () => {
