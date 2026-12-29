@@ -69,6 +69,9 @@ const LEGAL_FORMS = new Set([
 
 const PLACEHOLDER_COMPANIES = new Set(["unknown", "confidential", "stealth", "не указан"]);
 
+/** Rows with one title share a card only when this share of their skill names is common. */
+const SAME_JOB_SKILLS = 0.7;
+
 /** Lowercase, without accents, ready for plain substring matching. */
 function fold(text: string): string {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -238,6 +241,29 @@ function compareCardRows(a: FeedItem, b: FeedItem): number {
   return 0;
 }
 
+/**
+ * One title often covers different jobs (billing support and voice support), so
+ * rows stay together only when their skill names mostly coincide.
+ */
+function similarSkills(a: FeedItem, b: FeedItem): boolean {
+  const first = new Set(a.job.skills.map((skill) => skill.name));
+  const second = new Set(b.job.skills.map((skill) => skill.name));
+  const shared = [...first].filter((name) => second.has(name)).length;
+  const all = first.size + second.size - shared;
+  return all === 0 || shared / all >= SAME_JOB_SKILLS;
+}
+
+/** Each row joins the first group whose best row has similar skills, or starts its own. */
+function splitBySkills(rows: FeedItem[]): FeedItem[][] {
+  const groups: [FeedItem, ...FeedItem[]][] = [];
+  for (const row of [...rows].sort(compareCardRows)) {
+    const group = groups.find(([main]) => similarSkills(main, row));
+    if (group) group.push(row);
+    else groups.push([row]);
+  }
+  return groups;
+}
+
 /** Groups rows into cards; rows without a usable key stay single cards. */
 function groupRows(rows: FeedItem[]): FeedItem[] {
   const buckets = new Map<string, FeedItem[]>();
@@ -260,8 +286,7 @@ function groupRows(rows: FeedItem[]): FeedItem[] {
   }
 
   const cards: FeedItem[] = [];
-  for (const group of groups) {
-    const sorted = [...group].sort(compareCardRows);
+  for (const sorted of groups.flatMap(splitBySkills)) {
     const main = sorted[0];
     if (main === undefined) continue;
     const others = sorted.slice(1);
