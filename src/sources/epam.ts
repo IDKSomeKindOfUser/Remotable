@@ -96,19 +96,38 @@ async function indexedPostings(fetchText: FetchText, seen: Set<string>): Promise
 
   const entries = [...urls];
   const result: unknown[] = [];
-  for (let offset = 0; offset < entries.length; offset += 2) {
-    const checked = await Promise.all(
+  let requested = 0;
+  let failed = 0;
+  let streak = 0;
+  for (let offset = 0; offset < entries.length && streak < 5; offset += 2) {
+    const outcomes = await Promise.all(
       entries.slice(offset, offset + 2).map(async ([id, url]) => {
         try {
           const { job } = detailPage.parse(nextData(await fetchText(url))).props.pageProps;
-          return posting.safeParse(job).data?.uid === id ? job : null;
+          return { job: posting.safeParse(job).data?.uid === id ? job : null, failed: false };
         } catch (error) {
-          if (!(error instanceof Error && /^(404|410) from /.test(error.message))) throw error;
-          return null;
+          const closed = error instanceof Error && /^(404|410) from /.test(error.message);
+          return { job: null, failed: !closed };
         }
       }),
     );
-    result.push(...checked.filter((job) => job !== null));
+    requested += outcomes.length;
+    for (const outcome of outcomes) {
+      if (outcome.failed) {
+        failed++;
+        streak++;
+      } else {
+        // The fifth failure stops collection even if its batch partner was read.
+        if (streak < 5) streak = 0;
+        if (outcome.job !== null) result.push(outcome.job);
+      }
+    }
+  }
+  if (failed > 0) {
+    console.log(`::warning title=EPAM::${failed} of ${requested} vacancy pages failed`);
+  }
+  if (result.length === 0 && failed > 0) {
+    throw new Error("EPAM vacancy pages failed");
   }
   return result;
 }
