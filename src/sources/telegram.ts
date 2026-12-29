@@ -10,7 +10,7 @@ import { expiresInWeek, locationFromCountries } from "./shared";
 import type { FetchText } from "./source";
 import { parseChannelPost } from "./telegram-post";
 
-const EXISTING_CHANNELS = ["Remoteit", "remotejobss"] as const;
+const EXISTING_CHANNELS = ["Remoteit"] as const;
 const NEW_CHANNELS = [
   "wntddev",
   "jobs_in_it_remoute",
@@ -157,7 +157,7 @@ export function fromRemoteit(post: Message): Job | null {
   return build(post, title, company, toLocation(rawLocation.trim()));
 }
 
-/** @remotejobss posts have a "JOB OPPORTUNITY" card and an "Apply Now" button. */
+/** Not collected any more, kept for the evals. @remotejobss posts have a "JOB OPPORTUNITY" card and an "Apply Now" button. */
 export function fromRemotejobss(post: Message): Job | null {
   const title = /🚀\s*(.+?)\s*\n/.exec(post.text)?.[1]?.trim();
   const company = /🏢\s*Company:\s*(.+?)\s*\n/.exec(post.text)?.[1]?.trim();
@@ -252,7 +252,7 @@ export async function collectTelegram(fetchText: FetchText): Promise<Job[]> {
           .filter((job): job is Job => job !== null);
       } else {
         for (const post of found) {
-          const job = channel === "Remoteit" ? fromRemoteit(post) : fromRemotejobss(post);
+          const job = fromRemoteit(post);
           if (job) channelJobs.push(job);
         }
       }

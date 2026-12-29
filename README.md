@@ -41,7 +41,7 @@ You can also:
 - see which missing skills come up most often in the jobs on screen
 - switch between English and Russian, and between a light and a dark theme
 
-Jobs are collected every night from Himalayas, We Work Remotely, Hacker News "Who is hiring", Remote OK, Arbeitnow, AI Dev Jobs, Level, Artificial Intelligence Jobs, a few company career pages and the Telegram channels @Remoteit and @remotejobss. Each job links to its original posting. A vacancy posted on two boards is kept once, and expired ones are deleted.
+Jobs are collected every night from Himalayas, We Work Remotely, Hacker News "Who is hiring", Remote OK, Arbeitnow, AI Dev Jobs, Level, Artificial Intelligence Jobs, a few company career pages and several public Telegram channels listed in the site footer. Each job links to its original posting. A vacancy posted on two boards is kept once, and expired ones are deleted.
 
 ## The AI part
 
