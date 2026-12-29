@@ -311,7 +311,9 @@ function VerdictBody({
             target="_blank"
             rel="noopener noreferrer"
           >
-            {t.drawer.openOn(SOURCE_LABELS[job.source])}
+            {job.source === "company"
+              ? t.drawer.openOnCompany
+              : t.drawer.openOn(SOURCE_LABELS[job.source])}
             <ArrowUpRight className="source-arrow" size={16} strokeWidth={1.75} aria-hidden />
           </a>
         </div>

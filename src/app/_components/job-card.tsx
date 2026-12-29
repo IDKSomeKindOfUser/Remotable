@@ -175,7 +175,9 @@ export function JobCard({ item, country, lang, onOpen }: Props) {
           ))}
         </ul>
 
-        <p className="job-foot">{t.card.via(SOURCE_LABELS[job.source])}</p>
+        <p className="job-foot">
+          {job.source === "company" ? t.card.viaCompany : t.card.via(SOURCE_LABELS[job.source])}
+        </p>
       </div>
     </article>
   );
