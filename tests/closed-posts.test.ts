@@ -50,6 +50,7 @@ describe("isPastDeadline", () => {
     "Apply by 2026-12-15",
     "Application deadline: 15/12/26",
     "Valid until 15.12.2026",
+    "Apply by 15 December 2026",
   ])("expires at the next UTC midnight: %s", (line) => {
     const text = `Data engineer\n${line}\nRemote`;
     expect(isPastDeadline(text, lastOpenInstant)).toBe(false);

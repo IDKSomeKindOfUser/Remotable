@@ -4,6 +4,7 @@ import { countriesIn } from "@/jobs/places";
 import { salaryFromText } from "@/jobs/salary-text";
 import { isTechTitle } from "@/jobs/tech-title";
 import { isContactLabel } from "@/letters/contacts";
+import { isClosedPost, isPastDeadline } from "./closed";
 import { htmlToText } from "./html";
 import { levelsFromPost, levelsFromTitle } from "./level";
 import { expiresInWeek, locationFromCountries } from "./shared";
@@ -232,7 +233,7 @@ export function fromChannelPost(post: Message): Job | null {
 
 export async function collectTelegram(
   fetchText: FetchText,
-  _now: Date = new Date(),
+  now: Date = new Date(),
 ): Promise<Job[]> {
   const jobs: Job[] = [];
   let validPage = false;
@@ -247,14 +248,17 @@ export async function collectTelegram(
         .map((post) => ({ post, timestamp: Date.parse(post.date) }))
         .filter(({ timestamp }) => Number.isFinite(timestamp));
       validPage ||= dated.length > 0;
+      const open = dated.filter(
+        ({ post }) => !isClosedPost(post.text) && !isPastDeadline(post.text, now),
+      );
       if ((NEW_CHANNELS as readonly string[]).includes(channel)) {
-        channelJobs = dated
+        channelJobs = open
           .sort((left, right) => right.timestamp - left.timestamp)
           .slice(0, MAX_NEW_CHANNEL_POSTS)
           .map(({ post }) => fromChannelPost(post))
           .filter((job): job is Job => job !== null);
       } else {
-        for (const post of found) {
+        for (const { post } of open) {
           const job = fromRemoteit(post);
           if (job) channelJobs.push(job);
         }
