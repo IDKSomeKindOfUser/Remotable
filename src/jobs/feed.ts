@@ -25,6 +25,8 @@ export type FeedFilters = {
   formats?: WorkFormat[];
   /** Absent means every language. */
   language?: JobLanguage;
+  /** Absent, null or not positive means any age. */
+  maxAgeDays?: number | null;
 };
 
 export type FeedItem = { job: FeedJob; result: VerdictResult; variants?: FeedItem[] };
@@ -311,7 +313,7 @@ export function buildFeed(
   jobs: FeedJob[],
   user: { country: string; skills: string[] },
   filters: FeedFilters,
-  options?: { group?: boolean },
+  options?: { group?: boolean; now?: Date },
 ): Feed {
   const words = searchWords(filters.query);
   const levels = new Set(filters.seniority);

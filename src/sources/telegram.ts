@@ -230,7 +230,10 @@ export function fromChannelPost(post: Message): Job | null {
   return job;
 }
 
-export async function collectTelegram(fetchText: FetchText): Promise<Job[]> {
+export async function collectTelegram(
+  fetchText: FetchText,
+  _now: Date = new Date(),
+): Promise<Job[]> {
   const jobs: Job[] = [];
   let validPage = false;
   for (const channel of TELEGRAM_CHANNELS) {
