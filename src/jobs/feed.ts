@@ -27,7 +27,7 @@ export type FeedFilters = {
   language?: JobLanguage;
 };
 
-export type FeedItem = { job: FeedJob; result: VerdictResult };
+export type FeedItem = { job: FeedJob; result: VerdictResult; variants?: FeedItem[] };
 
 /** A missing skill and the number of jobs that ask for it. */
 export type MissingSkill = { name: string; count: number };
@@ -43,6 +43,31 @@ export type Feed = {
 const VERDICT_ORDER: Record<Verdict, number> = { fit: 0, maybe: 1, no: 2 };
 
 const TOP_MISSING_LIMIT = 8;
+
+const LEGAL_FORMS = new Set([
+  "inc",
+  "llc",
+  "ltd",
+  "limited",
+  "gmbh",
+  "corp",
+  "corporation",
+  "plc",
+  "ag",
+  "bv",
+  "sas",
+  "srl",
+  "ооо",
+  "оао",
+  "зао",
+  "пао",
+  "ао",
+  "ип",
+  "осоо",
+  "тоо",
+]);
+
+const PLACEHOLDER_COMPANIES = new Set(["unknown", "confidential", "stealth", "не указан"]);
 
 /** Lowercase, without accents, ready for plain substring matching. */
 function fold(text: string): string {
@@ -155,6 +180,100 @@ function byNewest(a: FeedItem, b: FeedItem): number {
   return timeOf(b) - timeOf(a);
 }
 
+function bySort(sort: FeedFilters["sort"]): (a: FeedItem, b: FeedItem) => number {
+  return (a, b) => {
+    if (sort === "fit") {
+      const byVerdict = VERDICT_ORDER[a.result.verdict] - VERDICT_ORDER[b.result.verdict];
+      if (byVerdict !== 0) return byVerdict;
+    }
+    if (sort === "salary") {
+      const byPay = bySalary(a, b);
+      if (byPay !== 0) return byPay;
+    }
+    return byNewest(a, b);
+  };
+}
+
+/** Lowercase, ё as е, punctuation treated as a separator, legal forms dropped. */
+function companyKey(company: string): string {
+  return company
+    .toLowerCase()
+    .replaceAll("ё", "е")
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
+    .filter((word) => word !== "" && !LEGAL_FORMS.has(word))
+    .join(" ");
+}
+
+/** Lowercase, ё as е, punctuation except + and # treated as a separator. */
+function titleKey(title: string): string {
+  return title
+    .toLowerCase()
+    .replaceAll("ё", "е")
+    .split(/[^\p{L}\p{M}\p{N}+#]+/u)
+    .filter((word) => word !== "")
+    .join(" ");
+}
+
+function seniorityKey(levels: string[]): string {
+  return JSON.stringify([...new Set(levels)].sort());
+}
+
+function groupKey(row: FeedItem): string | null {
+  const company = companyKey(row.job.company);
+  if (company === "" || PLACEHOLDER_COMPANIES.has(company)) return null;
+  return JSON.stringify([company, titleKey(row.job.title), seniorityKey(row.job.seniority)]);
+}
+
+/** Best verdict first, then unblocked, newest, source and externalId. */
+function compareCardRows(a: FeedItem, b: FeedItem): number {
+  const byVerdict = VERDICT_ORDER[a.result.verdict] - VERDICT_ORDER[b.result.verdict];
+  if (byVerdict !== 0) return byVerdict;
+  if (a.result.countryBlocked !== b.result.countryBlocked) {
+    return a.result.countryBlocked ? 1 : -1;
+  }
+  const byDate = byNewest(a, b);
+  if (byDate !== 0) return byDate;
+  if (a.job.source !== b.job.source) return a.job.source < b.job.source ? -1 : 1;
+  if (a.job.externalId !== b.job.externalId) return a.job.externalId < b.job.externalId ? -1 : 1;
+  return 0;
+}
+
+/** Groups rows into cards; rows without a usable key stay single cards. */
+function groupRows(rows: FeedItem[]): FeedItem[] {
+  const buckets = new Map<string, FeedItem[]>();
+  const groups: FeedItem[][] = [];
+
+  for (const row of rows) {
+    const key = groupKey(row);
+    if (key === null) {
+      groups.push([row]);
+      continue;
+    }
+    const existing = buckets.get(key);
+    if (existing) {
+      existing.push(row);
+    } else {
+      const bucket = [row];
+      buckets.set(key, bucket);
+      groups.push(bucket);
+    }
+  }
+
+  const cards: FeedItem[] = [];
+  for (const group of groups) {
+    const sorted = [...group].sort(compareCardRows);
+    const main = sorted[0];
+    if (main === undefined) continue;
+    const others = sorted.slice(1);
+    const card: FeedItem = { job: main.job, result: main.result };
+    if (others.length > 0) {
+      card.variants = others.map((variant) => ({ job: variant.job, result: variant.result }));
+    }
+    cards.push(card);
+  }
+  return cards;
+}
+
 /**
  * Builds the jobs feed: judges every job against the user's skills and the
  * chosen country, then filters, counts and sorts without changing the input.
@@ -167,6 +286,7 @@ export function buildFeed(
   jobs: FeedJob[],
   user: { country: string; skills: string[] },
   filters: FeedFilters,
+  options?: { group?: boolean },
 ): Feed {
   const words = searchWords(filters.query);
   const levels = new Set(filters.seniority);
@@ -194,6 +314,27 @@ export function buildFeed(
       matchesSalary(item.job, minSalary),
   );
 
+  const sort = bySort(filters.sort);
+
+  if (options?.group === true) {
+    const cards = groupRows(searched);
+    const verdictCounts: Record<Verdict, number> = { fit: 0, maybe: 0, no: 0 };
+    for (const card of cards) verdictCounts[card.result.verdict] += 1;
+
+    const items = cards.filter(
+      (card) => chosenVerdicts.size === 0 || chosenVerdicts.has(card.result.verdict),
+    );
+    items.sort(sort);
+
+    return {
+      items,
+      total: groupRows(judged).length,
+      verdictCounts,
+      seniorities: collectSeniorities(visibleJobs),
+      topMissing: collectTopMissing(cards),
+    };
+  }
+
   const verdictCounts: Record<Verdict, number> = { fit: 0, maybe: 0, no: 0 };
   for (const item of searched) verdictCounts[item.result.verdict] += 1;
 
@@ -201,17 +342,7 @@ export function buildFeed(
     (item) => chosenVerdicts.size === 0 || chosenVerdicts.has(item.result.verdict),
   );
 
-  items.sort((a, b) => {
-    if (filters.sort === "fit") {
-      const byVerdict = VERDICT_ORDER[a.result.verdict] - VERDICT_ORDER[b.result.verdict];
-      if (byVerdict !== 0) return byVerdict;
-    }
-    if (filters.sort === "salary") {
-      const byPay = bySalary(a, b);
-      if (byPay !== 0) return byPay;
-    }
-    return byNewest(a, b);
-  });
+  items.sort(sort);
 
   return {
     items,

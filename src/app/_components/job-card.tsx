@@ -178,6 +178,30 @@ export function JobCard({ item, country, lang, onOpen }: Props) {
         <p className="job-foot">
           {job.source === "company" ? t.card.viaCompany : t.card.via(SOURCE_LABELS[job.source])}
         </p>
+
+        {item.variants && item.variants.length > 0 && (
+          <details className="card-variants">
+            <summary>{t.card.variants(item.variants.length)}</summary>
+            <ul>
+              {item.variants.map((variant) => {
+                const VariantIcon = VERDICT_ICONS[variant.result.verdict];
+                const variantSalary = salaryText(variant.job.salary, lang);
+                return (
+                  <li key={`${variant.job.source}-${variant.job.externalId}`}>
+                    <a href={variant.job.url} target="_blank" rel="noopener noreferrer">
+                      {locationText(variant.job.location, lang)}
+                    </a>
+                    {variantSalary !== null && <span className="num">{variantSalary}</span>}
+                    <span className={`tag tag-${variant.result.verdict}`}>
+                      <VariantIcon size={16} strokeWidth={1.75} aria-hidden />
+                      {t.card[variant.result.verdict]}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        )}
       </div>
     </article>
   );

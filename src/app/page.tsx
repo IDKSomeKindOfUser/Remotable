@@ -149,6 +149,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     jobs,
     { country, skills },
     { query, country, verdicts, formats, language, seniority, sort, minSalary },
+    { group: true },
   );
 
   const pages = Math.max(1, Math.ceil(feed.items.length / PAGE_SIZE));

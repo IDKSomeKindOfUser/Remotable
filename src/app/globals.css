@@ -1955,6 +1955,99 @@ select.select:focus-visible,
   color: var(--ink-2);
 }
 
+/* Other rows of the same vacancy, inside the card above the stretched open button. */
+.card-variants {
+  position: relative;
+  z-index: 1;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+
+.card-variants > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  user-select: none;
+}
+
+.card-variants > summary::-webkit-details-marker {
+  display: none;
+}
+
+.card-variants > summary::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.card-variants[open] > summary::before {
+  content: "−";
+}
+
+.card-variants > summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.card-variants > summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.card-variants > ul {
+  max-height: 280px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.card-variants li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+  padding: 8px 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.card-variants li + li {
+  border-top: 1px dashed var(--line);
+}
+
+.card-variants li a {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--ink) 40%, transparent);
+  text-underline-offset: 2px;
+}
+
+.card-variants li a:hover {
+  text-decoration-color: var(--ink);
+}
+
 /* Verdict badge */
 
 .tag {
