@@ -39,9 +39,18 @@ function summary(feed: Feed): Array<[string, string[] | undefined]> {
 }
 
 const sk = (name: string, required = true) => ({ name, required });
-const fitSkills = [sk("React"), sk("TypeScript"), sk("Node.js")];
-const maybeSkills = [sk("React"), sk("Go"), sk("SQL", false)];
-const noSkills = [sk("Go"), sk("Rust")];
+// Rows of one card share most skill names; which of them are required sets the verdict.
+const opt = (name: string) => sk(name, false);
+const fitSkills = [sk("React"), sk("TypeScript"), sk("Node.js"), opt("Go"), opt("Rust")];
+const maybeSkills = [sk("React"), sk("TypeScript"), sk("Node.js"), sk("Go"), sk("Rust")];
+const noSkills = [
+  opt("React"),
+  opt("TypeScript"),
+  opt("Node.js"),
+  sk("Go"),
+  sk("Rust"),
+  sk("Kafka"),
+];
 
 const salary = (amount: number) => ({
   min: amount,
@@ -222,6 +231,50 @@ describe("group key", () => {
       ["only-senior", undefined],
       ["set-new", ["set-dup", "set-old"]],
     ]);
+  });
+});
+
+describe("rows with different skills", () => {
+  const named = (names: string[]) => names.map((name) => sk(name));
+  // None of these is the user's skill, so every row gets the same verdict and date sets the order.
+  const ten = ["Go", "Rust", "Java", "Kafka", "AWS", "SQL", "Git", "Scala", "Ruby", "PHP"];
+  const pair = (first: string[], second: string[]) => [
+    makeJob({ id: "first", skills: named(first), publishedAt: on(2) }),
+    makeJob({ id: "second", skills: named(second), publishedAt: on(1) }),
+  ];
+
+  test("stay in one card when 70 percent of the skill names are shared", () => {
+    expect(summary(grouped(pair(ten, ten.slice(0, 7))))).toEqual([["first", ["second"]]]);
+  });
+
+  test("get separate cards when less than 70 percent are shared", () => {
+    expect(summary(grouped(pair(ten, ten.slice(0, 6))))).toEqual([
+      ["first", undefined],
+      ["second", undefined],
+    ]);
+  });
+
+  test("get separate cards when only one of them has skills", () => {
+    expect(summary(grouped(pair(["React"], [])))).toEqual([
+      ["first", undefined],
+      ["second", undefined],
+    ]);
+  });
+
+  test("group the alike rows and leave the different one alone", () => {
+    const jobs = [
+      makeJob({ id: "billing-new", skills: named(["SQL", "REST"]), publishedAt: on(3) }),
+      makeJob({ id: "voice", skills: named(["React", "Java", "AWS"]), publishedAt: on(2) }),
+      makeJob({ id: "billing-old", skills: named(["REST", "SQL"]), publishedAt: on(1) }),
+    ];
+
+    const feed = grouped(jobs);
+
+    expect(summary(feed)).toEqual([
+      ["billing-new", ["billing-old"]],
+      ["voice", undefined],
+    ]);
+    expect(feed.total).toBe(2);
   });
 });
 
@@ -523,7 +576,7 @@ describe("cards", () => {
         id: "acme-no",
         company: "Acme",
         publishedAt: on(5),
-        skills: [sk("Go"), sk("Rust")],
+        skills: [sk("React"), sk("TypeScript"), sk("Node.js"), sk("Docker"), sk("Go")],
       }),
       makeJob({
         id: "globex-main",
@@ -535,7 +588,7 @@ describe("cards", () => {
         id: "globex-other",
         company: "Globex",
         publishedAt: on(2),
-        skills: [sk("Go"), sk("Rust")],
+        skills: [sk("React", false), sk("Go"), sk("SQL")],
       }),
     ];
 
