@@ -25,6 +25,9 @@ const CLOSED_PATTERNS = [
 
 const NEG_BEFORE =
   /(?:^|[^\p{L}\p{N}])(?:не(?:\s+совсем)?|not(?:\s+yet)?|never|isn't|no\s+longer)\s*$/iu;
+/** "Until the role is filled" or "если вакансия закрыта" say nothing about today. */
+const CONDITION_BEFORE =
+  /(?<![\p{L}\p{N}])(?:until|till|once|when|if|если|когда|как\s+только)(?:\s+(?:the|this|our|a|an|open|эта|данная|наша))*\s*$/iu;
 const CLOSED_PREFIX_RE = /^[^\p{L}\p{N}]*(?:закрыт[оа](?![\p{L}\p{N}])|\[closed\])/iu;
 
 /** Whether a post says the vacancy is already closed. */
@@ -42,7 +45,7 @@ export function isClosedPost(text: string): boolean {
         const match = withGlobal.exec(line);
         if (!match) break;
         const before = line.slice(Math.max(0, match.index - 30), match.index);
-        if (NEG_BEFORE.test(before)) continue;
+        if (NEG_BEFORE.test(before) || CONDITION_BEFORE.test(before)) continue;
         return true;
       }
     }
@@ -54,7 +57,7 @@ const DEADLINE_START_RE =
   /(?<![\p{L}\p{N}])(?:отклик\p{L}*|заяв(?:к\p{L}*|ок)|при[её]м\s+заявок|дедлайн|срок\s+актуальности(?:\s+вакансии)?|apply\s+(?:by|before|until)|deadline|applications?\s+(?:close|deadline)|closing\s+date|valid\s+until|open\s+until)(?![\p{L}\p{N}])/iu;
 
 const DATE_AFTER_CONTEXT_RE =
-  /^(?:[^\d\n.!?]{0,30}(?<![\p{L}\p{N}])(?:до|не\s+позднее|by|until)\s+|[\s—–:,-]*)(?:(?:(\d{1,2})\s+([a-zа-яё]+)\s+(\d{4}))|(?:(\d{1,2})[./-](\d{1,2})[./-](\d{2,4}))|(?:(\d{4})-(\d{2})-(\d{2})))/iu;
+  /^(?:[^\d\n.!?]{0,30}(?<![\p{L}\p{N}])(?:до|не\s+позднее|by|until)\s+|[\s—–:,-]*)(?:(?:(\d{1,2})\s+([a-zа-яё]+)\s+(\d{4}))|(?:(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2}))|(?:(\d{4})-(\d{2})-(\d{2})))(?!\d)/iu;
 
 const MONTHS = [
   "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split(" "),

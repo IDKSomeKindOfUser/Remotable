@@ -278,8 +278,8 @@ function splitBySkills(rows: FeedItem[]): FeedItem[][] {
   return groups;
 }
 
-/** Groups rows into cards; rows without a usable key stay single cards. */
-function groupRows(rows: FeedItem[]): FeedItem[] {
+/** Splits rows into groups, best row first; rows without a usable key stay alone. */
+function groupRows(rows: FeedItem[]): FeedItem[][] {
   const buckets = new Map<string, FeedItem[]>();
   const groups: FeedItem[][] = [];
 
@@ -299,18 +299,17 @@ function groupRows(rows: FeedItem[]): FeedItem[] {
     }
   }
 
-  const cards: FeedItem[] = [];
-  for (const sorted of groups.flatMap(splitBySkills)) {
-    const main = sorted[0];
-    if (main === undefined) continue;
-    const others = sorted.slice(1);
-    const card: FeedItem = { job: main.job, result: main.result };
-    if (others.length > 0) {
-      card.variants = others.map((variant) => ({ job: variant.job, result: variant.result }));
-    }
-    cards.push(card);
+  return groups.flatMap(splitBySkills);
+}
+
+/** One card for a group: the best row, with the others as variants. */
+function toCard([main, ...others]: FeedItem[]): FeedItem[] {
+  if (main === undefined) return [];
+  const card: FeedItem = { job: main.job, result: main.result };
+  if (others.length > 0) {
+    card.variants = others.map((variant) => ({ job: variant.job, result: variant.result }));
   }
-  return cards;
+  return [card];
 }
 
 /**
@@ -359,7 +358,10 @@ export function buildFeed(
   const sort = bySort(filters.sort);
 
   if (options?.group === true) {
-    const cards = groupRows(searched);
+    // Grouped once, before the filters, so a filter never splits one card into two.
+    const groups = groupRows(judged);
+    const shown = new Set(searched);
+    const cards = groups.flatMap((group) => toCard(group.filter((row) => shown.has(row))));
     const verdictCounts: Record<Verdict, number> = { fit: 0, maybe: 0, no: 0 };
     for (const card of cards) verdictCounts[card.result.verdict] += 1;
 
@@ -370,7 +372,7 @@ export function buildFeed(
 
     return {
       items,
-      total: groupRows(judged).length,
+      total: groups.length,
       verdictCounts,
       seniorities: collectSeniorities(visibleJobs),
       topMissing: collectTopMissing(cards),

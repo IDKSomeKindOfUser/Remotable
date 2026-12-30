@@ -66,11 +66,30 @@ function CompanyMark({ company, logo }: { company: string; logo?: string }) {
   );
 }
 
+/** Link names for the other rows: the place, then the source and a number while they repeat. */
+function variantNames(variants: FeedItem[], lang: Lang): string[] {
+  const t = messages(lang);
+  const repeated = (names: string[], name: string) =>
+    names.indexOf(name) !== names.lastIndexOf(name);
+  const places = variants.map(({ job }) => locationText(job.location, lang));
+  const sourced = variants.map(({ job }, index) => {
+    const place = places[index] ?? "";
+    if (!repeated(places, place)) return place;
+    const source = job.source === "company" ? t.card.viaCompany : SOURCE_LABELS[job.source];
+    return `${place} · ${source}`;
+  });
+  return sourced.map((name, index) => {
+    if (!repeated(sourced, name)) return name;
+    return `${name} · ${sourced.slice(0, index + 1).filter((other) => other === name).length}`;
+  });
+}
+
 /** One vacancy as a card: cover tone, verdict badge, mark, meta, chips, source. */
 export function JobCard({ item, country, lang, onOpen }: Props) {
   const { job, result } = item;
   const t = messages(lang);
   const Icon = VERDICT_ICONS[result.verdict];
+  const names = variantNames(item.variants ?? [], lang);
   const label = t.card[result.verdict];
 
   const shownMissing = result.missingRequired.slice(0, MISSING_LIMIT);
@@ -183,13 +202,13 @@ export function JobCard({ item, country, lang, onOpen }: Props) {
           <details className="card-variants">
             <summary>{t.card.variants(item.variants.length)}</summary>
             <ul>
-              {item.variants.map((variant) => {
+              {item.variants.map((variant, index) => {
                 const VariantIcon = VERDICT_ICONS[variant.result.verdict];
                 const variantSalary = salaryText(variant.job.salary, lang);
                 return (
                   <li key={`${variant.job.source}-${variant.job.externalId}`}>
                     <a href={variant.job.url} target="_blank" rel="noopener noreferrer">
-                      {locationText(variant.job.location, lang)}
+                      {names[index]}
                     </a>
                     {variantSalary !== null && <span className="num">{variantSalary}</span>}
                     <span className={`tag tag-${variant.result.verdict}`}>
