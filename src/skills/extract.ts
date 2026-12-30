@@ -252,3 +252,15 @@ export function extractSkills(title: string, description: string): FoundSkill[] 
   }
   return result;
 }
+
+/** Every mention of a known skill in a text, in text order within each line. */
+export function skillMentions(text: string): { name: string; start: number }[] {
+  const mentions: { name: string; start: number }[] = [];
+  let offset = 0;
+  for (const line of text.split("\n")) {
+    const found = findInLine(line).sort((a, b) => a.start - b.start);
+    for (const { name, start } of found) mentions.push({ name, start: offset + start });
+    offset += line.length + 1;
+  }
+  return mentions;
+}
