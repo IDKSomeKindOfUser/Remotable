@@ -1,6 +1,7 @@
 import { and, desc, eq, getTableColumns } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { jobs as jobsTable, logoColors } from "@/db/schema";
+import { markKey } from "@/marks/marks";
 import type { FoundSkill } from "@/skills/extract";
 import { listJobSkills } from "@/skills/store";
 import { type Job, type JobLanguage, jobLanguageOf, type WorkFormat, workFormatOf } from "./job";
@@ -318,13 +319,13 @@ function toCard([main, ...others]: FeedItem[]): FeedItem[] {
  *
  * `verdictCounts` covers the search, seniority, age and salary filters but not
  * the verdict filter, so the sidebar always shows how many jobs sit behind each
- * verdict.
+ * verdict. Jobs the visitor put away (`hidden`) are left out of every count.
  */
 export function buildFeed(
   jobs: FeedJob[],
   user: { country: string; skills: string[] },
   filters: FeedFilters,
-  options?: { group?: boolean; now?: Date },
+  options?: { group?: boolean; now?: Date; hidden?: (key: string) => boolean },
 ): Feed {
   const words = searchWords(filters.query);
   const levels = new Set(filters.seniority);
@@ -345,21 +346,29 @@ export function buildFeed(
     ),
   }));
 
-  const searched = judged.filter(
-    (item) =>
-      matchesFormat(item.job, chosenFormats) &&
-      matchesLanguage(item.job, chosenLanguage) &&
-      matchesSearch(item.job, words) &&
-      matchesSeniority(item.job, levels) &&
-      matchesSalary(item.job, minSalary) &&
-      matchesAge(item.job, maxAgeDays, now),
+  // Grouped once, before the filters, so a filter never splits one card into two.
+  const allGroups = options?.group === true ? groupRows(judged) : judged.map((row) => [row]);
+  const isHidden = options?.hidden ?? (() => false);
+  // One row put away takes its whole card with it, whatever the filters leave.
+  const groups = allGroups.filter(
+    (group) => !group.some(({ job }) => isHidden(markKey(job.source, job.externalId))),
   );
+
+  const searched = groups
+    .flat()
+    .filter(
+      (item) =>
+        matchesFormat(item.job, chosenFormats) &&
+        matchesLanguage(item.job, chosenLanguage) &&
+        matchesSearch(item.job, words) &&
+        matchesSeniority(item.job, levels) &&
+        matchesSalary(item.job, minSalary) &&
+        matchesAge(item.job, maxAgeDays, now),
+    );
 
   const sort = bySort(filters.sort);
 
   if (options?.group === true) {
-    // Grouped once, before the filters, so a filter never splits one card into two.
-    const groups = groupRows(judged);
     const shown = new Set(searched);
     const cards = groups.flatMap((group) => toCard(group.filter((row) => shown.has(row))));
     const verdictCounts: Record<Verdict, number> = { fit: 0, maybe: 0, no: 0 };
@@ -390,7 +399,7 @@ export function buildFeed(
 
   return {
     items,
-    total: visibleJobs.length,
+    total: groups.length,
     verdictCounts,
     seniorities: collectSeniorities(visibleJobs),
     topMissing: collectTopMissing(searched),
