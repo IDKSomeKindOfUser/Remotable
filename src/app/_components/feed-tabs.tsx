@@ -73,7 +73,7 @@ const ROWS_MAX = 200;
 
 /** All rows, not just the first: a card whose rows changed has to be loaded again. */
 function markId(mark: Mark): string {
-  return mark.keys.join(" ");
+  return JSON.stringify(mark.keys);
 }
 
 type MarkedListProps = {
