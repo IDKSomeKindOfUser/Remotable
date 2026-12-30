@@ -80,6 +80,8 @@ describe("live posts that mention closing", () => {
     "Apply now. Hiring is ongoing until the role is filled.",
     "We will remove this post once the vacancy is filled.",
     "Когда набор закрыт, пост удаляется",
+    "Apply until the senior position is filled.",
+    "Apply until the senior backend developer position is filled.",
   ])("stays open: %s", (text) => {
     expect(isClosedPost(text)).toBe(false);
   });

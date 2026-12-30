@@ -27,7 +27,7 @@ const NEG_BEFORE =
   /(?:^|[^\p{L}\p{N}])(?:не(?:\s+совсем)?|not(?:\s+yet)?|never|isn't|no\s+longer)\s*$/iu;
 /** "Until the role is filled" or "если вакансия закрыта" say nothing about today. */
 const CONDITION_BEFORE =
-  /(?<![\p{L}\p{N}])(?:until|till|once|when|if|если|когда|как\s+только)(?:\s+(?:the|this|our|a|an|open|эта|данная|наша))*\s*$/iu;
+  /(?<![\p{L}\p{N}])(?:until|till|once|when|if|если|когда|как\s+только)(?:\s+[\p{L}\p{N}-]+){0,4}\s*$/iu;
 const CLOSED_PREFIX_RE = /^[^\p{L}\p{N}]*(?:закрыт[оа](?![\p{L}\p{N}])|\[closed\])/iu;
 
 /** Whether a post says the vacancy is already closed. */
@@ -44,7 +44,7 @@ export function isClosedPost(text: string): boolean {
       for (;;) {
         const match = withGlobal.exec(line);
         if (!match) break;
-        const before = line.slice(Math.max(0, match.index - 30), match.index);
+        const before = line.slice(Math.max(0, match.index - 60), match.index);
         if (NEG_BEFORE.test(before) || CONDITION_BEFORE.test(before)) continue;
         return true;
       }
