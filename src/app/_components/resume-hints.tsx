@@ -1,27 +1,30 @@
 "use client";
 
-import { ArrowUpToLine, ClipboardPaste, FilePlus, FileUp, Pencil, Search } from "lucide-react";
+import { ClipboardPaste, FileUp, Pencil } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import { resumeHints } from "@/resume/hints";
 import { setSessionResume, useSessionResume } from "@/resume/session";
 import type { FoundSkill } from "@/skills/extract";
-
-const HINT_GROUPS = [
-  { key: "once", Icon: Pencil },
-  { key: "raise", Icon: ArrowUpToLine },
-  { key: "unmentioned", Icon: FilePlus },
-  { key: "absent", Icon: Search },
-] as const;
+import { ResumeEditor, ResumeHintGroups } from "./resume-editor";
 
 type Props = {
   lang: Lang;
   jobSkills: FoundSkill[];
   userSkills: string[];
   resume?: string | null;
+  company: string;
+  jobTitle: string;
 };
 
-export function ResumeHintsSection({ lang, jobSkills, userSkills, resume }: Props) {
+export function ResumeHintsSection({
+  lang,
+  jobSkills,
+  userSkills,
+  resume,
+  company,
+  jobTitle,
+}: Props) {
   const t = messages(lang);
   const session = useSessionResume();
   const [pasting, setPasting] = useState(false);
@@ -29,6 +32,7 @@ export function ResumeHintsSection({ lang, jobSkills, userSkills, resume }: Prop
   const [reading, setReading] = useState(false);
   const [error, setError] = useState("");
   const [focusNext, setFocusNext] = useState<"paste" | "title" | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const pasteRef = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -155,44 +159,43 @@ export function ResumeHintsSection({ lang, jobSkills, userSkills, resume }: Prop
             </p>
           )}
         </>
-      ) : hints !== null ? (
+      ) : (
         <>
-          {HINT_GROUPS.map(({ key, Icon }) => {
-            const list = hints[key];
-            if (list.length === 0) return null;
-            const copy = t.hints[key];
-            return (
-              <div className="hint" key={key}>
-                <div>
-                  <h4>
-                    <Icon size={14} strokeWidth={1.75} aria-hidden />
-                    {copy.title}
-                  </h4>
-                  <p>{copy.explanation}</p>
-                </div>
-                <ul>
-                  {list.map((skill) => (
-                    <li key={skill.name}>
-                      <span className="hint-skill">{skill.name}</span>
-                      <span className="hint-tag">
-                        {skill.required ? t.hints.required : t.hints.optional}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-          {HINT_GROUPS.every(({ key }) => hints[key].length === 0) && (
-            <p className="helper">{t.hints.covered}</p>
+          {hints !== null && (
+            <>
+              <ResumeHintGroups lang={lang} hints={hints} />
+              {fromSession && (
+                <button
+                  className="btn-secondary hints-replace"
+                  type="button"
+                  onClick={clearSession}
+                >
+                  {t.hints.replace}
+                </button>
+              )}
+            </>
           )}
-          {fromSession && (
-            <button className="btn-secondary hints-replace" type="button" onClick={clearSession}>
-              {t.hints.replace}
-            </button>
+          <button
+            className="btn-secondary hints-edit"
+            type="button"
+            onClick={() => setEditorOpen(true)}
+          >
+            <Pencil size={16} strokeWidth={1.75} aria-hidden />
+            {t.editor.open}
+          </button>
+          {editorOpen && (
+            <ResumeEditor
+              lang={lang}
+              jobSkills={jobSkills}
+              userSkills={userSkills}
+              original={text}
+              company={company}
+              jobTitle={jobTitle}
+              onClose={() => setEditorOpen(false)}
+            />
           )}
         </>
-      ) : null}
+      )}
     </section>
   );
 }

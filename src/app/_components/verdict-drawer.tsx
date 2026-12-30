@@ -447,6 +447,8 @@ function VerdictBody({
           jobSkills={job.skills}
           userSkills={result.matched}
           resume={resume}
+          company={job.company}
+          jobTitle={job.title}
         />
 
         <section className="drawer-group">
