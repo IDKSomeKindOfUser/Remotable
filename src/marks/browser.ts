@@ -5,7 +5,8 @@ export const MARKS_KEY = "remotable_marks";
 
 const YEAR_SECONDS = 60 * 60 * 24 * 365;
 
-function readCookie(): string {
+/** The text of the cookie with the hidden jobs. */
+export function readCookie(): string {
   const start = `${HIDDEN_COOKIE}=`;
   const found = document.cookie.split("; ").find((part) => part.startsWith(start));
   return found?.slice(start.length) ?? "";
@@ -15,6 +16,15 @@ function writeCookie(text: string): void {
   const age = text === "" ? 0 : YEAR_SECONDS;
   // biome-ignore lint/suspicious/noDocumentCookie: the server reads this cookie on the next request
   document.cookie = `${HIDDEN_COOKIE}=${text}; Path=/; Max-Age=${age}; SameSite=Lax`;
+}
+
+/** Never throws. */
+export function clearHiddenCookie(): void {
+  try {
+    writeCookie("");
+  } catch {
+    // Blocked cookies hide nothing.
+  }
 }
 
 /** The marks kept in this browser, or null when the storage cannot be read. */

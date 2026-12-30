@@ -225,7 +225,8 @@ const en = {
       "Your profile was changed in another tab or on another device. Your edits are still here.",
     overwrite: "Save my version anyway",
     deleteData: "Delete my data",
-    deleteConfirm: "This deletes your account, skills and saved resume. It cannot be undone.",
+    deleteConfirm:
+      "This deletes your account, skills and saved resume. Your marks on jobs are deleted too. It cannot be undone.",
     deleteYes: "Delete everything",
     deleteNo: "Keep my data",
     deleting: "Deleting…",
@@ -423,7 +424,8 @@ const ru: Messages = {
       "Профиль изменён в другой вкладке или на другом устройстве. Ваши правки остались здесь.",
     overwrite: "Всё равно сохранить мою версию",
     deleteData: "Удалить мои данные",
-    deleteConfirm: "Будут удалены аккаунт, навыки и сохранённое резюме. Отменить нельзя.",
+    deleteConfirm:
+      "Будут удалены аккаунт, навыки и сохранённое резюме. Отметки на вакансиях тоже удалятся. Отменить нельзя.",
     deleteYes: "Удалить всё",
     deleteNo: "Оставить",
     deleting: "Удаляю…",

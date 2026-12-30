@@ -1,9 +1,10 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
-import { loadMarks, MARKS_KEY, saveMarks } from "./browser";
+import { saveWithOps, syncMarks } from "./account";
+import { loadMarks, MARKS_KEY, readCookie } from "./browser";
 import {
   activeMarks,
   LATER_MS,
@@ -14,6 +15,7 @@ import {
   withMark,
   withoutMark,
 } from "./marks";
+import { TEXT_LENGTH } from "./merge";
 
 /** One saved change: the marks it took away and the mark it put in their place. */
 export type MarkChange = { before: Mark[]; after?: Mark };
@@ -22,6 +24,8 @@ export type MarkResult = { ok: true; change: MarkChange } | { ok: false };
 const EMPTY: Mark[] = [];
 let snapshot: Mark[] = EMPTY;
 const listeners = new Set<() => void>();
+/** Called after a change made on this page, not after a sync or a change in another tab. */
+const changeListeners = new Set<() => void>();
 let bound = false;
 let expiryTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -84,6 +88,11 @@ function publish(): void {
   scheduleExpiry();
 }
 
+function publishChange(): void {
+  publish();
+  for (const listener of changeListeners) listener();
+}
+
 function onStorage(event: StorageEvent): void {
   if (event.key !== null && event.key !== MARKS_KEY) return;
   publish();
@@ -116,6 +125,32 @@ export function useMarks(): Mark[] {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
+/**
+ * Keeps the marks of a signed-in user in step with the account: on load, after every
+ * change and on return to the page. refresh runs when the sync changed the hidden jobs.
+ */
+export function useAccountSync(owner: string | null, refresh: () => void): void {
+  useEffect(() => {
+    if (owner === null) return;
+    const sync = async () => {
+      const hidden = readCookie();
+      await syncMarks(owner);
+      publish();
+      if (readCookie() !== hidden) refresh();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void sync();
+    };
+    void sync();
+    changeListeners.add(sync);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      changeListeners.delete(sync);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [owner, refresh]);
+}
+
 /** True for marks that keep a card out of the feed. */
 export function isAwayKind(kind: MarkKind | undefined): boolean {
   return kind === "later" || kind === "hidden";
@@ -138,10 +173,9 @@ export function cardKeys(card: FeedItem | Mark): string[] {
 }
 
 function markFields(card: FeedItem | Mark): { title: string; company: string; url: string } {
-  if ("job" in card) {
-    return { title: card.job.title, company: card.job.company, url: card.job.url };
-  }
-  return { title: card.title, company: card.company, url: card.url };
+  const { title, company, url } = "job" in card ? card.job : card;
+  // The account takes no longer texts.
+  return { title: title.slice(0, TEXT_LENGTH), company: company.slice(0, TEXT_LENGTH), url };
 }
 
 /** Sets a mark on a card, replacing any marks it had. Starts from the freshly read saved list. */
@@ -151,12 +185,11 @@ export function setMark(card: FeedItem | Mark, kind: MarkKind): MarkResult {
   const keys = cardKeys(card);
   const at = Date.now();
   const next = withMark(saved, { kind, at, keys, ...markFields(card) });
-  if (!saveMarks(next, at)) return { ok: false };
-  publish();
-  return {
-    ok: true,
-    change: { before: saved.filter((mark) => sharesKey(mark, keys)), after: next[0] },
-  };
+  const after = next[0];
+  const ops = after === undefined ? [] : [{ keys: after.keys, mark: after }];
+  if (!saveWithOps(next, ops, at)) return { ok: false };
+  publishChange();
+  return { ok: true, change: { before: saved.filter((mark) => sharesKey(mark, keys)), after } };
 }
 
 /** Removes the marks of a card. Starts from the freshly read saved list. */
@@ -164,9 +197,12 @@ export function removeMark(card: FeedItem | Mark): MarkResult {
   const saved = loadMarks();
   if (saved === null) return { ok: false };
   const keys = cardKeys(card);
-  if (!saveMarks(withoutMark(saved, keys), Date.now())) return { ok: false };
-  publish();
-  return { ok: true, change: { before: saved.filter((mark) => sharesKey(mark, keys)) } };
+  const before = saved.filter((mark) => sharesKey(mark, keys));
+  const gone = [...new Set([...keys, ...before.flatMap((mark) => mark.keys)])];
+  const ops = [{ keys: gone, mark: null }];
+  if (!saveWithOps(withoutMark(saved, keys), ops, Date.now())) return { ok: false };
+  publishChange();
+  return { ok: true, change: { before } };
 }
 
 /**
@@ -180,8 +216,12 @@ export function undoMark({ before, after }: MarkChange): boolean {
   const current = saved.filter((mark) => sharesKey(mark, keys));
   if (!sameMarks(current, after === undefined ? [] : [after])) return true;
   const next = [...withoutMark(saved, keys), ...before].sort((a, b) => b.at - a.at);
-  if (!saveMarks(next, Date.now())) return false;
-  publish();
+  const ops = [
+    ...(after === undefined ? [] : [{ keys: after.keys, mark: null }]),
+    ...before.map((mark) => ({ keys: mark.keys, mark })),
+  ];
+  if (!saveWithOps(next, ops, Date.now())) return false;
+  publishChange();
   return true;
 }
 

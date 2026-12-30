@@ -14,6 +14,7 @@ import {
   writeDetails,
 } from "@/letters/details";
 import type { LetterProfile } from "@/letters/template";
+import { forgetMarks } from "@/marks/account";
 import { SKILLS } from "@/skills/catalog";
 import { normalizeSkill } from "@/skills/normalize";
 import { skillsFromResume } from "@/skills/resume";
@@ -280,6 +281,7 @@ export function SkillsEditor({
       setDeleting(false);
     }
     clearDetails();
+    forgetMarks();
     showToast(t.account.deleted);
     close();
     router.refresh();

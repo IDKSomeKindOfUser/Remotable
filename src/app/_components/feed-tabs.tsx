@@ -24,6 +24,7 @@ import {
   removeMark,
   setMark,
   undoMark,
+  useAccountSync,
   useMarks,
 } from "@/marks/use-marks";
 import { JobList, type MarkedEntry } from "./job-list";
@@ -44,6 +45,8 @@ type ImproveFn = (request: {
 }) => Promise<string | null>;
 
 type Props = {
+  /** The signed-in user, whose account keeps the marks. */
+  owner?: string | null;
   items: FeedItem[];
   count: number;
   country: string;
@@ -204,6 +207,7 @@ function MarkedList({
 
 /** Tabs above the feed: the server feed, or the marked jobs of one kind. */
 export function FeedTabs({
+  owner = null,
   items,
   count,
   country,
@@ -231,6 +235,7 @@ export function FeedTabs({
   const refreshFeed = useCallback(() => {
     startTransition(() => router.refresh());
   }, [router]);
+  useAccountSync(owner, refreshFeed);
 
   // On load the cookie may be gone; on an open page a postponed job may have come back.
   // biome-ignore lint/correctness/useExhaustiveDependencies: marks are read from the storage

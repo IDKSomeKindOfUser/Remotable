@@ -50,7 +50,7 @@ export function activeMarks(marks: Mark[], now: number): Mark[] {
   return marks.filter((mark) => mark.kind !== "later" || mark.at + LATER_MS > now);
 }
 
-function isMark(value: unknown): value is Mark {
+export function isMark(value: unknown): value is Mark {
   if (value === null || typeof value !== "object") return false;
   const mark = value as Record<string, unknown>;
   return (

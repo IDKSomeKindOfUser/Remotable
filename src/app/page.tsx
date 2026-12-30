@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { type CSSProperties, Fragment } from "react";
 import { accountForSession } from "@/account/profile";
-import { SESSION_COOKIE } from "@/account/session";
+import { SESSION_COOKIE, validateSession } from "@/account/session";
 import { accountSettings } from "@/account/settings";
 import { sharedDatabase } from "@/db/client";
 import { LANG_COOKIE, type Lang, messages, parseLang } from "@/i18n/messages";
@@ -143,6 +143,13 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         },
       )
     : null;
+  const session = account
+    ? await validateSession(db, cookieStore.get(SESSION_COOKIE)?.value).catch((error: unknown) => {
+        console.error("Could not read the session", error);
+        return null;
+      })
+    : null;
+  const owner = session === null ? null : String(session.userId);
   const skillsAccount = account
     ? {
         resume: account.profile.resume,
@@ -204,6 +211,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             lang={lang}
             enabled={settings !== null}
             login={account?.login ?? null}
+            owner={owner}
             signOut={signOutAction}
           />
           <LangToggle lang={lang} />
@@ -259,6 +267,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 </div>
               )}
               <FeedTabs
+                owner={owner}
                 items={shown}
                 count={feed.items.length}
                 country={country}
