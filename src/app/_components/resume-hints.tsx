@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpToLine, FilePlus, FileUp, Pencil, Search } from "lucide-react";
+import { ArrowUpToLine, ClipboardPaste, FilePlus, FileUp, Pencil, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import { resumeHints } from "@/resume/hints";
@@ -104,6 +104,7 @@ export function ResumeHintsSection({ lang, jobSkills, userSkills, resume }: Prop
               type="button"
               onClick={() => setPasting(true)}
             >
+              <ClipboardPaste size={16} strokeWidth={1.75} aria-hidden />
               {t.hints.paste}
             </button>
             <label className="btn-secondary file-btn">
