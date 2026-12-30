@@ -64,9 +64,11 @@ export function watchPage(owner: string): () => void {
   };
 }
 
-/** True when the browser's marks were this page's user's and are not any more. */
+/** True when the browser's marks are another user's, or were this page's user's and are gone. */
 export function isStalePage(): boolean {
-  return page?.claimed === true && readState()?.owner !== page.owner;
+  if (page === null) return false;
+  const owner = readState()?.owner;
+  return owner === undefined ? page.claimed : owner !== page.owner;
 }
 
 /**
