@@ -338,6 +338,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                     ? withGithub(account.profile.details ?? EMPTY_DETAILS, account.login)
                     : undefined
                 }
+                resume={account?.profile.resume ?? null}
                 loadDescription={jobDescriptionAction}
                 improve={account ? improveLetterAction : undefined}
               />

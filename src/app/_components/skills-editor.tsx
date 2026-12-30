@@ -15,6 +15,7 @@ import {
 } from "@/letters/details";
 import type { LetterProfile } from "@/letters/template";
 import { forgetMarks } from "@/marks/account";
+import { sessionResume, setSessionResume } from "@/resume/session";
 import { SKILLS } from "@/skills/catalog";
 import { normalizeSkill } from "@/skills/normalize";
 import { skillsFromResume } from "@/skills/resume";
@@ -146,7 +147,7 @@ export function SkillsEditor({
 
   const open = () => {
     setDraft(skills);
-    setResume(account?.resume ?? "");
+    setResume(account ? (account.resume ?? "") : sessionResume());
     const details = account?.details ?? readDetails();
     setFields(account?.login ? withGithub(details, account.login) : details);
     setConfirmDelete(false);
@@ -216,6 +217,7 @@ export function SkillsEditor({
         setStatus(t.skills.pdfNoText);
       } else {
         if (account) setResume(text);
+        else setSessionResume(text);
         addFound(skillsFromResume(text), t.skills.wherePdf);
       }
     } catch {
@@ -282,6 +284,7 @@ export function SkillsEditor({
     }
     clearDetails();
     forgetMarks();
+    setSessionResume("");
     showToast(t.account.deleted);
     close();
     router.refresh();
@@ -420,7 +423,10 @@ export function SkillsEditor({
           className="textarea"
           id={`${ids}-resume`}
           value={resume}
-          onChange={(event) => setResume(event.target.value)}
+          onChange={(event) => {
+            setResume(event.target.value);
+            if (!account) setSessionResume(event.target.value);
+          }}
           rows={5}
         />
         <div className="skills-row">

@@ -45,6 +45,7 @@ import {
   toneClass,
 } from "./format";
 import { VERDICT_ICONS } from "./job-card";
+import { ResumeHintsSection } from "./resume-hints";
 import {
   ResumeReminder,
   type SendKind,
@@ -72,6 +73,8 @@ type Props = {
   requestClose?: (dialog: HTMLDialogElement) => void;
   /** The signed-in user's details; absent for a visitor who keeps them in the browser. */
   details?: LetterProfile;
+  /** The signed-in user's resume; a visitor's stays in tab memory. */
+  resume?: string | null;
   /** Loads the posting text so the letter can repeat an anti-spam word. */
   loadDescription?: (source: string, externalId: string) => Promise<string | null>;
   /** Asks an external model for one extra paragraph of the letter. */
@@ -95,6 +98,7 @@ function VerdictBody({
   titleId,
   close,
   details,
+  resume,
   loadDescription,
   improve,
   mark,
@@ -106,6 +110,7 @@ function VerdictBody({
   titleId: string;
   close: () => void;
   details?: LetterProfile;
+  resume?: string | null;
   loadDescription?: (source: string, externalId: string) => Promise<string | null>;
   improve?: Props["improve"];
   mark?: Mark;
@@ -437,6 +442,13 @@ function VerdictBody({
           ),
         )}
 
+        <ResumeHintsSection
+          lang={lang}
+          jobSkills={job.skills}
+          userSkills={result.matched}
+          resume={resume}
+        />
+
         <section className="drawer-group">
           <h3>{t.drawer.location}</h3>
           <p className="drawer-location">{locationText(job.location, lang)}</p>
@@ -578,6 +590,7 @@ export function VerdictDrawer({
   onClose,
   requestClose,
   details,
+  resume,
   loadDescription,
   improve,
   mark,
@@ -669,6 +682,7 @@ export function VerdictDrawer({
           titleId={titleId}
           close={close}
           details={details}
+          resume={resume}
           loadDescription={loadDescription}
           improve={improve}
           mark={mark}

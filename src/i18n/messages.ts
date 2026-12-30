@@ -225,6 +225,36 @@ const en = {
     detailsVisitor: "Used in cover letters. Kept only on this device.",
     detailsAccount: "Used in cover letters. Stored encrypted with your account.",
   },
+  hints: {
+    title: "Resume tips",
+    intro:
+      "Compare your resume with what the job asks for. We show which skills are worth describing better.",
+    paste: "Paste resume text",
+    upload: "Upload PDF",
+    textLabel: "Resume text",
+    compare: "Compare",
+    privacy: "Your resume stays in your browser.",
+    replace: "Use another resume",
+    once: {
+      title: "Named once",
+      explanation: "Name a project and say what you did there.",
+    },
+    raise: {
+      title: "Move higher",
+      explanation: "First named near the end. Move it closer to the top of your resume.",
+    },
+    unmentioned: {
+      title: "You have it, your resume does not",
+      explanation: "Add an example of your work for each of these.",
+    },
+    absent: {
+      title: "Not in your resume or profile",
+      explanation: "Add only what you have really worked with.",
+    },
+    required: "required",
+    optional: "nice to have",
+    covered: "Your resume covers every skill in this job.",
+  },
   account: {
     signIn: "Sign in",
     signInTitle: "Sign in with GitHub to keep your skills and resume",
@@ -435,6 +465,36 @@ const ru: Messages = {
     letterPortfolio: "Портфолио",
     detailsVisitor: "Используется в письмах. Хранится только на этом устройстве.",
     detailsAccount: "Используется в письмах. Хранится в аккаунте в зашифрованном виде.",
+  },
+  hints: {
+    title: "Подсказки к резюме",
+    intro:
+      "Сравните резюме с требованиями вакансии. Подскажем, какие навыки стоит описать подробнее.",
+    paste: "Вставить текст резюме",
+    upload: "Загрузить PDF",
+    textLabel: "Текст резюме",
+    compare: "Сравнить",
+    privacy: "Резюме остаётся в вашем браузере.",
+    replace: "Другое резюме",
+    once: {
+      title: "Одно упоминание",
+      explanation: "Назовите проект и опишите, что вы в нём делали.",
+    },
+    raise: {
+      title: "Стоит поднять выше",
+      explanation: "Первое упоминание ближе к концу. Перенесите его в начало резюме.",
+    },
+    unmentioned: {
+      title: "Есть у вас, но нет в резюме",
+      explanation: "Добавьте пример работы с каждым из этих навыков.",
+    },
+    absent: {
+      title: "Нет в резюме и профиле",
+      explanation: "Указывайте только то, с чем действительно работали.",
+    },
+    required: "обязательно",
+    optional: "желательно",
+    covered: "В резюме есть все навыки из вакансии.",
   },
   account: {
     signIn: "Войти",

@@ -2935,6 +2935,115 @@ body:has(dialog.skills-dialog[open]) {
   color: var(--ink);
 }
 
+/* Resume tips */
+.hints-intro {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.hints-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.hints .btn-secondary {
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+  text-align: center;
+}
+
+.hints-paste {
+  margin-top: 10px;
+}
+
+.hints-paste .flabel {
+  margin-bottom: 6px;
+}
+
+.hints-paste .textarea {
+  margin-bottom: 0;
+}
+
+.hints-replace {
+  margin-top: 14px;
+}
+
+.hint {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 178px;
+  gap: 10px 24px;
+  padding-block: 16px;
+}
+
+.hint + .hint {
+  border-top: 1px solid var(--line);
+}
+
+.hint h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.hint h4 svg {
+  flex: none;
+}
+
+.hint p {
+  margin-top: 4px;
+  padding-left: 22px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.hint ul {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hint li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.hint-skill {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hint-tag {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+@media (max-width: 520px) {
+  .hint {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hint ul {
+    padding-left: 22px;
+  }
+}
+
 .drawer-letter > .btn-secondary {
   margin-top: 10px;
 }

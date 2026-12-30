@@ -19,6 +19,7 @@ type Props = {
   country: string;
   lang: Lang;
   details?: LetterProfile;
+  resume?: string | null;
   loadDescription?: (source: string, externalId: string) => Promise<string | null>;
   improve?: (request: {
     source: string;
@@ -64,6 +65,7 @@ export function JobList({
   country,
   lang,
   details,
+  resume,
   loadDescription,
   improve,
   marks,
@@ -201,6 +203,7 @@ export function JobList({
         onClose={onClose}
         requestClose={onRequestClose}
         details={details}
+        resume={resume}
         loadDescription={loadDescription}
         improve={improve}
         mark={

@@ -59,6 +59,7 @@ type Props = {
   pager?: ReactNode;
   empty?: ReactNode;
   details?: LetterProfile;
+  resume?: string | null;
   loadDescription?: (source: string, externalId: string) => Promise<string | null>;
   improve?: ImproveFn;
 };
@@ -87,6 +88,7 @@ type MarkedListProps = {
   skills: string[];
   markedJobsAction: MarkedJobsLoader;
   details?: LetterProfile;
+  resume?: string | null;
   loadDescription?: (source: string, externalId: string) => Promise<string | null>;
   improve?: ImproveFn;
   onMark: (item: FeedItem, kind: MarkKind) => unknown;
@@ -102,6 +104,7 @@ function MarkedList({
   skills,
   markedJobsAction,
   details,
+  resume,
   loadDescription,
   improve,
   onMark,
@@ -185,6 +188,7 @@ function MarkedList({
         country={country}
         lang={lang}
         details={details}
+        resume={resume}
         loadDescription={loadDescription}
         improve={improve}
         marks={marks}
@@ -220,6 +224,7 @@ export function FeedTabs({
   pager,
   empty,
   details,
+  resume,
   loadDescription,
   improve,
 }: Props) {
@@ -381,6 +386,7 @@ export function FeedTabs({
               country={country}
               lang={lang}
               details={details}
+              resume={resume}
               loadDescription={loadDescription}
               improve={improve}
               marks={marks}
@@ -400,6 +406,7 @@ export function FeedTabs({
           skills={skills}
           markedJobsAction={markedJobsAction}
           details={details}
+          resume={resume}
           loadDescription={loadDescription}
           improve={improve}
           onMark={handleChange}
