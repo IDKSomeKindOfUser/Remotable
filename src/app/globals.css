@@ -1215,9 +1215,11 @@ select.select:focus-visible,
 
 .results {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  row-gap: 6px;
   min-height: 38px;
   font-size: 14px;
   color: var(--ink-2);
@@ -1734,15 +1736,10 @@ select.select:focus-visible,
 }
 
 /* New results rise in one after another; only the first six wait, so the list is never held back. */
-@starting-style {
-  .job-card {
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   @starting-style {
     .job-card {
+      opacity: 0;
       translate: 0 8px;
     }
   }
@@ -1978,9 +1975,214 @@ select.select:focus-visible,
 }
 
 .job-foot {
-  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding-top: 12px;
+  margin-top: auto;
   font-size: 13px;
   color: var(--ink-2);
+}
+
+/* Marks */
+
+:root {
+  --mark-hit: 34px;
+}
+
+@media (max-width: 719px) {
+  :root {
+    --mark-hit: 44px;
+  }
+}
+
+.job-card,
+.card-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-body {
+  flex: 1;
+}
+
+.mark-status {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.mark-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--mark-hit);
+  min-width: var(--mark-hit);
+  color: var(--ink-2);
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  scroll-margin-block: 84px;
+}
+
+.mark-btn svg {
+  flex: none;
+}
+
+.mark-btn[aria-pressed="true"],
+.mark-btn:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.mark-btn[aria-pressed="true"] {
+  font-weight: 600;
+}
+
+.mark-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.mark-empty {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+  font-size: 14px;
+  padding-block: 16px;
+}
+
+.mark-error {
+  margin-top: 16px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.mark-more {
+  display: block;
+  min-height: var(--mark-hit);
+  margin: 16px auto 0;
+}
+
+.mark-card .card-body {
+  padding-top: 20px;
+}
+
+.mark-card-company {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.mark-card .job-title {
+  margin-top: 6px;
+}
+
+.mark-gone {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.mark-date {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.mark-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 12px -4px -10px;
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.mark-actions .mark-btn {
+  color: var(--ink-2);
+  padding: 0 6px;
+  gap: 5px;
+}
+
+.mark-actions .mark-btn:is(:hover, [aria-pressed="true"]) {
+  color: var(--ink);
+}
+
+@media (max-width: 400px) {
+  .mark-actions .mark-btn {
+    padding: 0 3px;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 359px) {
+  .mark-actions .mark-btn {
+    flex-direction: column;
+    font-size: 12px;
+    gap: 2px;
+  }
+}
+
+.mark-views {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.mark-views .count {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.mark-views .mark-btn {
+  padding: 0 1px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  white-space: nowrap;
+}
+
+.mark-views [aria-pressed="true"] {
+  border-color: var(--ink);
+}
+
+.mark-views .mark-btn:hover {
+  border-color: var(--ink-2);
+}
+
+@media (max-width: 1199px) {
+  .mark-views {
+    order: 1;
+    width: 100%;
+  }
+}
+
+@media (max-width: 759px) {
+  .mark-views {
+    gap: 4px;
+    justify-content: space-between;
+  }
+
+  .mark-views .mark-btn {
+    flex-direction: column;
+    gap: 0;
+    min-height: 48px;
+  }
+}
+
+@media (max-width: 359px) {
+  .mark-views .mark-btn {
+    font-size: 12px;
+  }
 }
 
 /* Other rows of the same vacancy, inside the card above the stretched open button. */
@@ -2909,6 +3111,55 @@ body:has(dialog.skills-dialog[open]) {
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
+}
+
+.toast.mark-toast {
+  z-index: 30;
+  top: auto;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  white-space: normal;
+  max-width: min(440px, 100vw - 32px);
+  width: max-content;
+  border-radius: 20px;
+  padding: 6px 16px;
+}
+
+.mark-toast.is-open {
+  pointer-events: auto;
+}
+
+/* Out of reach once closed, but only after the toast has faded. */
+.mark-toast:not(.is-open) button {
+  visibility: hidden;
+  transition: visibility 250ms;
+}
+
+.mark-toast button {
+  color: inherit;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding-inline: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mark-toast button:hover {
+  color: var(--bg);
+  background: transparent;
+}
+
+.mark-toast button:focus-visible {
+  color: var(--ink);
+  background: var(--bg);
+  outline-offset: -4px;
+}
+
+.mark-toast[role="alert"] {
+  padding-block: 14px;
+  line-height: 1.45;
 }
 
 @media (max-width: 719px) {

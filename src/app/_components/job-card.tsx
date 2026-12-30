@@ -8,8 +8,10 @@ import {
   CircleDashed,
   CircleX,
   Clock,
+  EyeOff,
   MapPin,
   Minus,
+  Send,
   Wallet,
 } from "lucide-react";
 import { useState } from "react";
@@ -17,6 +19,8 @@ import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
 import { workFormatOf } from "@/jobs/job";
 import type { Verdict, VerdictResult } from "@/jobs/verdict";
+import type { Mark, MarkKind } from "@/marks/marks";
+import { markStatusText } from "@/marks/use-marks";
 import { countryName } from "./countries";
 import {
   companyInitial,
@@ -36,6 +40,45 @@ export const VERDICT_ICONS: Record<Verdict, typeof CircleCheck> = {
 
 const MISSING_LIMIT = 5;
 const REASON_LIMIT = 2;
+const MARK_KINDS: MarkKind[] = ["applied", "later", "hidden"];
+const MARK_ICONS = { applied: Send, later: Clock, hidden: EyeOff };
+
+type MarkActionsProps = {
+  title: string;
+  lang: Lang;
+  mark?: Mark;
+  onMark?: (kind: MarkKind) => void;
+};
+
+/** The three mark buttons under a card's source line or date line. */
+export function MarkActions({ title, lang, mark, onMark }: MarkActionsProps) {
+  const t = messages(lang).marks;
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: the three mark buttons are a button group, not a form fieldset
+    <div className="mark-actions" role="group" aria-label={t.group(title)}>
+      {MARK_KINDS.map((kind) => {
+        const pressed = mark?.kind === kind;
+        const Icon = kind === "applied" && pressed ? Check : MARK_ICONS[kind];
+        return (
+          <button
+            key={kind}
+            type="button"
+            className="mark-btn"
+            data-mark={kind}
+            aria-pressed={pressed}
+            onClick={(event) => {
+              event.currentTarget.focus();
+              onMark?.(kind);
+            }}
+          >
+            <Icon size={16} strokeWidth={1.75} aria-hidden />
+            {t.actions[kind]}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 /** The one main reason a job is not a fit: the country first, then the skills. */
 function reasonText(result: VerdictResult, country: string, lang: Lang): string | null {
@@ -57,6 +100,8 @@ type Props = {
   country: string;
   lang: Lang;
   onOpen: (item: FeedItem, trigger: HTMLElement) => void;
+  mark?: Mark;
+  onMark?: (item: FeedItem, kind: MarkKind) => void;
 };
 
 /** Company logo; the first letter shows when there is no logo or it fails to load. */
@@ -101,7 +146,7 @@ function variantNames(variants: FeedItem[], lang: Lang): string[] {
 }
 
 /** One vacancy as a card: cover tone, verdict badge, mark, meta, chips, source. */
-export function JobCard({ item, country, lang, onOpen }: Props) {
+export function JobCard({ item, country, lang, onOpen, mark, onMark }: Props) {
   const { job, result } = item;
   const t = messages(lang);
   const Icon = VERDICT_ICONS[result.verdict];
@@ -112,6 +157,9 @@ export function JobCard({ item, country, lang, onOpen }: Props) {
   const hiddenMissing = result.missingRequired.length - shownMissing.length;
   const salary = salaryText(job.salary, lang);
   const reason = reasonText(result, country, lang);
+  const status = onMark !== undefined && mark !== undefined ? markStatusText(mark, lang) : null;
+  const source =
+    job.source === "company" ? t.card.viaCompany : t.card.via(SOURCE_LABELS[job.source]);
 
   return (
     <article className="job-card">
@@ -211,8 +259,18 @@ export function JobCard({ item, country, lang, onOpen }: Props) {
         </ul>
 
         <p className="job-foot">
-          {job.source === "company" ? t.card.viaCompany : t.card.via(SOURCE_LABELS[job.source])}
+          {source}
+          {status !== null && <span className="mark-status">{status}</span>}
         </p>
+
+        {onMark !== undefined && (
+          <MarkActions
+            title={job.title}
+            lang={lang}
+            mark={mark}
+            onMark={(kind) => onMark(item, kind)}
+          />
+        )}
 
         {item.variants && item.variants.length > 0 && (
           <details className="card-variants">

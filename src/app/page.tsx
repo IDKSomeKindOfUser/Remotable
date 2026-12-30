@@ -11,14 +11,15 @@ import type { JobLanguage, WorkFormat } from "@/jobs/job";
 import { checkSalary } from "@/jobs/salary-input";
 import type { Verdict } from "@/jobs/verdict";
 import { EMPTY_DETAILS, withGithub } from "@/letters/details";
+import { HIDDEN_COOKIE, parseHidden } from "@/marks/marks";
 import { parseUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
 import { TELEGRAM_CHANNELS } from "@/sources/telegram";
 import { AccountControls } from "./_components/account-controls";
 import { countryName } from "./_components/countries";
 import { FeedFilters } from "./_components/feed-filters";
 import { FeedForm } from "./_components/feed-form";
+import { FeedTabs } from "./_components/feed-tabs";
 import { SOURCE_HOMES, SOURCE_LABELS } from "./_components/format";
-import { JobList } from "./_components/job-list";
 import { LangToggle } from "./_components/lang-toggle";
 import { SearchField } from "./_components/search-field";
 import { SelectBox } from "./_components/select-box";
@@ -29,6 +30,7 @@ import {
   deleteAccountAction,
   improveLetterAction,
   jobDescriptionAction,
+  markedJobsAction,
   saveProfileAction,
   signOutAction,
 } from "./actions";
@@ -109,6 +111,15 @@ function pageHref(params: Record<string, string | string[] | undefined>, page: n
   return text === "" ? "/" : `/?${text}`;
 }
 
+/** The search params as text; a new key makes the tabs switch back to All. */
+function feedKeyOf(params: Record<string, string | string[] | undefined>): string {
+  const next = new URLSearchParams();
+  for (const key of Object.keys(params).sort()) {
+    for (const item of many(params[key])) next.append(key, item);
+  }
+  return next.toString();
+}
+
 export default async function Home({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
 
@@ -152,12 +163,17 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   const requested = Number.parseInt(first(params.page) ?? "1", 10);
 
+  const now = new Date();
   const jobs = await cachedFeedJobs(db);
   const feed = buildFeed(
     jobs,
     { country, skills },
     { query, country, verdicts, formats, language, seniority, sort, minSalary, maxAgeDays },
-    { group: true },
+    {
+      group: true,
+      now,
+      hidden: parseHidden(cookieStore.get(HIDDEN_COOKIE)?.value, now.getTime()),
+    },
   );
 
   const pages = Math.max(1, Math.ceil(feed.items.length / PAGE_SIZE));
@@ -242,71 +258,77 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   <SkillsEditor lang={lang} skills={skills} account={skillsAccount} />
                 </div>
               )}
-              <div className="results">
-                <span className="results-count">
-                  {t.page.results(
-                    <Count key="shown" value={feed.items.length} />,
-                    <Count key="total" value={feed.total} />,
-                  )}
-                </span>
-                <div className="sort-control">
-                  <label className="sort-label" htmlFor="sort">
-                    {t.page.sortLabel}
-                  </label>
-                  <SelectBox
-                    className="sort-select"
-                    id="sort"
-                    name="sort"
-                    defaultValue={sort}
-                    label={t.page.sortLabel}
-                  >
-                    <option value="fit">{t.page.sortBest}</option>
-                    <option value="new">{t.page.sortNewest}</option>
-                    <option value="salary">{t.page.sortSalary}</option>
-                  </SelectBox>
-                </div>
-              </div>
-
-              {feed.items.length > 0 ? (
-                <>
-                  <JobList
-                    items={shown}
-                    country={country}
-                    lang={lang}
-                    details={
-                      account
-                        ? withGithub(account.profile.details ?? EMPTY_DETAILS, account.login)
-                        : undefined
-                    }
-                    loadDescription={jobDescriptionAction}
-                    improve={account ? improveLetterAction : undefined}
-                  />
-                  {pages > 1 && (
+              <FeedTabs
+                items={shown}
+                count={feed.items.length}
+                country={country}
+                lang={lang}
+                skills={skills}
+                feedKey={feedKeyOf(params)}
+                markedJobsAction={markedJobsAction}
+                resultsCount={
+                  <span className="results-count">
+                    {t.page.results(
+                      <Count key="shown" value={feed.items.length} />,
+                      <Count key="total" value={feed.total} />,
+                    )}
+                  </span>
+                }
+                sort={
+                  <div className="sort-control">
+                    <label className="sort-label" htmlFor="sort">
+                      {t.page.sortLabel}
+                    </label>
+                    <SelectBox
+                      className="sort-select"
+                      id="sort"
+                      name="sort"
+                      defaultValue={sort}
+                      label={t.page.sortLabel}
+                    >
+                      <option value="fit">{t.page.sortBest}</option>
+                      <option value="new">{t.page.sortNewest}</option>
+                      <option value="salary">{t.page.sortSalary}</option>
+                    </SelectBox>
+                  </div>
+                }
+                pager={
+                  pages > 1 ? (
                     <nav className="pager" aria-label={t.page.pagesLabel}>
                       {page > 1 && <a href={pageHref(params, page - 1)}>{t.page.previous}</a>}
                       <span className="num">{t.page.pageOf(page, pages)}</span>
                       {page < pages && <a href={pageHref(params, page + 1)}>{t.page.next}</a>}
                     </nav>
-                  )}
-                </>
-              ) : jobs.length === 0 ? (
-                <div className="empty">
-                  <h2 className="empty-title">{t.page.emptyTitle}</h2>
-                  <p className="empty-text">
-                    {t.page.emptyText.split("npm run collect")[0]}
-                    <code>npm run collect</code>
-                    {t.page.emptyText.split("npm run collect")[1]}
-                  </p>
-                </div>
-              ) : (
-                <div className="empty">
-                  <h2 className="empty-title">{t.page.noMatchTitle}</h2>
-                  <p className="empty-text">{t.page.noMatchText}</p>
-                  <a className="clear-link" href="/">
-                    {t.page.clearFilters}
-                  </a>
-                </div>
-              )}
+                  ) : undefined
+                }
+                empty={
+                  jobs.length === 0 ? (
+                    <div className="empty">
+                      <h2 className="empty-title">{t.page.emptyTitle}</h2>
+                      <p className="empty-text">
+                        {t.page.emptyText.split("npm run collect")[0]}
+                        <code>npm run collect</code>
+                        {t.page.emptyText.split("npm run collect")[1]}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="empty">
+                      <h2 className="empty-title">{t.page.noMatchTitle}</h2>
+                      <p className="empty-text">{t.page.noMatchText}</p>
+                      <a className="clear-link" href="/">
+                        {t.page.clearFilters}
+                      </a>
+                    </div>
+                  )
+                }
+                details={
+                  account
+                    ? withGithub(account.profile.details ?? EMPTY_DETAILS, account.login)
+                    : undefined
+                }
+                loadDescription={jobDescriptionAction}
+                improve={account ? improveLetterAction : undefined}
+              />
             </div>
           </div>
         </main>

@@ -406,6 +406,42 @@ export function buildFeed(
   };
 }
 
+/**
+ * One card per group of mark keys, in the same order: its rows are judged, sorted
+ * like feed cards and folded into one card with variants. Null when no row is left.
+ * No country or format visibility rule applies here: marked jobs always show.
+ */
+export function markedCards(
+  jobs: FeedJob[],
+  user: { country: string; skills: string[] },
+  groups: string[][],
+): (FeedItem | null)[] {
+  const byKey = new Map<string, FeedJob>();
+  for (const job of jobs) {
+    byKey.set(markKey(job.source, job.externalId), job);
+  }
+  return groups.map((keys) => {
+    const seen = new Set<string>();
+    const rows: FeedItem[] = [];
+    for (const key of keys) {
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const job = byKey.get(key);
+      if (job === undefined) continue;
+      rows.push({
+        job,
+        result: judgeJob(
+          { location: job.location, skills: job.skills },
+          { country: user.country, skills: user.skills },
+        ),
+      });
+    }
+    if (rows.length === 0) return null;
+    rows.sort(compareCardRows);
+    return toCard(rows)[0] ?? null;
+  });
+}
+
 function jobKey(source: string, externalId: string): string {
   return `${source}\u0000${externalId}`;
 }

@@ -7,7 +7,8 @@ import { deleteSession, SESSION_COOKIE, validateSession } from "@/account/sessio
 import { accountSettings } from "@/account/settings";
 import { sharedDatabase } from "@/db/client";
 import { sourceEnum } from "@/db/schema";
-import { jobDescription } from "@/jobs/feed";
+import { type FeedItem, jobDescription, markedCards } from "@/jobs/feed";
+import { cachedFeedJobs } from "@/jobs/feed-cache";
 import { takeAiRequest } from "@/letters/ai-limit";
 import { ABOUT_MAX } from "@/letters/details";
 import { improveForJob } from "@/letters/improve-job";
@@ -31,6 +32,28 @@ const jobRefInput = z.object({
   source: z.enum(sourceEnum.enumValues),
   externalId: z.string().min(1).max(200),
 });
+
+const markedInput = z.object({
+  groups: z.array(z.array(z.string().min(1).max(250)).min(1).max(200)).max(24),
+  country: z.string().regex(/^[A-Z]{2}$/),
+  skills: z.array(z.string().max(80)).max(300),
+});
+
+/** Full cards for the marked jobs, judged for the visitor; null when the input is wrong. */
+export async function markedJobsAction(
+  groups: unknown,
+  country: unknown,
+  skills: unknown,
+): Promise<(FeedItem | null)[] | null> {
+  const parsed = markedInput.safeParse({ groups, country, skills });
+  if (!parsed.success) return null;
+  const jobs = await cachedFeedJobs(await sharedDatabase());
+  return markedCards(
+    jobs,
+    { country: parsed.data.country, skills: parsed.data.skills },
+    parsed.data.groups,
+  );
+}
 
 /** Saves the signed-in user's skills and resume. False when not signed in or the input is wrong. */
 export async function saveProfileAction(input: unknown): Promise<boolean | "conflict"> {

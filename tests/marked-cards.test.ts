@@ -4,7 +4,7 @@ import { type FeedJob, markedCards } from "@/jobs/feed";
 import { markKey } from "@/marks/marks";
 
 const db = {};
-const cachedFeedJobs = vi.fn();
+const { cachedFeedJobs } = vi.hoisted(() => ({ cachedFeedJobs: vi.fn() }));
 vi.mock("@/db/client", async (original) => ({
   ...(await original<typeof import("@/db/client")>()),
   sharedDatabase: async () => db,
