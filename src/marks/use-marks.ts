@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
-import { marksOwner, saveWithOps, syncMarks } from "./account";
+import { isStalePage, marksOwner, saveWithOps, syncMarks, watchPage } from "./account";
 import { loadMarks, MARKS_KEY, readCookie } from "./browser";
 import {
   activeMarks,
@@ -93,6 +93,21 @@ function publishChange(): void {
   for (const listener of changeListeners) listener();
 }
 
+/** A save refused on a page left behind: the sync finds it signed out and reloads it. */
+function reloadIfStale(): void {
+  if (isStalePage()) for (const listener of changeListeners) listener();
+}
+
+/** Saves a change made on this page; false when nothing was saved. */
+function save(marks: Mark[], ops: Parameters<typeof saveWithOps>[1], now: number): boolean {
+  if (!saveWithOps(marks, ops, now)) {
+    reloadIfStale();
+    return false;
+  }
+  publishChange();
+  return true;
+}
+
 function onStorage(event: StorageEvent): void {
   if (event.key !== null && event.key !== MARKS_KEY) return;
   publish();
@@ -133,6 +148,7 @@ export function useMarks(): Mark[] {
 export function useAccountSync(owner: string | null, refresh: () => void): void {
   useEffect(() => {
     if (owner === null) return;
+    const release = watchPage(owner);
     const run = async (takeOver: boolean) => {
       const hidden = readCookie();
       const result = await syncMarks(owner, fetch, takeOver);
@@ -147,6 +163,7 @@ export function useAccountSync(owner: string | null, refresh: () => void): void 
     changeListeners.add(sync);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
+      release();
       changeListeners.delete(sync);
       document.removeEventListener("visibilitychange", onVisible);
     };
@@ -189,8 +206,7 @@ export function setMark(card: FeedItem | Mark, kind: MarkKind): MarkResult {
   const next = withMark(saved, { kind, at, keys, ...markFields(card) });
   const after = next[0];
   const ops = after === undefined ? [] : [{ keys: after.keys, mark: after }];
-  if (!saveWithOps(next, ops, at)) return { ok: false };
-  publishChange();
+  if (!save(next, ops, at)) return { ok: false };
   return {
     ok: true,
     change: { before: saved.filter((mark) => sharesKey(mark, keys)), after, owner: marksOwner() },
@@ -205,8 +221,7 @@ export function removeMark(card: FeedItem | Mark): MarkResult {
   const before = saved.filter((mark) => sharesKey(mark, keys));
   const gone = [...new Set([...keys, ...before.flatMap((mark) => mark.keys)])];
   const ops = [{ keys: gone, mark: null }];
-  if (!saveWithOps(withoutMark(saved, keys), ops, Date.now())) return { ok: false };
-  publishChange();
+  if (!save(withoutMark(saved, keys), ops, Date.now())) return { ok: false };
   return { ok: true, change: { before, owner: marksOwner() } };
 }
 
@@ -239,9 +254,7 @@ export function undoMark({ before, after, owner }: MarkChange): boolean {
     ...current.map((mark) => ({ keys: mark.keys, mark: null })),
     ...before.map((mark) => ({ keys: mark.keys, mark })),
   ];
-  if (!saveWithOps(next, ops, Date.now())) return false;
-  publishChange();
-  return true;
+  return save(next, ops, Date.now());
 }
 
 /** "December 28" in English, "28 декабря" in Russian. */

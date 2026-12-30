@@ -61,6 +61,9 @@ export function isMarkOp(value: unknown): value is MarkOp {
 /**
  * Applies the changes in the given order. The newer change of a card wins; at an equal
  * time the operation does, so sending a batch again gives the same rows. Rows never share a key.
+ * A mark older than the account's keeps only its keys: those no row holds and those of rows
+ * still older than it go to the newest one. A newer row is never joined, so a batch sent
+ * again cannot merge marks that were separated after it.
  */
 export function applyOps(rows: MarkRow[], ops: MarkOp[], now: number): MarkRow[] {
   const live = new Set<MarkRow>();
@@ -79,25 +82,35 @@ export function applyOps(rows: MarkRow[], ops: MarkOp[], now: number): MarkRow[]
     const time = Math.min(sentTime, now);
     const found = new Set(keys.map((key) => byKey.get(key)));
     const related = [...live].filter((row) => found.has(row));
-    if (related.some((row) => row.changed > time)) continue;
+    // The newest of the rows that are newer than the change, if any.
+    const winner = related
+      .filter((row) => row.changed > time)
+      .sort((a, b) => b.changed - a.changed)[0];
+    if (winner !== undefined && (mark === null || winner.kind === "removed")) continue;
 
     const own = new Set(keys);
-    const joined = new Set(keys);
+    const joined = new Set(winner === undefined ? keys : winner.keys);
+    if (winner !== undefined) {
+      for (const key of keys) if (!byKey.has(key)) joined.add(key);
+    }
     for (const row of related) {
+      if (row !== winner && row.changed > time) continue;
       drop(row);
       if (mark !== null && row.kind === "removed") {
         const rest = row.keys.filter((key) => !own.has(key));
         if (rest.length > 0) add({ ...row, keys: rest });
+        if (winner !== undefined) {
+          for (const key of row.keys) if (own.has(key)) joined.add(key);
+        }
       } else {
         for (const key of row.keys) joined.add(key);
       }
     }
     const all = [...joined].slice(0, KEYS_MAX);
-    add(
-      mark === null
-        ? { kind: "removed", at: time, keys: all, title: "", company: "", url: "", changed: time }
-        : { ...mark, at: Math.min(mark.at, now), keys: all, changed: time },
-    );
+    if (winner !== undefined) add({ ...winner, keys: all });
+    else if (mark === null) {
+      add({ kind: "removed", at: time, keys: all, title: "", company: "", url: "", changed: time });
+    } else add({ ...mark, at: Math.min(mark.at, now), keys: all, changed: time });
   }
 
   const kept = [...live].filter(

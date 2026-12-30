@@ -52,8 +52,29 @@ function toOp(mark: Mark | null, allKeys: string[], time: number): MarkOp | null
   return isMarkOp(op) ? op : null;
 }
 
-/** Saves the marks and, in a browser that signed in, queues the changes. All or nothing. */
+/** The signed-in page that is open; claimed once this browser's marks became its user's. */
+let page: { owner: string; claimed: boolean } | null = null;
+
+/** Tells whose page is open until the returned function is called. */
+export function watchPage(owner: string): () => void {
+  const mine = { owner, claimed: readState()?.owner === owner };
+  page = mine;
+  return () => {
+    if (page === mine) page = null;
+  };
+}
+
+/** True when the browser's marks were this page's user's and are not any more. */
+export function isStalePage(): boolean {
+  return page?.claimed === true && readState()?.owner !== page.owner;
+}
+
+/**
+ * Saves the marks and, in a browser that signed in, queues the changes. All or nothing.
+ * A page left open after its user signed out or was replaced saves nothing.
+ */
 export function saveWithOps(marks: Mark[], ops: Omit<MarkOp, "time">[], now: number): boolean {
+  if (isStalePage()) return false;
   const state = readState();
   if (state === null) return saveMarks(marks, now);
   const queue = [...state.queue];
@@ -124,6 +145,7 @@ async function run(owner: string, send: typeof fetch, takeOver: boolean): Promis
   if (!takeOver && old?.owner !== owner) return "signed-out";
   const state = prepare(owner, saved, old);
   if (state === null) return "failed";
+  if (page?.owner === owner) page.claimed = true;
 
   let start = 0;
   let rows: MarkRow[];
@@ -140,9 +162,10 @@ async function run(owner: string, send: typeof fetch, takeOver: boolean): Promis
       body,
     });
     if (response.status === 401) {
-      // Nobody is signed in after all, so these marks still belong to no account.
-      if (old === null && start === 0 && readState()?.owner === owner) {
-        localStorage.removeItem(ACCOUNT_KEY);
+      // Nobody is signed in after all: what the browser held before this page stays.
+      if (start === 0 && old?.owner !== owner && readState()?.owner === owner) {
+        if (old === null) localStorage.removeItem(ACCOUNT_KEY);
+        else if (writeState(old)) saveMarks(saved, Date.now());
       }
       return "signed-out";
     }
