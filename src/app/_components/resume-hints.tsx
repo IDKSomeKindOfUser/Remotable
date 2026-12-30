@@ -28,9 +28,10 @@ export function ResumeHintsSection({ lang, jobSkills, userSkills, resume }: Prop
   const [draft, setDraft] = useState("");
   const [reading, setReading] = useState(false);
   const [error, setError] = useState("");
-  const [returnFocus, setReturnFocus] = useState(false);
+  const [focusNext, setFocusNext] = useState<"paste" | "title" | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const pasteRef = useRef<HTMLButtonElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const textareaId = useId();
 
   const propText = resume !== null && resume !== undefined && resume.trim() !== "" ? resume : "";
@@ -42,11 +43,12 @@ export function ResumeHintsSection({ lang, jobSkills, userSkills, resume }: Prop
     if (pasting) textareaRef.current?.focus();
   }, [pasting]);
 
+  // The control that had focus is gone once the block switches, so focus would fall to the body.
   useEffect(() => {
-    if (!returnFocus || text !== "") return;
-    pasteRef.current?.focus();
-    setReturnFocus(false);
-  }, [returnFocus, text]);
+    if (focusNext === null || (focusNext === "paste") !== (text === "")) return;
+    (focusNext === "paste" ? pasteRef : titleRef).current?.focus();
+    setFocusNext(null);
+  }, [focusNext, text]);
 
   if (jobSkills.length === 0) return null;
 
@@ -60,7 +62,10 @@ export function ResumeHintsSection({ lang, jobSkills, userSkills, resume }: Prop
       const { pdfText } = await import("@/skills/pdf-text");
       const found = await pdfText(new Uint8Array(await file.arrayBuffer()));
       if (found.trim() === "") setError(t.skills.pdfNoText);
-      else setSessionResume(found);
+      else {
+        setSessionResume(found);
+        setFocusNext("title");
+      }
     } catch {
       setError(t.skills.pdfError);
     } finally {
@@ -73,6 +78,7 @@ export function ResumeHintsSection({ lang, jobSkills, userSkills, resume }: Prop
     setSessionResume(draft);
     setDraft("");
     setPasting(false);
+    setFocusNext("title");
   };
 
   const clearSession = () => {
@@ -80,12 +86,14 @@ export function ResumeHintsSection({ lang, jobSkills, userSkills, resume }: Prop
     setDraft("");
     setPasting(false);
     setError("");
-    setReturnFocus(true);
+    setFocusNext("paste");
   };
 
   return (
     <section className="drawer-group hints">
-      <h3>{t.hints.title}</h3>
+      <h3 ref={titleRef} tabIndex={-1}>
+        {t.hints.title}
+      </h3>
       {text === "" ? (
         <>
           <p className="hints-intro">{t.hints.intro}</p>
