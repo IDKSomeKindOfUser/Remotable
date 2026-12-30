@@ -54,7 +54,8 @@ export function ResumeHintsSection({
     setFocusNext(null);
   }, [focusNext, text]);
 
-  if (jobSkills.length === 0) return null;
+  // Without job skills there is nothing to compare, but the resume can still be edited.
+  if (jobSkills.length === 0 && text === "") return null;
 
   const hints = text === "" ? null : resumeHints(text, jobSkills, userSkills);
 
@@ -96,7 +97,7 @@ export function ResumeHintsSection({
   return (
     <section className="drawer-group hints">
       <h3 ref={titleRef} tabIndex={-1}>
-        {t.hints.title}
+        {jobSkills.length === 0 ? t.editor.ownHeading : t.hints.title}
       </h3>
       {text === "" ? (
         <>

@@ -216,8 +216,8 @@ export function SkillsEditor({
       if (text === "") {
         setStatus(t.skills.pdfNoText);
       } else {
-        if (account) setResume(text);
-        else setSessionResume(text);
+        setResume(text);
+        if (!account) setSessionResume(text);
         addFound(skillsFromResume(text), t.skills.wherePdf);
       }
     } catch {

@@ -119,6 +119,7 @@ function VerdictBody({
   const { job, result } = item;
   const t = messages(lang);
   const letterId = useId();
+  const mailHintId = useId();
   const [letter, setLetter] = useState<string | null>(null);
   const [subject, setSubject] = useState<string | null>(null);
   const [letterLang, setLetterLang] = useState<JobLanguage>("en");
@@ -527,6 +528,7 @@ function VerdictBody({
                       <a
                         className="btn-secondary"
                         href={mailtoHref}
+                        aria-describedby={mailHintId}
                         onClick={(event) => onLetterLink(event, "email")}
                       >
                         {t.drawer.write} {contacts.email}
@@ -554,6 +556,11 @@ function VerdictBody({
                       </a>
                     )}
                   </div>
+                )}
+                {hasContacts && mailtoHref !== null && (
+                  <p className="helper" id={mailHintId}>
+                    {t.send.mailHint}
+                  </p>
                 )}
                 {reminderAt("letter")}
                 {copyError > 0 && (

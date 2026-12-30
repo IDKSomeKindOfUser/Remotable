@@ -206,11 +206,17 @@ export function ResumeEditor({
   };
 
   const scrollToPreview = () => {
-    previewRef.current?.scrollIntoView({ block: "start" });
+    const preview = previewRef.current;
+    if (preview === null) return;
+    preview.scrollIntoView({ block: "start" });
+    preview.focus({ preventScroll: true });
   };
 
   const scrollToText = () => {
-    textareaRef.current?.scrollIntoView({ block: "center" });
+    const textarea = textareaRef.current;
+    if (textarea === null) return;
+    textarea.scrollIntoView({ block: "center" });
+    textarea.focus({ preventScroll: true });
   };
 
   const download = async (kind: "pdf" | "docx") => {
@@ -295,21 +301,23 @@ export function ResumeEditor({
         </div>
 
         <div className="editor-body">
-          <details className="editor-advice">
-            <summary className="editor-advice-summary">
-              <List size={16} strokeWidth={1.75} aria-hidden />
-              <span>{t.hints.title}</span>
-              <ChevronDown
-                className="editor-advice-chevron"
-                size={16}
-                strokeWidth={1.75}
-                aria-hidden
-              />
-            </summary>
-            <div className="editor-advice-body">
-              {hints !== null && <ResumeHintGroups lang={lang} hints={hints} />}
-            </div>
-          </details>
+          {hints !== null && (
+            <details className="editor-advice">
+              <summary className="editor-advice-summary">
+                <List size={16} strokeWidth={1.75} aria-hidden />
+                <span>{t.hints.title}</span>
+                <ChevronDown
+                  className="editor-advice-chevron"
+                  size={16}
+                  strokeWidth={1.75}
+                  aria-hidden
+                />
+              </summary>
+              <div className="editor-advice-body">
+                <ResumeHintGroups lang={lang} hints={hints} />
+              </div>
+            </details>
+          )}
 
           <div className="editor-columns">
             <section className="editor-write">
@@ -351,7 +359,12 @@ export function ResumeEditor({
               </div>
             </section>
 
-            <section className="editor-read" ref={previewRef} aria-labelledby={previewId}>
+            <section
+              className="editor-read"
+              ref={previewRef}
+              tabIndex={-1}
+              aria-labelledby={previewId}
+            >
               <div className="editor-pane-bar">
                 <h3 className="editor-bar-title" id={previewId}>
                   {t.editor.preview}
