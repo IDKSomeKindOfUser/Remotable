@@ -16,7 +16,7 @@ import { useState } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
 import { workFormatOf } from "@/jobs/job";
-import type { Verdict } from "@/jobs/verdict";
+import type { Verdict, VerdictResult } from "@/jobs/verdict";
 import { countryName } from "./countries";
 import {
   companyInitial,
@@ -35,6 +35,22 @@ export const VERDICT_ICONS: Record<Verdict, typeof CircleCheck> = {
 };
 
 const MISSING_LIMIT = 5;
+const REASON_LIMIT = 2;
+
+/** The one main reason a job is not a fit: the country first, then the skills. */
+function reasonText(result: VerdictResult, country: string, lang: Lang): string | null {
+  const t = messages(lang).card;
+  if (result.verdict === "fit") return null;
+  if (result.countryBlocked) {
+    return t.notEligible(countryName(country, lang) ?? country, country.toUpperCase());
+  }
+  const { matched, missingRequired, missingOptional } = result;
+  const missing = missingRequired.length > 0 ? missingRequired : missingOptional;
+  if (missing.length > 0) {
+    return t.missing(missing.slice(0, REASON_LIMIT), Math.max(0, missing.length - REASON_LIMIT));
+  }
+  return matched.length === 0 ? t.noSkills : t.fewCore;
+}
 
 type Props = {
   item: FeedItem;
@@ -95,7 +111,7 @@ export function JobCard({ item, country, lang, onOpen }: Props) {
   const shownMissing = result.missingRequired.slice(0, MISSING_LIMIT);
   const hiddenMissing = result.missingRequired.length - shownMissing.length;
   const salary = salaryText(job.salary, lang);
-  const blockedCountry = countryName(country, lang) ?? country;
+  const reason = reasonText(result, country, lang);
 
   return (
     <article className="job-card">
@@ -166,10 +182,10 @@ export function JobCard({ item, country, lang, onOpen }: Props) {
           </span>
         </div>
 
-        {result.countryBlocked && (
-          <p className="blocked">
-            <CircleX size={14} strokeWidth={1.75} aria-hidden />
-            {t.card.notEligible(blockedCountry)}
+        {reason !== null && (
+          <p className={`card-reason card-reason-${result.verdict}`}>
+            <Icon size={14} strokeWidth={1.75} aria-hidden />
+            {reason}
           </p>
         )}
 

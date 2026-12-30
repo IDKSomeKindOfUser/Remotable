@@ -14,6 +14,26 @@ export function pluralRu(count: number, one: string, few: string, many: string):
   return many;
 }
 
+/** Countries named after "из": «Не берут из Кыргызстана». Others are called «вашей страны». */
+const RU_FROM: Record<string, string> = {
+  AM: "Армении",
+  AZ: "Азербайджана",
+  BY: "Беларуси",
+  GE: "Грузии",
+  KG: "Кыргызстана",
+  KZ: "Казахстана",
+  MD: "Молдовы",
+  RU: "России",
+  TJ: "Таджикистана",
+  TM: "Туркменистана",
+  UA: "Украины",
+  UZ: "Узбекистана",
+};
+
+/** The named skills, and how many more there are. */
+const skillNames = (skills: string[], more: number) =>
+  `${skills.join(", ")}${more > 0 ? ` +${more}` : ""}`;
+
 /** "en" or "ru", and English for everything else, including "RU". */
 export function parseLang(raw: string | undefined): Lang {
   return raw === "ru" ? "ru" : "en";
@@ -66,7 +86,10 @@ const en = {
     maybe: "Worth a try",
     no: "Not a fit",
     openWhy: (title: string) => `Why this verdict: ${title}`,
-    notEligible: (country: string) => `${country} not eligible`,
+    notEligible: (country: string, _code: string) => `${country} not eligible`,
+    noSkills: "No skills found",
+    missing: (skills: string[], more: number) => `Missing: ${skillNames(skills, more)}`,
+    fewCore: "Too few core skills",
     more: (count: number) => `+${count} more`,
     variants: (count: number) => `${count} more ${count === 1 ? "option" : "options"}`,
     via: (source: string) => `via ${source}`,
@@ -232,7 +255,10 @@ const ru: Messages = {
     maybe: "Можно попробовать",
     no: "Не подходите",
     openWhy: (title) => `Почему такой вердикт: ${title}`,
-    notEligible: (country) => `Недоступно: ${country}`,
+    notEligible: (_country, code) => `Не берут из ${RU_FROM[code] ?? "вашей страны"}`,
+    noSkills: "Навыки не найдены",
+    missing: (skills, more) => `Не хватает: ${skillNames(skills, more)}`,
+    fewCore: "Мало ключевых навыков",
     more: (count) => `+${count} ещё`,
     variants: (count) => `Ещё ${count} ${pluralRu(count, "вариант", "варианта", "вариантов")}`,
     via: (source) => `Источник: ${source}`,

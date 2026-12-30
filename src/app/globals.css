@@ -1912,6 +1912,27 @@ select.select:focus-visible,
   color: var(--no-ink);
 }
 
+.card-reason {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.card-reason svg {
+  flex: none;
+  margin-top: 0.2em;
+}
+
+.card-reason-no {
+  color: var(--no-ink);
+}
+
+.card-reason-maybe {
+  color: var(--maybe-ink);
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
