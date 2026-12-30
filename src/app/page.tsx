@@ -5,7 +5,7 @@ import { SESSION_COOKIE, validateSession } from "@/account/session";
 import { accountSettings } from "@/account/settings";
 import { sharedDatabase } from "@/db/client";
 import { LANG_COOKIE, type Lang, messages, parseLang } from "@/i18n/messages";
-import { buildFeed } from "@/jobs/feed";
+import { buildFeed, withSendContacts } from "@/jobs/feed";
 import { cachedFeedJobs } from "@/jobs/feed-cache";
 import type { JobLanguage, WorkFormat } from "@/jobs/job";
 import { checkSalary } from "@/jobs/salary-input";
@@ -185,7 +185,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   const pages = Math.max(1, Math.ceil(feed.items.length / PAGE_SIZE));
   const page = Number.isFinite(requested) ? Math.min(Math.max(requested, 1), pages) : 1;
-  const shown = feed.items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const shown = await withSendContacts(
+    db,
+    feed.items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+  );
 
   return (
     <>

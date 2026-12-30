@@ -51,6 +51,17 @@ const UTC_OFFSETS: Record<string, string> = {
 /** RemoteOK: "Please mention the word **WORD** and tag TAG when applying". */
 const ANTI_SPAM = /Please mention the word \**([A-Za-z]+)\** and tag ([A-Za-z0-9+/=]+)/i;
 
+/** The whole RemoteOK anti-spam sentence, or null when the posting has none. */
+export function antiSpamSentence(text: string): string | null {
+  const match = ANTI_SPAM.exec(text);
+  if (match === null) return null;
+  const rest = text.slice(match.index);
+  const end = /[.!?](?=\s|$)/.exec(rest);
+  if (end !== null) return rest.slice(0, end.index + 1).trim();
+  const lineEnd = rest.search(/[\r\n]/);
+  return (lineEnd === -1 ? rest : rest.slice(0, lineEnd)).trim();
+}
+
 /** "A", "A and B", "A, B and C". */
 function joinList(items: string[]): string {
   if (items.length <= 1) return items.join("");

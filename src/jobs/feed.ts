@@ -1,6 +1,8 @@
-import { and, desc, eq, getTableColumns } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, or } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { jobs as jobsTable, logoColors } from "@/db/schema";
+import { contactsFromText, type LetterContacts } from "@/letters/contacts";
+import { antiSpamSentence } from "@/letters/template";
 import { markKey } from "@/marks/marks";
 import type { FoundSkill } from "@/skills/extract";
 import { listJobSkills } from "@/skills/store";
@@ -30,7 +32,18 @@ export type FeedFilters = {
   maxAgeDays?: number | null;
 };
 
-export type FeedItem = { job: FeedJob; result: VerdictResult; variants?: FeedItem[] };
+export type SendContacts = {
+  email: string | null;
+  telegram: string | null;
+  spam?: string;
+};
+
+export type FeedItem = {
+  job: FeedJob;
+  result: VerdictResult;
+  variants?: FeedItem[];
+  send?: SendContacts;
+};
 
 /** A missing skill and the number of jobs that ask for it. */
 export type MissingSkill = { name: string; count: number };
@@ -444,6 +457,67 @@ export function markedCards(
 
 function jobKey(source: string, externalId: string): string {
   return `${source}\u0000${externalId}`;
+}
+
+function contactRow(
+  item: FeedItem,
+  descriptions: Map<string, string>,
+): { contacts: LetterContacts; description: string } | null {
+  for (const row of [item, ...(item.variants ?? [])]) {
+    const description = descriptions.get(jobKey(row.job.source, row.job.externalId));
+    if (description === undefined) continue;
+    const contacts = contactsFromText(description);
+    if (contacts.email !== null || contacts.telegram !== null) {
+      return { contacts, description };
+    }
+  }
+  return null;
+}
+
+/** Adds direct send contacts to cards without changing the input or exposing descriptions. */
+export async function withSendContacts(db: Database, items: FeedItem[]): Promise<FeedItem[]> {
+  const refs = new Map<string, { source: Job["source"]; externalId: string }>();
+  for (const item of items) {
+    for (const row of [item, ...(item.variants ?? [])]) {
+      refs.set(jobKey(row.job.source, row.job.externalId), {
+        source: row.job.source,
+        externalId: row.job.externalId,
+      });
+    }
+  }
+  if (refs.size === 0) return items;
+
+  const descriptions = new Map<string, string>();
+  try {
+    const conditions = [...refs.values()].map(({ source, externalId }) =>
+      and(eq(jobsTable.source, source), eq(jobsTable.externalId, externalId)),
+    );
+    const rows = await db
+      .select({
+        source: jobsTable.source,
+        externalId: jobsTable.externalId,
+        description: jobsTable.description,
+      })
+      .from(jobsTable)
+      .where(or(...conditions));
+    for (const row of rows) {
+      descriptions.set(jobKey(row.source, row.externalId), row.description);
+    }
+  } catch {
+    return items;
+  }
+
+  return items.map((item) => {
+    const selected = contactRow(item, descriptions);
+    if (selected === null) return item;
+    const spam = antiSpamSentence(selected.description);
+    const send: SendContacts = {
+      email: selected.contacts.email,
+      telegram: selected.contacts.telegram,
+      ...(spam === null ? {} : { spam }),
+    };
+    return { ...item, send };
+  });
 }
 
 /** The description of one stored job, or null when it is not found. */

@@ -7,7 +7,7 @@ import { deleteSession, SESSION_COOKIE, validateSession } from "@/account/sessio
 import { accountSettings } from "@/account/settings";
 import { sharedDatabase } from "@/db/client";
 import { sourceEnum } from "@/db/schema";
-import { type FeedItem, jobDescription, markedCards } from "@/jobs/feed";
+import { type FeedItem, jobDescription, markedCards, withSendContacts } from "@/jobs/feed";
 import { cachedFeedJobs } from "@/jobs/feed-cache";
 import { takeAiRequest } from "@/letters/ai-limit";
 import { ABOUT_MAX } from "@/letters/details";
@@ -47,12 +47,19 @@ export async function markedJobsAction(
 ): Promise<(FeedItem | null)[] | null> {
   const parsed = markedInput.safeParse({ groups, country, skills });
   if (!parsed.success) return null;
-  const jobs = await cachedFeedJobs(await sharedDatabase());
-  return markedCards(
+  const db = await sharedDatabase();
+  const jobs = await cachedFeedJobs(db);
+  const cards = markedCards(
     jobs,
     { country: parsed.data.country, skills: parsed.data.skills },
     parsed.data.groups,
   );
+  const withContacts = await withSendContacts(
+    db,
+    cards.filter((card): card is FeedItem => card !== null),
+  );
+  let next = 0;
+  return cards.map((card) => (card === null ? null : (withContacts[next++] ?? card)));
 }
 
 /** Saves the signed-in user's skills and resume. False when not signed in or the input is wrong. */
