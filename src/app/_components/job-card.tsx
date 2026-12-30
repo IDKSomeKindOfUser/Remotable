@@ -36,7 +36,6 @@ import {
   workFormatText,
 } from "./format";
 import {
-  copiedText,
   ResumeReminder,
   sendHref,
   sendIcon,
@@ -198,12 +197,12 @@ export function JobCard({ item, country, lang, onOpen, profile, mark, onMark }: 
       profile: profile ?? readDetails(),
       description: send.spam,
     });
-    const target = sendHref(send, sendKind, letter.subject, letter.body);
+    const target = sendHref(send, sendKind, letter.subject);
     event.currentTarget.setAttribute("href", target);
     setSendHrefState(target);
     setReminder(true);
     void writeToClipboard(letter.body).then((ok) => {
-      if (ok) showToast(copiedText(lang, sendKind, target));
+      if (ok) showToast(sendKind === "email" ? t.send.mailToast : t.send.chatToast);
       else showToast(t.send.error, { error: true });
     });
   };
@@ -322,6 +321,9 @@ export function JobCard({ item, country, lang, onOpen, profile, mark, onMark }: 
               <SendIcon size={16} strokeWidth={1.75} aria-hidden />
               {sendLabel(lang, sendKind)}
             </a>
+            <p className="helper send-hint">
+              {sendKind === "email" ? t.send.mailHint : t.send.chatHint}
+            </p>
             {reminder && (
               <ResumeReminder
                 lang={lang}
