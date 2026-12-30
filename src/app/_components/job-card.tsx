@@ -14,7 +14,7 @@ import {
   Send,
   Wallet,
 } from "lucide-react";
-import { type MouseEvent, useState } from "react";
+import { type MouseEvent, useRef, useState } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
 import { workFormatOf } from "@/jobs/job";
@@ -116,7 +116,8 @@ type Props = {
   /** The signed-in user's details; absent for a visitor who keeps them in the browser. */
   profile?: LetterProfile;
   mark?: Mark;
-  onMark?: (item: FeedItem, kind: MarkKind) => void;
+  /** False means the mark was not saved. */
+  onMark?: (item: FeedItem, kind: MarkKind) => unknown;
 };
 
 /** Company logo; the first letter shows when there is no logo or it fails to load. */
@@ -181,6 +182,7 @@ export function JobCard({ item, country, lang, onOpen, profile, mark, onMark }: 
   const applied = mark?.kind === "applied";
   const [sendHrefState, setSendHrefState] = useState("#");
   const [reminder, setReminder] = useState(false);
+  const sendLink = useRef<HTMLAnchorElement>(null);
   const SendIcon = sendKind === null ? null : sendIcon(sendKind);
 
   const onSend = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -310,6 +312,7 @@ export function JobCard({ item, country, lang, onOpen, profile, mark, onMark }: 
         {send !== null && sendKind !== null && SendIcon !== null && (
           <div className="send-box">
             <a
+              ref={sendLink}
               className={`send-link ${applied ? "btn-secondary" : "btn-primary"}`}
               href={sendHrefState}
               {...(sendKind === "chat" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
@@ -324,10 +327,17 @@ export function JobCard({ item, country, lang, onOpen, profile, mark, onMark }: 
                 canApply={!applied && onMark !== undefined}
                 onApply={() => {
                   if (applied || onMark === undefined) return;
-                  onMark(item, "applied");
+                  // The list restores focus from the mark button if the card leaves it.
+                  sendLink.current
+                    ?.closest(".job-card")
+                    ?.querySelector<HTMLElement>('[data-mark="applied"]')
+                    ?.focus();
+                  if (onMark(item, "applied") !== false) setReminder(false);
+                }}
+                onClose={() => {
+                  sendLink.current?.focus();
                   setReminder(false);
                 }}
-                onClose={() => setReminder(false)}
               />
             )}
           </div>

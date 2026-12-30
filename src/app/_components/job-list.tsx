@@ -28,7 +28,7 @@ type Props = {
     country: string;
   }) => Promise<string | null>;
   marks?: Mark[];
-  onMark?: (item: FeedItem, kind: MarkKind) => void;
+  onMark?: (item: FeedItem, kind: MarkKind) => unknown;
   onShortMark?: (mark: Mark, kind: MarkKind) => void;
   /** Cards in the order they are shown in a marked tab, full and short together. */
   mixed?: MarkedEntry[];

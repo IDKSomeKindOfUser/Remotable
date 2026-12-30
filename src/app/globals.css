@@ -2004,6 +2004,13 @@ select.select:focus-visible,
   white-space: normal;
 }
 
+/* Both colours change at once when the job becomes applied: fading only the background
+   leaves unreadable text for a moment. */
+.send-link,
+.drawer-send-link {
+  transition-property: opacity, scale;
+}
+
 .send-reminder {
   display: flex;
   flex-direction: column;

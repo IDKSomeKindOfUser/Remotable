@@ -47,13 +47,14 @@ import {
 import { VERDICT_ICONS } from "./job-card";
 import {
   ResumeReminder,
+  type SendKind,
   sendHref,
   sendIcon,
   sendKindOf,
   sendLabel,
   writeToClipboard,
 } from "./send-letter";
-import { Toast, type ToastMessage } from "./toast";
+import { Toast, useToast } from "./toast";
 import { Tooltip } from "./tooltip";
 import { useSheetDrag } from "./use-sheet-drag";
 import { canViewTransition } from "./view-transition";
@@ -82,7 +83,7 @@ type Props = {
     country: string;
   }) => Promise<string | null>;
   mark?: Mark;
-  onMark?: (item: FeedItem, kind: MarkKind) => void;
+  onMark?: (item: FeedItem, kind: MarkKind) => unknown;
 };
 
 type Group = { heading: string; skills: string[]; mode: "fit" | "miss" | "opt" };
@@ -108,7 +109,7 @@ function VerdictBody({
   loadDescription?: (source: string, externalId: string) => Promise<string | null>;
   improve?: Props["improve"];
   mark?: Mark;
-  onMark?: (item: FeedItem, kind: MarkKind) => void;
+  onMark?: (item: FeedItem, kind: MarkKind) => unknown;
 }) {
   const { job, result } = item;
   const t = messages(lang);
@@ -122,26 +123,20 @@ function VerdictBody({
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(0);
-  const [toast, setToast] = useState<ToastMessage>(null);
+  const [toast, showLocalToast, clearToast] = useToast();
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [improving, setImproving] = useState(false);
   const [improveUsed, setImproveUsed] = useState(false);
   const [improveAttempt, setImproveAttempt] = useState(0);
   const [improveFailed, setImproveFailed] = useState(false);
   const [sendHrefState, setSendHrefState] = useState("#");
-  const [sendReminder, setSendReminder] = useState(false);
+  // Which link was clicked: the reminder opens next to it.
+  const [sendReminder, setSendReminder] = useState<"top" | "letter" | null>(null);
+  const sendLink = useRef<HTMLAnchorElement | null>(null);
   const send = unpackContact(item.contact);
   const sendKind = sendKindOf(send);
   const SendIcon = sendKind === null ? null : sendIcon(sendKind);
   const applied = mark?.kind === "applied";
-
-  const showLocalToast = (text: string, error = false) => {
-    setToast((current) => ({
-      id: (current?.id ?? 0) + 1,
-      text,
-      ...(error ? { error: true } : {}),
-    }));
-  };
 
   const clearCopyTimer = () => {
     if (copyTimer.current === null) return;
@@ -162,7 +157,7 @@ function VerdictBody({
     clearCopyTimer();
     setCopied(false);
     setCopyError(0);
-    setToast(null);
+    clearToast();
     setImproveUsed(false);
     setImproveFailed(false);
     let description: string | undefined;
@@ -224,12 +219,40 @@ function VerdictBody({
     const target = sendHref(send, sendKind, outgoing.subject, outgoing.body);
     event.currentTarget.setAttribute("href", target);
     setSendHrefState(target);
-    setSendReminder(true);
-    void writeToClipboard(outgoing.body).then((ok) => {
-      if (ok) showLocalToast(sendKind === "email" ? t.send.mailToast : t.send.chatToast);
-      else showLocalToast(t.send.error, true);
+    sendLink.current = event.currentTarget;
+    afterSend(sendKind, outgoing.body, "top");
+  };
+
+  const afterSend = (kind: SendKind, body: string, place: "top" | "letter") => {
+    setSendReminder(place);
+    void writeToClipboard(body).then((ok) => {
+      if (ok) showLocalToast(kind === "email" ? t.send.mailToast : t.send.chatToast);
+      else showLocalToast(t.send.error, { error: true });
     });
   };
+
+  const onLetterLink = (event: ReactMouseEvent<HTMLAnchorElement>, kind: SendKind) => {
+    if (letter === null) return;
+    sendLink.current = event.currentTarget;
+    afterSend(kind, letter, "letter");
+  };
+
+  const reminderAt = (place: "top" | "letter") =>
+    sendReminder === place && (
+      <ResumeReminder
+        lang={lang}
+        canApply={!applied && onMark !== undefined}
+        onApply={() => {
+          if (applied || onMark === undefined) return;
+          sendLink.current?.focus();
+          if (onMark(item, "applied") !== false) setSendReminder(null);
+        }}
+        onClose={() => {
+          sendLink.current?.focus();
+          setSendReminder(null);
+        }}
+      />
+    );
 
   const improveLetter = async () => {
     if (letter === null || improve === undefined) return;
@@ -392,18 +415,7 @@ function VerdictBody({
               <p className="helper drawer-send-hint">
                 {sendKind === "email" ? t.send.mailHint : t.send.chatHint}
               </p>
-              {sendReminder && (
-                <ResumeReminder
-                  lang={lang}
-                  canApply={!applied && onMark !== undefined}
-                  onApply={() => {
-                    if (applied || onMark === undefined) return;
-                    onMark(item, "applied");
-                    setSendReminder(false);
-                  }}
-                  onClose={() => setSendReminder(false)}
-                />
-              )}
+              {reminderAt("top")}
             </div>
           )}
         </div>
@@ -498,7 +510,11 @@ function VerdictBody({
                 {hasContacts && (
                   <div className="drawer-letter-actions" style={{ marginTop: 8 }}>
                     {mailtoHref !== null && (
-                      <a className="btn-secondary" href={mailtoHref}>
+                      <a
+                        className="btn-secondary"
+                        href={mailtoHref}
+                        onClick={(event) => onLetterLink(event, "email")}
+                      >
                         {t.drawer.write} {contacts.email}
                       </a>
                     )}
@@ -506,6 +522,7 @@ function VerdictBody({
                       <a
                         className="btn-secondary"
                         href={telegramHref}
+                        onClick={(event) => onLetterLink(event, "chat")}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -524,6 +541,7 @@ function VerdictBody({
                     )}
                   </div>
                 )}
+                {reminderAt("letter")}
                 {copyError > 0 && (
                   <p key={`copy-${copyError}`} className="helper shake" role="alert">
                     {t.drawer.copyFailed}

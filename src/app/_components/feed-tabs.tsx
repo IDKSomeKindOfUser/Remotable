@@ -89,7 +89,7 @@ type MarkedListProps = {
   details?: LetterProfile;
   loadDescription?: (source: string, externalId: string) => Promise<string | null>;
   improve?: ImproveFn;
-  onMark: (item: FeedItem, kind: MarkKind) => void;
+  onMark: (item: FeedItem, kind: MarkKind) => unknown;
   onShortMark: (mark: Mark, kind: MarkKind) => void;
   onCommit: () => void;
 };
@@ -280,7 +280,7 @@ export function FeedTabs({
         if (!result.ok) {
           pendingFocus.current = null;
           showToast(words.saveFailed, { error: true });
-          return;
+          return false;
         }
         showToast(words.removed, {
           action: { label: words.undo, run: () => undo(result.change) },
@@ -293,7 +293,7 @@ export function FeedTabs({
       if (!result.ok) {
         pendingFocus.current = null;
         showToast(words.saveFailed, { error: true });
-        return;
+        return false;
       }
       const text =
         kind === "applied"

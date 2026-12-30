@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { closeAnimated } from "./close-animated";
 
 export const TOAST_MS = 3000;
@@ -21,10 +21,13 @@ type PopoverElement = HTMLElement & {
   hidePopover?: () => void;
 };
 
-const listeners = new Set<(text: string, options?: ToastOptions) => void>();
+type ShowToast = (text: string, options?: ToastOptions) => void;
 
+const listeners: ShowToast[] = [];
+
+/** Goes to the newest host only: a modal dialog makes the page toast unclickable. */
 export function showToast(text: string, options?: ToastOptions): void {
-  for (const listener of listeners) listener(text, options);
+  listeners.at(-1)?.(text, options);
 }
 
 export function Toast({ message }: { message: ToastMessage }) {
@@ -133,23 +136,32 @@ export function Toast({ message }: { message: ToastMessage }) {
   );
 }
 
-export function Toaster() {
+/** A toast owned by this component; while mounted it also receives showToast. */
+export function useToast(): [ToastMessage, ShowToast, () => void] {
   const [message, setMessage] = useState<ToastMessage>(null);
 
-  useEffect(() => {
-    const listener = (text: string, options?: ToastOptions) => {
-      setMessage((current) => ({
-        id: (current?.id ?? 0) + 1,
-        text,
-        ...(options?.action === undefined ? {} : { action: options.action }),
-        ...(options?.error === true ? { error: true } : {}),
-      }));
-    };
-    listeners.add(listener);
-    return () => {
-      listeners.delete(listener);
-    };
+  const show = useCallback<ShowToast>((text, options) => {
+    setMessage((current) => ({
+      id: (current?.id ?? 0) + 1,
+      text,
+      ...(options?.action === undefined ? {} : { action: options.action }),
+      ...(options?.error === true ? { error: true } : {}),
+    }));
   }, []);
 
+  useEffect(() => {
+    listeners.push(show);
+    return () => {
+      listeners.splice(listeners.indexOf(show), 1);
+    };
+  }, [show]);
+
+  const clear = useCallback(() => setMessage(null), []);
+
+  return [message, show, clear];
+}
+
+export function Toaster() {
+  const [message] = useToast();
   return <Toast message={message} />;
 }
