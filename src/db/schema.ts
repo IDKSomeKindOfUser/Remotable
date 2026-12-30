@@ -145,3 +145,29 @@ export const aiRequests = pgTable(
   },
   (table) => [index("ai_requests_created_at").on(table.createdAt)],
 );
+
+/**
+ * A signed-in user's mark on a vacancy card. No link to jobs: the mark must outlive the vacancy.
+ * A taken-off mark stays as "removed" for a while, so another device does not bring it back.
+ */
+export const jobMarks = pgTable(
+  "job_marks",
+  {
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** The first of keys. */
+    jobKey: text("job_key").notNull(),
+    /** Source and external id of every row of the card. One user's marks never share a key. */
+    keys: text().array().notNull(),
+    kind: text({ enum: ["applied", "later", "hidden", "removed"] }).notNull(),
+    /** The time shown to the user; an undo brings the old one back. */
+    markedAt: timestamp("marked_at", { withTimezone: true }).notNull(),
+    /** When the last change was made: the newer change wins. */
+    changedAt: timestamp("changed_at", { withTimezone: true }).notNull(),
+    title: text().notNull(),
+    company: text().notNull(),
+    url: text().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.jobKey] })],
+);
