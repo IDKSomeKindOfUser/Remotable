@@ -120,7 +120,7 @@ function hintGroup(hint: { title: string; explanation: string }): HTMLElement {
   const section = resumeSection();
   const heading = within(section).getByRole("heading", { level: 4, name: hint.title });
   const explanation = within(section).getByText(hint.explanation);
-  const elements = Array.from(section.querySelectorAll("*"));
+  const elements = Array.from(section.querySelectorAll<HTMLElement>("*"));
   const headingIndex = elements.indexOf(heading);
   const explanationIndex = elements.indexOf(explanation);
   expect(headingIndex).toBeGreaterThanOrEqual(0);
