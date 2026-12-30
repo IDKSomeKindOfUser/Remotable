@@ -368,6 +368,35 @@ describe("resume tips in the verdict drawer", () => {
   });
 });
 
+describe("focus when the hints appear", () => {
+  function expectFocusOnTitle() {
+    const title = screen.getByRole("heading", { level: 3, name: "Resume tips" });
+    expect(document.activeElement).toBe(title);
+  }
+
+  it("moves focus to the block title after Compare", () => {
+    renderDrawer();
+
+    fireEvent.click(within(resumeSection()).getByRole("button", { name: "Paste resume text" }));
+    fireEvent.change(within(resumeSection()).getByRole("textbox", { name: "Resume text" }), {
+      target: { value: RESUME },
+    });
+    fireEvent.click(within(resumeSection()).getByRole("button", { name: "Compare" }));
+
+    expectFocusOnTitle();
+  });
+
+  it("moves focus to the block title after a PDF is read", async () => {
+    vi.mocked(pdfText).mockResolvedValue(RESUME);
+    renderDrawer();
+
+    chooseFile(fileInputIn(resumeSection()), pdfFile());
+
+    await screen.findByRole("heading", { level: 4, name: HINTS.once.title });
+    await waitFor(expectFocusOnTitle);
+  });
+});
+
 describe("resume session in the skills editor", () => {
   it("item 10: writes a visitor's typed resume to the session and opens with it", () => {
     setSessionResume("Saved in tab");
