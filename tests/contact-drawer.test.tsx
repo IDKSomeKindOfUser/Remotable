@@ -56,7 +56,7 @@ test("Написать opens a draft with the current editable letter and a sepa
     );
   expect(mail().protocol).toBe("mailto:");
   expect(decodeURIComponent(mail().pathname)).toBe("qa+jobs@example.org");
-  expect(mail().searchParams.get("subject")).toBe("Отклик на вакансию C++ & QA");
+  expect(mail().searchParams.get("subject")).toBe("Application for C++ & QA");
   expect(mail().searchParams.get("body")).toBe(letter.value);
   const edit = "Привет!\nC++ & C#? 100% + #2";
   fireEvent.change(letter, { target: { value: edit } });
