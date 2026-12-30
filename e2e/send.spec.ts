@@ -45,7 +45,12 @@ test("send from the card with a full Russian profile and mark the vacancy as app
   const body = mail.searchParams.get("body")?.replaceAll("\r\n", "\n");
   expect(body).toContain(about);
   expect(body).toContain("Анна");
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(body);
+  // Windows stores clipboard line breaks as CRLF.
+  await expect
+    .poll(async () =>
+      (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n"),
+    )
+    .toBe(body);
   await expect(card.getByText("Attach your resume before sending.")).toBeVisible();
   const applied = card.getByRole("button", { name: "Applied", exact: true });
   await card.getByRole("button", { name: "Yes, I applied" }).click();
