@@ -63,7 +63,7 @@ const copy = {
   en: {
     email: "Write an email",
     chat: "Write in Telegram",
-    mailToast: "Letter copied. If your mail app shows an empty letter, paste it.",
+    mailToast: "Letter copied. Paste it into the email.",
     chatToast: "Letter copied. Paste it into the chat.",
     error: "Could not copy the letter. Open the vacancy and copy it there.",
     resume: "Attach your resume before sending.",
@@ -75,7 +75,7 @@ const copy = {
   ru: {
     email: "Написать на почту",
     chat: "Написать в Telegram",
-    mailToast: "Письмо скопировано. Если в почте пусто, вставьте его.",
+    mailToast: "Письмо скопировано, вставьте его в письмо.",
     chatToast: "Письмо скопировано, вставьте его в чат.",
     error: "Не удалось скопировать письмо. Откройте вакансию и скопируйте его там.",
     resume: "Прикрепите резюме перед отправкой.",
@@ -135,7 +135,7 @@ test.each([
 
   fireEvent.click(link);
   const { subject, body } = expectedLetter();
-  expect(link.getAttribute("href")).toBe(mailLink(email, subject, body));
+  expect(link.getAttribute("href")).toBe(mailLink(email, subject, ""));
   expect(write).toHaveBeenCalledWith(body);
   await waitFor(() => expect(vi.mocked(showToast).mock.calls[0]?.[0]).toBe(t.mailToast));
   expect(props.onOpen).not.toHaveBeenCalled();
@@ -184,13 +184,13 @@ test("an applied card has a secondary link and only the resume reminder", async 
   expect(link.classList.contains("btn-primary")).toBe(false);
   writeDetails(profile);
   fireEvent.click(link);
-  const { subject, body } = composeLetter({
+  const { subject } = composeLetter({
     job: item.job,
     result: item.result,
     country: "KG",
     profile,
   });
-  expect(link.getAttribute("href")).toBe(mailLink(email, subject, body));
+  expect(link.getAttribute("href")).toBe(mailLink(email, subject, ""));
   await waitFor(() => expect(vi.mocked(showToast).mock.calls[0]?.[0]).toBe(copy.en.mailToast));
   expect(screen.getByText(copy.en.resume)).toBeTruthy();
   expect(screen.queryByText(copy.en.question)).toBeNull();
@@ -203,8 +203,8 @@ test.each(["en", "ru"] as const)("%s rejected clipboard still opens email", asyn
   render(<JobCard {...card(lang, both)} profile={profile} />);
   const link = screen.getByRole("link", { name: copy[lang].email });
   fireEvent.click(link);
-  const { subject, body } = expectedLetter();
-  expect(link.getAttribute("href")).toBe(mailLink(email, subject, body));
+  const { subject } = expectedLetter();
+  expect(link.getAttribute("href")).toBe(mailLink(email, subject, ""));
   await waitFor(() => expect(showToast).toHaveBeenCalledWith(copy[lang].error, { error: true }));
   expect(screen.getByText(copy[lang].resume)).toBeTruthy();
 });

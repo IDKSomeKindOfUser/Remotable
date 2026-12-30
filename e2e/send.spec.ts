@@ -42,15 +42,12 @@ test("send from the card with a full Russian profile and mark the vacancy as app
   await expect(link).toHaveAttribute("href", /^mailto:jobs@northwind\.example\?/);
   const mail = new URL(await link.evaluate((anchor: HTMLAnchorElement) => anchor.href));
   expect(mail.searchParams.get("subject")).toBe("Application for Frontend Developer");
-  const body = mail.searchParams.get("body")?.replaceAll("\r\n", "\n");
-  expect(body).toContain(about);
-  expect(body).toContain("Анна");
+  expect(mail.searchParams.get("body")).toBe("");
   // Windows stores clipboard line breaks as CRLF.
-  await expect
-    .poll(async () =>
-      (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n"),
-    )
-    .toBe(body);
+  const copied = async () =>
+    (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n");
+  await expect.poll(copied).toContain(about);
+  expect(await copied()).toContain("Анна");
   await expect(card.getByText("Attach your resume before sending.")).toBeVisible();
   const applied = card.getByRole("button", { name: "Applied", exact: true });
   await card.getByRole("button", { name: "Yes, I applied" }).click();

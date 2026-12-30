@@ -45,7 +45,8 @@ async function openLetter(loadDescription: () => Promise<string | null>, lang: "
   });
 }
 
-test("Написать opens a draft with the current editable letter and a separate Telegram link", async () => {
+test("Написать opens a draft with the subject only and copies the current editable letter", async () => {
+  const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
   const load = vi.fn(async () => "Контакт: qa+jobs@example.org, @Team_HR");
   const letter = await openLetter(load, "ru");
   expect(load).toHaveBeenCalledTimes(1);
@@ -57,10 +58,12 @@ test("Написать opens a draft with the current editable letter and a sepa
   expect(mail().protocol).toBe("mailto:");
   expect(decodeURIComponent(mail().pathname)).toBe("qa+jobs@example.org");
   expect(mail().searchParams.get("subject")).toBe("Application for C++ & QA");
-  expect(mail().searchParams.get("body")).toBe(letter.value);
+  expect(mail().searchParams.get("body")).toBe("");
   const edit = "Привет!\nC++ & C#? 100% + #2";
   fireEvent.change(letter, { target: { value: edit } });
-  expect(mail().searchParams.get("body")).toBe(edit);
+  fireEvent.click(screen.getByRole("link", { name: /Написать.*qa\+jobs@example\.org/ }));
+  expect(write).toHaveBeenLastCalledWith(edit);
+  expect(mail().searchParams.get("body")).toBe("");
   expect(screen.getByRole("link", { name: /@Team_HR/ }).getAttribute("href")).toBe(
     "https://t.me/Team_HR",
   );

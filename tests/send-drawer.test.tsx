@@ -55,9 +55,9 @@ const copy = {
   en: {
     email: "Write an email",
     chat: "Write in Telegram",
-    mailHint: "The subject and letter are already filled in.",
+    mailHint: "The email opens with the subject only. The letter is copied: paste it in.",
     chatHint: "The letter will be copied. Paste it into the chat.",
-    mailToast: "Letter copied. If your mail app shows an empty letter, paste it.",
+    mailToast: "Letter copied. Paste it into the email.",
     chatToast: "Letter copied. Paste it into the chat.",
     error: "Could not copy the letter. Open the vacancy and copy it there.",
     resume: "Attach your resume before sending.",
@@ -68,9 +68,9 @@ const copy = {
   ru: {
     email: "Написать на почту",
     chat: "Написать в Telegram",
-    mailHint: "В почте уже будут тема и текст письма.",
+    mailHint: "В почте будет только тема. Текст письма скопируется, вставьте его сами.",
     chatHint: "Письмо скопируется, вставьте его в чат.",
-    mailToast: "Письмо скопировано. Если в почте пусто, вставьте его.",
+    mailToast: "Письмо скопировано, вставьте его в письмо.",
     chatToast: "Письмо скопировано, вставьте его в чат.",
     error: "Не удалось скопировать письмо. Откройте вакансию и скопируйте его там.",
     resume: "Прикрепите резюме перед отправкой.",
@@ -144,7 +144,7 @@ test.each([
     profile: details,
     description: spam,
   });
-  expect(link.getAttribute("href")).toBe(mailLink(email, subject, body));
+  expect(link.getAttribute("href")).toBe(mailLink(email, subject, ""));
   expect(write).toHaveBeenCalledWith(body);
   expect(loadDescription).not.toHaveBeenCalled();
   expect(dialog.queryByRole("textbox")).toBeNull();
@@ -184,7 +184,7 @@ test.each([
   expect(dialog.queryByRole("button", { name: t.mark })).toBeNull();
 });
 
-test("an applied vacancy sends the edited text in both the mail body and clipboard", async () => {
+test("an applied vacancy sends the edited text to the clipboard, not into the mail body", async () => {
   const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
   const { dialog, actions } = drawer("en", both, applied);
   const letter = await openLetter("en");
@@ -192,7 +192,7 @@ test("an applied vacancy sends the edited text in both the mail body and clipboa
   fireEvent.change(letter, { target: { value: edit } });
   const link = actions.getByRole("link", { name: copy.en.email });
   fireEvent.click(link);
-  expect(link.getAttribute("href")).toBe(mailLink(email, "Application for QA Engineer", edit));
+  expect(link.getAttribute("href")).toBe(mailLink(email, "Application for QA Engineer", ""));
   expect(write).toHaveBeenCalledWith(edit);
   expect(await dialog.findByText(copy.en.mailToast)).toBeTruthy();
   expect(dialog.getByText(copy.en.resume)).toBeTruthy();
@@ -210,7 +210,7 @@ test.each([
   const { dialog, actions } = drawer(lang, missing ? chat : both);
   const link = actions.getByRole("link", { name: missing ? t.chat : t.email });
   fireEvent.click(link);
-  const { subject, body } = composeLetter({
+  const { subject } = composeLetter({
     job: item.job,
     result: item.result,
     country: "KG",
@@ -218,7 +218,7 @@ test.each([
     description: spam,
   });
   expect(link.getAttribute("href")).toBe(
-    missing ? "https://t.me/Acme_Hiring" : mailLink(email, subject, body),
+    missing ? "https://t.me/Acme_Hiring" : mailLink(email, subject, ""),
   );
   expect((await dialog.findByRole("alert")).textContent).toContain(t.error);
   expect(dialog.getByText(t.resume)).toBeTruthy();
