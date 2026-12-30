@@ -85,7 +85,10 @@ test("the letter goes to the recruiter, not to the accommodation mailbox", async
   await drawer.getByRole("button", { name: "Cover letter" }).click();
 
   const write = drawer.getByRole("link", { name: "Write jobs@northwind.example" });
-  await expect(write).toHaveAttribute("href", /^mailto:jobs@northwind\.example\?.*Northwind/);
+  await expect(write).toHaveAttribute(
+    "href",
+    "mailto:jobs@northwind.example?subject=Application%20for%20Frontend%20Developer&body=",
+  );
   await expect(drawer.getByRole("link", { name: /access@/ })).toHaveCount(0);
 });
 
