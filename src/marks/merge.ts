@@ -27,12 +27,17 @@ function isTime(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
+/** Postgres stores any text but this character. */
+function isText(value: string, limit: number): boolean {
+  return value.length <= limit && !value.includes("\u0000");
+}
+
 function isKeys(value: unknown): value is string[] {
   return (
     Array.isArray(value) &&
     value.length > 0 &&
     value.length <= KEYS_MAX &&
-    value.every((key) => typeof key === "string" && key !== "" && key.length <= KEY_LENGTH) &&
+    value.every((key) => typeof key === "string" && key !== "" && isText(key, KEY_LENGTH)) &&
     new Set(value).size === value.length
   );
 }
@@ -47,9 +52,9 @@ export function isMarkOp(value: unknown): value is MarkOp {
     isTime(mark.at) &&
     mark.keys.length === keys.length &&
     mark.keys.every((key, index) => key === keys[index]) &&
-    mark.title.length <= TEXT_LENGTH &&
-    mark.company.length <= TEXT_LENGTH &&
-    mark.url.length <= URL_LENGTH
+    isText(mark.title, TEXT_LENGTH) &&
+    isText(mark.company, TEXT_LENGTH) &&
+    isText(mark.url, URL_LENGTH)
   );
 }
 

@@ -21,6 +21,7 @@ type AccountState = { owner: string; queue: MarkOp[] };
 /** Browsers refuse a keepalive request over 64 KB. */
 const KEEPALIVE_BYTES = 60_000;
 const TIMEOUT_MS = 15_000;
+const LOCK = "remotable_marks_sync";
 
 /** Null when this browser never signed in or the text is broken. */
 function readState(): AccountState | null {
@@ -67,6 +68,11 @@ export function saveWithOps(marks: Mark[], ops: Omit<MarkOp, "time">[], now: num
   return false;
 }
 
+/** Whose marks this browser holds; undefined when they belong to no account. */
+export function marksOwner(): string | undefined {
+  return readState()?.owner;
+}
+
 /** True when the browser holds changes that did not reach the account. */
 export function hasQueuedMarks(): boolean {
   return (readState()?.queue.length ?? 0) > 0;
@@ -110,12 +116,12 @@ function prepare(owner: string, saved: Mark[], state: AccountState | null): Acco
   return writeState(next) ? next : null;
 }
 
-async function run(owner: string, send: typeof fetch, repeated: boolean): Promise<SyncResult> {
+async function run(owner: string, send: typeof fetch, takeOver: boolean): Promise<SyncResult> {
   const saved = loadMarks();
   if (saved === null) return "failed";
   const old = readState();
-  // The marks were forgotten during the previous run: do not bring them back.
-  if (repeated && old === null) return "failed";
+  // Someone signed out or in from another tab: this page has no say over the marks any more.
+  if (!takeOver && old?.owner !== owner) return "signed-out";
   const state = prepare(owner, saved, old);
   if (state === null) return "failed";
 
@@ -157,8 +163,19 @@ async function run(owner: string, send: typeof fetch, repeated: boolean): Promis
 type Job = { owner: string; result: Promise<SyncResult>; next: Promise<SyncResult> | null };
 let running: Job | null = null;
 
-function start(owner: string, send: typeof fetch, repeated: boolean): Promise<SyncResult> {
-  const result = run(owner, send, repeated).catch((): SyncResult => "failed");
+/** One tab at a time: a slow old answer must not replace what another tab has just received. */
+async function runAlone(owner: string, send: typeof fetch, takeOver: boolean): Promise<SyncResult> {
+  const work = () => run(owner, send, takeOver);
+  try {
+    // Missing in old browsers and on pages opened without HTTPS.
+    return await (navigator.locks?.request(LOCK, work) ?? work());
+  } catch {
+    return "failed";
+  }
+}
+
+function start(owner: string, send: typeof fetch, takeOver: boolean): Promise<SyncResult> {
+  const result = runAlone(owner, send, takeOver);
   const job: Job = { owner, result, next: null };
   running = job;
   job.result = result.then((value) => {
@@ -171,10 +188,16 @@ function start(owner: string, send: typeof fetch, repeated: boolean): Promise<Sy
 /**
  * Sends the queued changes to the account and puts its marks into this browser. A call
  * during a running one waits for it, then all such calls share one more run.
+ * takeOver lets a page that has just loaded claim a browser with nobody's or another
+ * user's marks. A page left open must not: its user may have signed out since.
  */
-export function syncMarks(owner: string, send: typeof fetch = fetch): Promise<SyncResult> {
-  if (running?.owner !== owner) return start(owner, send, false);
-  running.next ??= running.result.then(() => start(owner, send, true));
+export function syncMarks(
+  owner: string,
+  send: typeof fetch = fetch,
+  takeOver = true,
+): Promise<SyncResult> {
+  if (running?.owner !== owner) return start(owner, send, takeOver);
+  running.next ??= running.result.then(() => start(owner, send, false));
   return running.next;
 }
 

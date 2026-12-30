@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
-import { saveWithOps, syncMarks } from "./account";
+import { marksOwner, saveWithOps, syncMarks } from "./account";
 import { loadMarks, MARKS_KEY, readCookie } from "./browser";
 import {
   activeMarks,
@@ -18,7 +18,7 @@ import {
 import { TEXT_LENGTH } from "./merge";
 
 /** One saved change: the marks it took away and the mark it put in their place. */
-export type MarkChange = { before: Mark[]; after?: Mark };
+export type MarkChange = { before: Mark[]; after?: Mark; owner?: string };
 export type MarkResult = { ok: true; change: MarkChange } | { ok: false };
 
 const EMPTY: Mark[] = [];
@@ -127,21 +127,23 @@ export function useMarks(): Mark[] {
 
 /**
  * Keeps the marks of a signed-in user in step with the account: on load, after every
- * change and on return to the page. refresh runs when the sync changed the hidden jobs.
+ * change and on return to the page. refresh runs when the sync changed the hidden jobs
+ * or the page still shows a user who has signed out.
  */
 export function useAccountSync(owner: string | null, refresh: () => void): void {
   useEffect(() => {
     if (owner === null) return;
-    const sync = async () => {
+    const run = async (takeOver: boolean) => {
       const hidden = readCookie();
-      await syncMarks(owner);
+      const result = await syncMarks(owner, fetch, takeOver);
       publish();
-      if (readCookie() !== hidden) refresh();
+      if (result === "signed-out" || readCookie() !== hidden) refresh();
     };
+    const sync = () => void run(false);
     const onVisible = () => {
-      if (document.visibilityState === "visible") void sync();
+      if (document.visibilityState === "visible") sync();
     };
-    void sync();
+    void run(true);
     changeListeners.add(sync);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
@@ -189,7 +191,10 @@ export function setMark(card: FeedItem | Mark, kind: MarkKind): MarkResult {
   const ops = after === undefined ? [] : [{ keys: after.keys, mark: after }];
   if (!saveWithOps(next, ops, at)) return { ok: false };
   publishChange();
-  return { ok: true, change: { before: saved.filter((mark) => sharesKey(mark, keys)), after } };
+  return {
+    ok: true,
+    change: { before: saved.filter((mark) => sharesKey(mark, keys)), after, owner: marksOwner() },
+  };
 }
 
 /** Removes the marks of a card. Starts from the freshly read saved list. */
@@ -202,22 +207,35 @@ export function removeMark(card: FeedItem | Mark): MarkResult {
   const ops = [{ keys: gone, mark: null }];
   if (!saveWithOps(withoutMark(saved, keys), ops, Date.now())) return { ok: false };
   publishChange();
-  return { ok: true, change: { before } };
+  return { ok: true, change: { before, owner: marksOwner() } };
+}
+
+/** The mark as this page set it. The account may have joined more rows and moved a fast clock back. */
+function isOwnChange(current: Mark[], after: Mark): boolean {
+  const [mark, ...others] = current;
+  return (
+    mark !== undefined &&
+    others.length === 0 &&
+    mark.kind === after.kind &&
+    mark.at <= after.at &&
+    after.keys.every((key) => mark.keys.includes(key))
+  );
 }
 
 /**
  * Puts back the marks a change took away. When the card was marked again since, for
  * example in another tab, the newer mark stays. False only when the browser refused to save.
  */
-export function undoMark({ before, after }: MarkChange): boolean {
+export function undoMark({ before, after, owner }: MarkChange): boolean {
   const saved = loadMarks();
   if (saved === null) return false;
+  if (marksOwner() !== owner) return true;
   const keys = [...before, ...(after === undefined ? [] : [after])].flatMap((mark) => mark.keys);
   const current = saved.filter((mark) => sharesKey(mark, keys));
-  if (!sameMarks(current, after === undefined ? [] : [after])) return true;
+  if (after === undefined ? current.length > 0 : !isOwnChange(current, after)) return true;
   const next = [...withoutMark(saved, keys), ...before].sort((a, b) => b.at - a.at);
   const ops = [
-    ...(after === undefined ? [] : [{ keys: after.keys, mark: null }]),
+    ...current.map((mark) => ({ keys: mark.keys, mark: null })),
     ...before.map((mark) => ({ keys: mark.keys, mark })),
   ];
   if (!saveWithOps(next, ops, Date.now())) return false;

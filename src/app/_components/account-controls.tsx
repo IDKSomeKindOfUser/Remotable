@@ -16,7 +16,7 @@ async function leaveMarks(owner: string): Promise<void> {
   const late = new Promise<SyncResult>((resolve) => {
     timer = setTimeout(() => resolve("failed"), SYNC_WAIT_MS);
   });
-  const result = await Promise.race([syncMarks(owner), late]);
+  const result = await Promise.race([syncMarks(owner, fetch, false), late]);
   clearTimeout(timer);
   if (result === "synced" && !hasQueuedMarks()) forgetMarks();
 }
