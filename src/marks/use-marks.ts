@@ -6,20 +6,18 @@ import type { FeedItem } from "@/jobs/feed";
 import { loadMarks, MARKS_KEY, saveMarks } from "./browser";
 import {
   activeMarks,
-  findMark,
+  LATER_MS,
   type Mark,
   type MarkKind,
   markKey,
+  sharesKey,
   withMark,
   withoutMark,
 } from "./marks";
 
-/** How long a postponed job stays out of the feed, matching activeMarks. */
-export const LATER_MS = 7 * 86_400_000;
-
-export type MarkResult = { ok: true; previous: Mark | undefined } | { ok: false };
-export type SetMarkResult = { ok: true; previous: Mark | undefined; mark: Mark } | { ok: false };
-export type RestoreResult = { ok: true } | { ok: false };
+/** One saved change: the marks it took away and the mark it put in their place. */
+export type MarkChange = { before: Mark[]; after?: Mark };
+export type MarkResult = { ok: true; change: MarkChange } | { ok: false };
 
 const EMPTY: Mark[] = [];
 let snapshot: Mark[] = EMPTY;
@@ -66,7 +64,7 @@ function scheduleExpiry(): void {
   }
   if (listeners.size === 0) return;
   let next = Number.POSITIVE_INFINITY;
-  for (const mark of snapshot) {
+  for (const mark of getSnapshot()) {
     if (mark.kind === "later") next = Math.min(next, mark.at + LATER_MS);
   }
   if (!Number.isFinite(next)) return;
@@ -146,55 +144,45 @@ function markFields(card: FeedItem | Mark): { title: string; company: string; ur
   return { title: card.title, company: card.company, url: card.url };
 }
 
-/** Sets a mark on a card, replacing any mark it had. Starts from the freshly read saved list. */
-export function setMark(card: FeedItem | Mark, kind: MarkKind): SetMarkResult {
+/** Sets a mark on a card, replacing any marks it had. Starts from the freshly read saved list. */
+export function setMark(card: FeedItem | Mark, kind: MarkKind): MarkResult {
   const saved = loadMarks();
   if (saved === null) return { ok: false };
   const keys = cardKeys(card);
-  const previous = findMark(saved, keys);
   const at = Date.now();
-  const base: Mark = { kind, at, keys, ...markFields(card) };
-  const next = withMark(saved, base);
+  const next = withMark(saved, { kind, at, keys, ...markFields(card) });
   if (!saveMarks(next, at)) return { ok: false };
   publish();
-  return { ok: true, previous, mark: next[0] ?? base };
+  return {
+    ok: true,
+    change: { before: saved.filter((mark) => sharesKey(mark, keys)), after: next[0] },
+  };
 }
 
-/** Removes the mark of a card, if there is one. Starts from the freshly read saved list. */
+/** Removes the marks of a card. Starts from the freshly read saved list. */
 export function removeMark(card: FeedItem | Mark): MarkResult {
   const saved = loadMarks();
   if (saved === null) return { ok: false };
   const keys = cardKeys(card);
-  const previous = findMark(saved, keys);
-  const allKeys = previous === undefined ? keys : [...new Set([...keys, ...previous.keys])];
-  const next = withoutMark(saved, allKeys);
-  const now = Date.now();
-  if (!saveMarks(next, now)) return { ok: false };
+  if (!saveMarks(withoutMark(saved, keys), Date.now())) return { ok: false };
   publish();
-  return { ok: true, previous };
+  return { ok: true, change: { before: saved.filter((mark) => sharesKey(mark, keys)) } };
 }
 
-/** Brings back the mark a card had before the last change, or removes its mark when it had none. */
-export function restoreMark(previous: Mark | undefined, keys: string[]): RestoreResult {
+/**
+ * Puts back the marks a change took away. When the card was marked again since, for
+ * example in another tab, the newer mark stays. False only when the browser refused to save.
+ */
+export function undoMark({ before, after }: MarkChange): boolean {
   const saved = loadMarks();
-  if (saved === null) return { ok: false };
-  const drop = new Set(keys);
-  if (previous !== undefined) {
-    for (const key of previous.keys) drop.add(key);
-  }
-  const rest = saved.filter((mark) => !mark.keys.some((key) => drop.has(key)));
-  let next = rest;
-  if (previous !== undefined) {
-    const index = rest.findIndex((mark) => mark.at < previous.at);
-    next =
-      index === -1
-        ? [...rest, previous]
-        : [...rest.slice(0, index), previous, ...rest.slice(index)];
-  }
-  const now = Date.now();
-  if (!saveMarks(next, now)) return { ok: false };
+  if (saved === null) return false;
+  const keys = [...before, ...(after === undefined ? [] : [after])].flatMap((mark) => mark.keys);
+  const current = saved.filter((mark) => sharesKey(mark, keys));
+  if (!sameMarks(current, after === undefined ? [] : [after])) return true;
+  const next = [...withoutMark(saved, keys), ...before].sort((a, b) => b.at - a.at);
+  if (!saveMarks(next, Date.now())) return false;
   publish();
-  return { ok: true };
+  return true;
 }
 
 /** "December 28" in English, "28 декабря" in Russian. */

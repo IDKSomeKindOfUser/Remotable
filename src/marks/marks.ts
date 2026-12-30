@@ -19,14 +19,14 @@ export const HIDDEN_COOKIE = "remotable_hidden";
 /** Browsers drop cookies over 4096 bytes, name and options included. */
 export const COOKIE_MAX = 3000;
 
-const LATER_MS = 7 * 86_400_000;
+export const LATER_MS = 7 * 86_400_000;
 const KINDS: MarkKind[] = ["applied", "later", "hidden"];
 
 export function markKey(source: string, externalId: string): string {
   return `${source}:${externalId}`;
 }
 
-function sharesKey(mark: Mark, keys: string[]): boolean {
+export function sharesKey(mark: Mark, keys: string[]): boolean {
   return mark.keys.some((key) => keys.includes(key));
 }
 

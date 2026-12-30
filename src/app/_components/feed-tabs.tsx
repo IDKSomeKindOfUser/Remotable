@@ -14,16 +14,16 @@ import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
 import type { LetterProfile } from "@/letters/template";
 import { MARKS_KEY, syncHiddenCookie } from "@/marks/browser";
-import { findMark, type Mark, type MarkKind } from "@/marks/marks";
+import { findMark, LATER_MS, type Mark, type MarkKind } from "@/marks/marks";
 import {
   cardKeys,
   formatMarkDate,
   isAwayKind,
   isAwayMark,
-  LATER_MS,
+  type MarkChange,
   removeMark,
-  restoreMark,
   setMark,
+  undoMark,
   useMarks,
 } from "@/marks/use-marks";
 import { JobList, type MarkedEntry } from "./job-list";
@@ -68,8 +68,12 @@ const PAGE_SIZE = 24;
 
 type PendingFocus = { kind: MarkKind; card: HTMLElement; grid: HTMLElement; index: number };
 
+/** The most rows of one card the server takes: a bigger card must not fail the whole page. */
+const ROWS_MAX = 200;
+
+/** All rows, not just the first: a card whose rows changed has to be loaded again. */
 function markId(mark: Mark): string {
-  return mark.keys[0] ?? mark.url;
+  return mark.keys.join(" ");
 }
 
 type MarkedListProps = {
@@ -131,7 +135,7 @@ function MarkedList({
         let result: (FeedItem | null)[] | null;
         try {
           result = await markedJobsAction(
-            chunk.map((mark) => mark.keys),
+            chunk.map((mark) => mark.keys.slice(0, ROWS_MAX)),
             country,
             skills,
           );
@@ -228,12 +232,11 @@ export function FeedTabs({
     startTransition(() => router.refresh());
   }, [router]);
 
-  const synced = useRef(false);
+  // On load the cookie may be gone; on an open page a postponed job may have come back.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: marks are read from the storage
   useEffect(() => {
-    if (synced.current) return;
-    synced.current = true;
     if (syncHiddenCookie(Date.now())) refreshFeed();
-  }, [refreshFeed]);
+  }, [marks, refreshFeed]);
 
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
@@ -261,14 +264,10 @@ export function FeedTabs({
       const current = findMark(marks, keys);
       const words = messages(lang).marks;
 
-      const undo = (previous: Mark | undefined, beforeKind: MarkKind | undefined) => {
+      const undo = (change: MarkChange) => {
         pendingFocus.current = null;
-        const restored = restoreMark(previous, keys);
-        if (!restored.ok) {
-          showToast(words.saveFailed, { error: true });
-          return;
-        }
-        if (isAwayKind(beforeKind) !== isAwayKind(previous?.kind)) refreshFeed();
+        if (undoMark(change)) refreshFeed();
+        else showToast(words.saveFailed, { error: true });
       };
 
       if (current?.kind === kind) {
@@ -279,7 +278,7 @@ export function FeedTabs({
           return;
         }
         showToast(words.removed, {
-          action: { label: words.undo, run: () => undo(result.previous, undefined) },
+          action: { label: words.undo, run: () => undo(result.change) },
         });
         if (isAwayKind(current.kind)) refreshFeed();
         return;
@@ -295,12 +294,14 @@ export function FeedTabs({
         kind === "applied"
           ? words.markedApplied
           : kind === "later"
-            ? words.hiddenUntil(formatMarkDate(result.mark.at + LATER_MS, lang))
+            ? words.hiddenUntil(
+                formatMarkDate((result.change.after?.at ?? Date.now()) + LATER_MS, lang),
+              )
             : words.jobHidden;
       showToast(text, {
-        action: { label: words.undo, run: () => undo(result.previous, kind) },
+        action: { label: words.undo, run: () => undo(result.change) },
       });
-      if (isAwayKind(kind) !== isAwayKind(result.previous?.kind)) refreshFeed();
+      if (isAwayKind(kind) || result.change.before.some(isAwayMark)) refreshFeed();
     },
     [marks, lang, refreshFeed, view],
   );

@@ -31,6 +31,7 @@ export function Toast({ message }: { message: ToastMessage }) {
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
+  const [messageId, setMessageId] = useState(0);
   const [action, setAction] = useState<ToastAction | undefined>(undefined);
   const [error, setError] = useState(false);
   const shown = useRef(false);
@@ -44,6 +45,7 @@ export function Toast({ message }: { message: ToastMessage }) {
       return;
     }
     setText(message.text);
+    setMessageId(message.id);
     setAction(message.action);
     setError(message.error === true);
     setOpen(true);
@@ -120,7 +122,8 @@ export function Toast({ message }: { message: ToastMessage }) {
           <path pathLength={1} d="M1 5.52L3.92 9.17L9.17 1" />
         </svg>
       )}
-      {text !== "" && <span>{text}</span>}
+      {/* A new node each time: the same words twice in a row must be announced twice. */}
+      {text !== "" && <span key={messageId}>{text}</span>}
       {action !== undefined && (
         <button type="button" onClick={runAction}>
           {action.label}

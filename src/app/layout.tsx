@@ -22,10 +22,7 @@ const body = Onest({
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = parseLang((await cookies()).get(LANG_COOKIE)?.value);
-  return {
-    title: "Remotable",
-    description: messages(lang).meta.description,
-  };
+  return { description: messages(lang).meta.description };
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -36,6 +33,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={lang} className={`${display.variable} ${body.variable}`} data-theme={theme}>
       <body>
+        {/* Not in the metadata: Next.js drops that title for a moment on every navigation. */}
+        <title>Remotable</title>
         {children}
         <Toaster />
       </body>
