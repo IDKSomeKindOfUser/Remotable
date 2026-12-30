@@ -43,6 +43,7 @@ const BOARDS = (Object.keys(SOURCE_HOMES) as (keyof typeof SOURCE_HOMES)[]).flat
 });
 const VERDICTS: Verdict[] = ["fit", "maybe", "no"];
 const FORMATS: WorkFormat[] = ["remote", "hybrid", "office"];
+const AGE_OPTIONS = [3, 7, 14, 30];
 
 /** A count that rolls to its new value when the filters change; see .count in globals.css. */
 function Count({ value }: { value: number }) {
@@ -87,6 +88,12 @@ function parseFormats(values: string[]): WorkFormat[] {
 
 function parseLanguage(raw: string | undefined): JobLanguage | undefined {
   return raw === "ru" || raw === "en" ? raw : undefined;
+}
+
+/** One of the offered age limits in days, otherwise no age filter. */
+function parseAge(raw: string | undefined): number | null {
+  const value = (raw ?? "").trim();
+  return AGE_OPTIONS.find((days) => String(days) === value) ?? null;
 }
 
 const PAGE_SIZE = 24;
@@ -141,6 +148,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const sortParam = first(params.sort);
   const sort = sortParam === "new" || sortParam === "salary" ? sortParam : "fit";
   const minSalary = checkSalary(first(params.salary) ?? "").value;
+  const maxAgeDays = parseAge(first(params.age));
 
   const requested = Number.parseInt(first(params.page) ?? "1", 10);
 
@@ -148,7 +156,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const feed = buildFeed(
     jobs,
     { country, skills },
-    { query, country, verdicts, formats, language, seniority, sort, minSalary },
+    { query, country, verdicts, formats, language, seniority, sort, minSalary, maxAgeDays },
     { group: true },
   );
 
@@ -219,6 +227,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 skills={skills}
                 minSalary={minSalary}
                 salaryText={first(params.salary)}
+                maxAgeDays={maxAgeDays}
                 account={skillsAccount}
               >
                 <TopMissing lang={lang} skills={feed.topMissing} />

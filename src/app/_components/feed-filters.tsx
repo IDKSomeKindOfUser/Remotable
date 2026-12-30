@@ -11,6 +11,7 @@ import { type SkillsAccount, SkillsEditor } from "./skills-editor";
 
 const VERDICT_OPTIONS: Verdict[] = ["fit", "maybe", "no"];
 const FORMAT_OPTIONS = ["remote", "hybrid", "office"] as const;
+const AGE_OPTIONS = [3, 7, 14, 30] as const;
 
 type Props = {
   lang: Lang;
@@ -25,6 +26,8 @@ type Props = {
   minSalary?: number | null;
   /** The salary as it came in the address, so the field can explain a bad value. */
   salaryText?: string;
+  /** Absent or null means any age. */
+  maxAgeDays?: number | null;
   /** The signed-in user's resume and account actions. */
   account?: SkillsAccount;
   /** Extra sidebar content that folds into the panel on phones. */
@@ -44,6 +47,7 @@ export function FeedFilters({
   skills,
   minSalary,
   salaryText,
+  maxAgeDays,
   account,
   children,
 }: Props) {
@@ -156,6 +160,26 @@ export function FeedFilters({
         )}
 
         <SalaryField lang={lang} minSalary={minSalary} salaryText={salaryText} />
+
+        <div className="fgroup">
+          <label className="flabel" htmlFor="age">
+            {t.filters.age}
+          </label>
+          <SelectBox
+            className="select"
+            id="age"
+            name="age"
+            defaultValue={maxAgeDays == null ? "" : String(maxAgeDays)}
+            label={t.filters.age}
+          >
+            <option value="">{t.filters.anyAge}</option>
+            {AGE_OPTIONS.map((days) => (
+              <option key={days} value={days}>
+                {t.filters.ageDays(days)}
+              </option>
+            ))}
+          </SelectBox>
+        </div>
 
         <div className="fgroup">
           <span className="flabel">{t.filters.yourSkills}</span>

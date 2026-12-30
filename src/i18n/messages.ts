@@ -117,6 +117,9 @@ const en = {
     minSalary: "Minimum yearly salary (USD)",
     salaryLow: "The minimum is $1,000 a year",
     salaryNan: "Enter a number, digits only",
+    age: "Job age",
+    anyAge: "Any",
+    ageDays: (days: number) => (days === 1 ? "1 day" : `${days} days`),
     yourSkills: "Your skills",
   },
   skills: {
@@ -280,6 +283,9 @@ const ru: Messages = {
     minSalary: "Минимальная зарплата ($ в год)",
     salaryLow: "Минимум — 1 000 $ в год",
     salaryNan: "Введите число, только цифры",
+    age: "Возраст вакансии",
+    anyAge: "Любой",
+    ageDays: (days) => `${days} ${pluralRu(days, "день", "дня", "дней")}`,
     yourSkills: "Ваши навыки",
   },
   skills: {

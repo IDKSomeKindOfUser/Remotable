@@ -45,6 +45,7 @@ export type Feed = {
 const VERDICT_ORDER: Record<Verdict, number> = { fit: 0, maybe: 1, no: 2 };
 
 const TOP_MISSING_LIMIT = 8;
+const DAY_MS = 86_400_000;
 
 const LEGAL_FORMS = new Set([
   "inc",
@@ -132,6 +133,12 @@ function matchesSalary(job: FeedJob, minSalary: number | null): boolean {
   return top !== null && top >= minSalary;
 }
 
+function matchesAge(job: FeedJob, maxAgeDays: number | null, now: number): boolean {
+  if (maxAgeDays === null) return true;
+  const ageDays = Math.floor((now - job.publishedAt.getTime()) / DAY_MS);
+  return ageDays <= maxAgeDays;
+}
+
 function bySalary(a: FeedItem, b: FeedItem): number {
   const topA = salaryTop(a.job);
   const topB = salaryTop(b.job);
@@ -143,6 +150,11 @@ function bySalary(a: FeedItem, b: FeedItem): number {
 
 /** A positive, finite threshold enables the filter; anything else disables it. */
 function activeMinSalary(value: FeedFilters["minSalary"]): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
+}
+
+/** A positive, finite number of days enables the filter; anything else disables it. */
+function activeMaxAgeDays(value: FeedFilters["maxAgeDays"]): number | null {
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
 }
 
@@ -305,8 +317,8 @@ function groupRows(rows: FeedItem[]): FeedItem[] {
  * Builds the jobs feed: judges every job against the user's skills and the
  * chosen country, then filters, counts and sorts without changing the input.
  *
- * `verdictCounts` covers the search, seniority and salary filters but not the
- * verdict filter, so the sidebar always shows how many jobs sit behind each
+ * `verdictCounts` covers the search, seniority, age and salary filters but not
+ * the verdict filter, so the sidebar always shows how many jobs sit behind each
  * verdict.
  */
 export function buildFeed(
@@ -322,6 +334,8 @@ export function buildFeed(
   const chosenLanguage =
     filters.language === "ru" || filters.language === "en" ? filters.language : null;
   const minSalary = activeMinSalary(filters.minSalary);
+  const maxAgeDays = activeMaxAgeDays(filters.maxAgeDays);
+  const now = (options?.now ?? new Date()).getTime();
 
   const visibleJobs = jobs.filter((job) => visibleInCountry(job, filters.country));
   const judged: FeedItem[] = visibleJobs.map((job) => ({
@@ -338,7 +352,8 @@ export function buildFeed(
       matchesLanguage(item.job, chosenLanguage) &&
       matchesSearch(item.job, words) &&
       matchesSeniority(item.job, levels) &&
-      matchesSalary(item.job, minSalary),
+      matchesSalary(item.job, minSalary) &&
+      matchesAge(item.job, maxAgeDays, now),
   );
 
   const sort = bySort(filters.sort);
