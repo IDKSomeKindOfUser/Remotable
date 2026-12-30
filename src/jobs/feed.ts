@@ -43,6 +43,8 @@ export type FeedItem = {
   result: VerdictResult;
   variants?: FeedItem[];
   send?: SendContacts;
+  /** Packed send contacts; opened in the browser, never sent as plain text. */
+  contact?: string;
 };
 
 /** A missing skill and the number of jobs that ask for it. */

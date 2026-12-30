@@ -11,6 +11,7 @@ import type { JobLanguage, WorkFormat } from "@/jobs/job";
 import { checkSalary } from "@/jobs/salary-input";
 import type { Verdict } from "@/jobs/verdict";
 import { EMPTY_DETAILS, withGithub } from "@/letters/details";
+import { packSend } from "@/letters/pack";
 import { HIDDEN_COOKIE, parseHidden } from "@/marks/marks";
 import { parseUserSkills, USER_SKILLS_COOKIE } from "@/skills/user-skills";
 import { TELEGRAM_CHANNELS } from "@/sources/telegram";
@@ -185,9 +186,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   const pages = Math.max(1, Math.ceil(feed.items.length / PAGE_SIZE));
   const page = Number.isFinite(requested) ? Math.min(Math.max(requested, 1), pages) : 1;
-  const shown = await withSendContacts(
-    db,
-    feed.items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+  const shown = packSend(
+    await withSendContacts(db, feed.items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)),
   );
 
   return (

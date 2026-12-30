@@ -14,11 +14,15 @@ import {
   Send,
   Wallet,
 } from "lucide-react";
-import { useState } from "react";
+import { type MouseEvent, useState } from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
 import { workFormatOf } from "@/jobs/job";
 import type { Verdict, VerdictResult } from "@/jobs/verdict";
+import { composeLetter } from "@/letters/compose";
+import { readDetails } from "@/letters/details";
+import { unpackContact } from "@/letters/pack";
+import type { LetterProfile } from "@/letters/template";
 import type { Mark, MarkKind } from "@/marks/marks";
 import { markStatusText } from "@/marks/use-marks";
 import { countryName } from "./countries";
@@ -31,6 +35,15 @@ import {
   toneClass,
   workFormatText,
 } from "./format";
+import {
+  ResumeReminder,
+  sendHref,
+  sendIcon,
+  sendKindOf,
+  sendLabel,
+  writeToClipboard,
+} from "./send-letter";
+import { showToast } from "./toast";
 
 export const VERDICT_ICONS: Record<Verdict, typeof CircleCheck> = {
   fit: CircleCheck,
@@ -100,6 +113,8 @@ type Props = {
   country: string;
   lang: Lang;
   onOpen: (item: FeedItem, trigger: HTMLElement) => void;
+  /** The signed-in user's details; absent for a visitor who keeps them in the browser. */
+  profile?: LetterProfile;
   mark?: Mark;
   onMark?: (item: FeedItem, kind: MarkKind) => void;
 };
@@ -146,7 +161,7 @@ function variantNames(variants: FeedItem[], lang: Lang): string[] {
 }
 
 /** One vacancy as a card: cover tone, verdict badge, mark, meta, chips, source. */
-export function JobCard({ item, country, lang, onOpen, mark, onMark }: Props) {
+export function JobCard({ item, country, lang, onOpen, profile, mark, onMark }: Props) {
   const { job, result } = item;
   const t = messages(lang);
   const Icon = VERDICT_ICONS[result.verdict];
@@ -160,6 +175,35 @@ export function JobCard({ item, country, lang, onOpen, mark, onMark }: Props) {
   const status = onMark !== undefined && mark !== undefined ? markStatusText(mark, lang) : null;
   const source =
     job.source === "company" ? t.card.viaCompany : t.card.via(SOURCE_LABELS[job.source]);
+
+  const send = unpackContact(item.contact);
+  const sendKind = sendKindOf(send);
+  const applied = mark?.kind === "applied";
+  const [sendHrefState, setSendHrefState] = useState("#");
+  const [reminder, setReminder] = useState(false);
+  const SendIcon = sendKind === null ? null : sendIcon(sendKind);
+
+  const onSend = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (send === null || sendKind === null) {
+      event.preventDefault();
+      return;
+    }
+    const letter = composeLetter({
+      job,
+      result,
+      country,
+      profile: profile ?? readDetails(),
+      description: send.spam,
+    });
+    const target = sendHref(send, sendKind, letter.subject, letter.body);
+    event.currentTarget.setAttribute("href", target);
+    setSendHrefState(target);
+    setReminder(true);
+    void writeToClipboard(letter.body).then((ok) => {
+      if (ok) showToast(sendKind === "email" ? t.send.mailToast : t.send.chatToast);
+      else showToast(t.send.error, { error: true });
+    });
+  };
 
   return (
     <article className="job-card">
@@ -262,6 +306,32 @@ export function JobCard({ item, country, lang, onOpen, mark, onMark }: Props) {
           {source}
           {status !== null && <span className="mark-status">{status}</span>}
         </p>
+
+        {send !== null && sendKind !== null && SendIcon !== null && (
+          <div className="send-box">
+            <a
+              className={`send-link ${applied ? "btn-secondary" : "btn-primary"}`}
+              href={sendHrefState}
+              {...(sendKind === "chat" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              onClick={onSend}
+            >
+              <SendIcon size={16} strokeWidth={1.75} aria-hidden />
+              {sendLabel(lang, sendKind)}
+            </a>
+            {reminder && (
+              <ResumeReminder
+                lang={lang}
+                canApply={!applied && onMark !== undefined}
+                onApply={() => {
+                  if (applied || onMark === undefined) return;
+                  onMark(item, "applied");
+                  setReminder(false);
+                }}
+                onClose={() => setReminder(false)}
+              />
+            )}
+          </div>
+        )}
 
         {onMark !== undefined && (
           <MarkActions

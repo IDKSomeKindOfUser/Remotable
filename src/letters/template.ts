@@ -8,6 +8,8 @@ export type LetterProfile = {
 
 export { contactsFromText, EMPTY_CONTACTS, type LetterContacts } from "./contacts";
 
+export type LetterLang = "en" | "ru";
+
 export type LetterInput = {
   title: string;
   company: string;
@@ -17,9 +19,12 @@ export type LetterInput = {
   missingRequired: string[];
   /** The country chosen in the filter. */
   country?: string;
+  /** The country name to show in the letter when it differs from the English one. */
+  countryLabel?: string;
   profile?: LetterProfile;
   /** The posting text, read only for the anti-spam word some boards ask for. */
   description?: string;
+  lang?: LetterLang;
 };
 
 const MAX_MATCHED = 5;
@@ -68,12 +73,56 @@ function joinList(items: string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
+/** "A", "A и B", "A, B и C". */
+function joinListRu(items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} и ${items[items.length - 1]}`;
+}
+
 /** A short cover letter built only from facts the site knows and the user wrote. */
 export function templateLetter(input: LetterInput): string {
   const company = input.company.trim();
   const matched = input.matched.slice(0, MAX_MATCHED);
   const profile = input.profile;
   const clean = (value: string | undefined) => value?.trim() ?? "";
+  const spam = input.description?.match(ANTI_SPAM);
+
+  if (input.lang === "ru") {
+    const fit =
+      matched.length > 0
+        ? `В работе использую ${joinListRu(matched)}, это совпадает с вашими требованиями.`
+        : "То, что вы описываете, близко к тому, чем я хочу заниматься дальше.";
+    // The author's choice: never list gaps, only say new tools are picked up fast.
+    const gap =
+      input.missingRequired.length > 0
+        ? " С новыми инструментами разбираюсь быстро и быстро освою остальной стек."
+        : "";
+
+    const country = clean(input.country);
+    const offset = UTC_OFFSETS[country];
+    const label = clean(input.countryLabel) || country;
+    const where = country
+      ? `Работаю удалённо, страна: ${label}${offset ? ` (${offset})` : ""}.`
+      : "";
+    const aboutLine = [clean(profile?.about), where].filter(Boolean).join(" ");
+
+    const signature = [
+      clean(profile?.name) || "[Ваше имя]",
+      clean(profile?.github),
+      clean(profile?.portfolio),
+    ].filter(Boolean);
+
+    return [
+      "Здравствуйте!",
+      `Откликаюсь на вакансию «${input.title.trim()}»${company ? ` в компании ${company}` : ""}. ${fit}${gap}`,
+      aboutLine,
+      "С удовольствием обсужу, чем могу помочь вашей команде. Спасибо за внимание!",
+      `С уважением,\n${signature.join("\n")}`,
+      spam ? `P.S. ${spam[1]} #${spam[2]}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+  }
 
   const fit =
     matched.length > 0
@@ -95,8 +144,6 @@ export function templateLetter(input: LetterInput): string {
     clean(profile?.github),
     clean(profile?.portfolio),
   ].filter(Boolean);
-
-  const spam = input.description?.match(ANTI_SPAM);
 
   return [
     company ? `Hello ${company} team,` : "Hello,",

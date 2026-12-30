@@ -13,17 +13,27 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { FeedItem } from "@/jobs/feed";
+import type { JobLanguage } from "@/jobs/job";
+import { composeLetter } from "@/letters/compose";
 import { readDetails } from "@/letters/details";
+import { unpackContact } from "@/letters/pack";
 import {
   contactsFromText,
   EMPTY_CONTACTS,
   type LetterContacts,
   type LetterProfile,
-  templateLetter,
 } from "@/letters/template";
+import type { Mark, MarkKind } from "@/marks/marks";
 import { cancelDialogClose, closeDialogAnimated } from "./close-animated";
 import { countryName } from "./countries";
 import {
@@ -35,6 +45,14 @@ import {
   toneClass,
 } from "./format";
 import { VERDICT_ICONS } from "./job-card";
+import {
+  ResumeReminder,
+  sendHref,
+  sendIcon,
+  sendKindOf,
+  sendLabel,
+  writeToClipboard,
+} from "./send-letter";
 import { Toast, type ToastMessage } from "./toast";
 import { Tooltip } from "./tooltip";
 import { useSheetDrag } from "./use-sheet-drag";
@@ -63,6 +81,8 @@ type Props = {
     about: string;
     country: string;
   }) => Promise<string | null>;
+  mark?: Mark;
+  onMark?: (item: FeedItem, kind: MarkKind) => void;
 };
 
 type Group = { heading: string; skills: string[]; mode: "fit" | "miss" | "opt" };
@@ -76,6 +96,8 @@ function VerdictBody({
   details,
   loadDescription,
   improve,
+  mark,
+  onMark,
 }: {
   item: FeedItem;
   country: string;
@@ -85,11 +107,15 @@ function VerdictBody({
   details?: LetterProfile;
   loadDescription?: (source: string, externalId: string) => Promise<string | null>;
   improve?: Props["improve"];
+  mark?: Mark;
+  onMark?: (item: FeedItem, kind: MarkKind) => void;
 }) {
   const { job, result } = item;
   const t = messages(lang);
   const letterId = useId();
   const [letter, setLetter] = useState<string | null>(null);
+  const [subject, setSubject] = useState<string | null>(null);
+  const [letterLang, setLetterLang] = useState<JobLanguage>("en");
   const [contacts, setContacts] = useState<LetterContacts>(EMPTY_CONTACTS);
   const [loading, setLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -102,6 +128,20 @@ function VerdictBody({
   const [improveUsed, setImproveUsed] = useState(false);
   const [improveAttempt, setImproveAttempt] = useState(0);
   const [improveFailed, setImproveFailed] = useState(false);
+  const [sendHrefState, setSendHrefState] = useState("#");
+  const [sendReminder, setSendReminder] = useState(false);
+  const send = unpackContact(item.contact);
+  const sendKind = sendKindOf(send);
+  const SendIcon = sendKind === null ? null : sendIcon(sendKind);
+  const applied = mark?.kind === "applied";
+
+  const showLocalToast = (text: string, error = false) => {
+    setToast((current) => ({
+      id: (current?.id ?? 0) + 1,
+      text,
+      ...(error ? { error: true } : {}),
+    }));
+  };
 
   const clearCopyTimer = () => {
     if (copyTimer.current === null) return;
@@ -136,18 +176,11 @@ function VerdictBody({
       }
     }
     const profile = details ?? readDetails();
+    const composed = composeLetter({ job, result, profile, country, description });
     setContacts(foundContacts);
-    setLetter(
-      templateLetter({
-        title: job.title,
-        company: job.company,
-        matched: result.matched,
-        missingRequired: result.missingRequired,
-        country: countryName(country, "en"),
-        profile,
-        description,
-      }),
-    );
+    setSubject(composed.subject);
+    setLetterLang(composed.lang);
+    setLetter(composed.body);
     setLoading(false);
   };
 
@@ -158,7 +191,7 @@ function VerdictBody({
       clearCopyTimer();
       setCopied(true);
       setCopyError(0);
-      setToast((current) => ({ id: (current?.id ?? 0) + 1, text: t.drawer.letterCopied }));
+      showLocalToast(t.drawer.letterCopied);
       copyTimer.current = setTimeout(() => {
         copyTimer.current = null;
         setCopied(false);
@@ -168,6 +201,34 @@ function VerdictBody({
       setCopied(false);
       setCopyError((attempt) => attempt + 1);
     }
+  };
+
+  const onSend = (event: ReactMouseEvent<HTMLAnchorElement>) => {
+    if (send === null || sendKind === null) {
+      event.preventDefault();
+      return;
+    }
+    let outgoing: { subject: string; body: string };
+    if (letter !== null && subject !== null) {
+      outgoing = { subject, body: letter };
+    } else {
+      const composed = composeLetter({
+        job,
+        result,
+        country,
+        profile: details ?? readDetails(),
+        description: send.spam,
+      });
+      outgoing = { subject: composed.subject, body: composed.body };
+    }
+    const target = sendHref(send, sendKind, outgoing.subject, outgoing.body);
+    event.currentTarget.setAttribute("href", target);
+    setSendHrefState(target);
+    setSendReminder(true);
+    void writeToClipboard(outgoing.body).then((ok) => {
+      if (ok) showLocalToast(sendKind === "email" ? t.send.mailToast : t.send.chatToast);
+      else showLocalToast(t.send.error, true);
+    });
   };
 
   const improveLetter = async () => {
@@ -206,9 +267,9 @@ function VerdictBody({
   const have = result.matched.length;
   const total = have + result.missingRequired.length + result.missingOptional.length;
   const mailtoHref =
-    contacts.email === null || letter === null
+    contacts.email === null || letter === null || subject === null
       ? null
-      : `mailto:${encodeURIComponent(contacts.email).replace("%40", "@")}?subject=${encodeURIComponent(t.drawer.applicationSubject(job.title))}&body=${encodeURIComponent(letter)}`;
+      : `mailto:${encodeURIComponent(contacts.email).replace("%40", "@")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(letter)}`;
   const telegramHref =
     contacts.telegram === null ? null : `https://t.me/${contacts.telegram.slice(1)}`;
   // A link back to the posting repeats the main button of the panel.
@@ -306,7 +367,7 @@ function VerdictBody({
             </div>
           </div>
           <a
-            className="btn-primary source-link"
+            className={`${sendKind === null ? "btn-primary" : "btn-secondary"} source-link`}
             href={job.url}
             target="_blank"
             rel="noopener noreferrer"
@@ -316,6 +377,35 @@ function VerdictBody({
               : t.drawer.openOn(SOURCE_LABELS[job.source])}
             <ArrowUpRight className="source-arrow" size={16} strokeWidth={1.75} aria-hidden />
           </a>
+          {send !== null && sendKind !== null && SendIcon !== null && (
+            <div className="drawer-send">
+              <a
+                className={`drawer-send-link ${applied ? "btn-secondary" : "btn-primary"}`}
+                href={sendHrefState}
+                {...(sendKind === "chat" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                onClick={onSend}
+              >
+                <SendIcon size={16} strokeWidth={1.75} aria-hidden />
+                {sendLabel(lang, sendKind)}
+              </a>
+              <p className="drawer-send-address">{send.email ?? send.telegram}</p>
+              <p className="helper drawer-send-hint">
+                {sendKind === "email" ? t.send.mailHint : t.send.chatHint}
+              </p>
+              {sendReminder && (
+                <ResumeReminder
+                  lang={lang}
+                  canApply={!applied && onMark !== undefined}
+                  onApply={() => {
+                    if (applied || onMark === undefined) return;
+                    onMark(item, "applied");
+                    setSendReminder(false);
+                  }}
+                  onClose={() => setSendReminder(false)}
+                />
+              )}
+            </div>
+          )}
         </div>
 
         {groups.map((group) =>
@@ -394,7 +484,7 @@ function VerdictBody({
                       </span>
                     </span>
                   </button>
-                  {improve !== undefined && (
+                  {improve !== undefined && letterLang !== "ru" && (
                     <button
                       className="btn-secondary"
                       type="button"
@@ -439,7 +529,7 @@ function VerdictBody({
                     {t.drawer.copyFailed}
                   </p>
                 )}
-                {improve !== undefined && (
+                {improve !== undefined && letterLang !== "ru" && (
                   <>
                     <p className="helper">{t.drawer.improveWarning}</p>
                     <output className={`helper${improving ? " shimmer" : ""}`}>
@@ -472,6 +562,8 @@ export function VerdictDrawer({
   details,
   loadDescription,
   improve,
+  mark,
+  onMark,
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const sheetDrag = useSheetDrag();
@@ -561,6 +653,8 @@ export function VerdictDrawer({
           details={details}
           loadDescription={loadDescription}
           improve={improve}
+          mark={mark}
+          onMark={onMark}
         />
       )}
     </dialog>

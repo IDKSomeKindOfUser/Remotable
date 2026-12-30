@@ -160,6 +160,7 @@ export function JobList({
       country={country}
       lang={lang}
       onOpen={onOpen}
+      profile={details}
       mark={marks === undefined ? undefined : findMark(marks, cardKeys(item))}
       onMark={onMark}
     />
@@ -202,6 +203,10 @@ export function JobList({
         details={details}
         loadDescription={loadDescription}
         improve={improve}
+        mark={
+          selected === null || marks === undefined ? undefined : findMark(marks, cardKeys(selected))
+        }
+        onMark={onMark}
       />
     </>
   );

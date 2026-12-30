@@ -12,6 +12,7 @@ import { cachedFeedJobs } from "@/jobs/feed-cache";
 import { takeAiRequest } from "@/letters/ai-limit";
 import { ABOUT_MAX } from "@/letters/details";
 import { improveForJob } from "@/letters/improve-job";
+import { packSend } from "@/letters/pack";
 import { USER_SKILLS_COOKIE } from "@/skills/user-skills";
 
 const letterDetails = z.object({
@@ -54,9 +55,11 @@ export async function markedJobsAction(
     { country: parsed.data.country, skills: parsed.data.skills },
     parsed.data.groups,
   );
-  const withContacts = await withSendContacts(
-    db,
-    cards.filter((card): card is FeedItem => card !== null),
+  const withContacts = packSend(
+    await withSendContacts(
+      db,
+      cards.filter((card): card is FeedItem => card !== null),
+    ),
   );
   let next = 0;
   return cards.map((card) => (card === null ? null : (withContacts[next++] ?? card)));

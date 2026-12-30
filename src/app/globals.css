@@ -1986,6 +1986,93 @@ select.select:focus-visible,
   color: var(--ink-2);
 }
 
+/* Send letter */
+
+.send-box {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+}
+
+.send-link {
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  padding: 10px 14px;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+}
+
+.send-reminder {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.send-reminder-lead {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.send-reminder-lead svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ink-2);
+}
+
+.send-reminder-lead strong {
+  font-weight: 700;
+}
+
+.send-reminder-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.send-reminder-question {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.send-reminder-yes {
+  height: auto;
+  min-height: 36px;
+  padding: 6px 14px;
+  white-space: normal;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.send-reminder-no {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 0;
+  padding: 0;
+}
+
+@media (max-width: 719px) {
+  .send-reminder button {
+    min-height: 44px;
+  }
+
+  .send-reminder-yes {
+    padding-block: 10px;
+  }
+}
+
 /* Marks */
 
 :root {
@@ -2695,6 +2782,41 @@ body:has(dialog.skills-dialog[open]) {
   align-items: center;
   gap: 12px;
   margin-top: 20px;
+}
+
+.drawer-send {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.drawer-send-link {
+  min-height: 44px;
+  height: auto;
+  padding: 10px 14px;
+  line-height: 1.3;
+  white-space: normal;
+  text-align: center;
+}
+
+.drawer-send-address {
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.drawer-send-hint {
+  margin-top: 0;
+}
+
+.drawer-send .send-reminder {
+  align-self: stretch;
+  margin-top: 4px;
 }
 
 .drawer-group {
