@@ -229,7 +229,8 @@ function isOwnChange(current: Mark[], after: Mark): boolean {
 export function undoMark({ before, after, owner }: MarkChange): boolean {
   const saved = loadMarks();
   if (saved === null) return false;
-  if (marksOwner() !== owner) return true;
+  // A change made just before the first sign-in went to the account with the other marks.
+  if (owner !== undefined && marksOwner() !== owner) return true;
   const keys = [...before, ...(after === undefined ? [] : [after])].flatMap((mark) => mark.keys);
   const current = saved.filter((mark) => sharesKey(mark, keys));
   if (after === undefined ? current.length > 0 : !isOwnChange(current, after)) return true;

@@ -137,3 +137,23 @@ test("text the database refuses never gets into the queue", () => {
   }
   expect(isMarkOp({ time: 5, keys: ["a\u0000"], mark: null })).toBe(false);
 });
+
+test("a broken change saved earlier does not block the good ones", async () => {
+  const good = mark("hidden", 5, "a");
+  const op = { mark: good, keys: good.keys, time: 5 };
+  const broken = { ...op, keys: ["a\u0000"] };
+  localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ owner, queue: [broken, op] }));
+  const send = vi.fn<typeof fetch>(async () => reply(good));
+  expect(await syncMarks(owner, send)).toBe("synced");
+  expect(JSON.parse(String(send.mock.calls[0]?.[1]?.body))).toEqual({ owner, ops: [op] });
+  expect(state().queue).toEqual([]);
+});
+
+test("a change made during the first sign-in can still be undone", async () => {
+  const result = setMark(mark("hidden", 0, "a"), "hidden");
+  if (!result.ok || result.change.after === undefined) throw new Error("not saved");
+  const { after } = result.change;
+  expect(await syncMarks(owner, async () => reply(after))).toBe("synced");
+  expect(undoMark(result.change)).toBe(true);
+  expect(loadMarks()).toEqual([]);
+});
