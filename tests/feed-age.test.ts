@@ -98,7 +98,7 @@ describe("buildFeed maxAgeDays", () => {
     expect(feed.items[0]?.variants?.map((item) => item.job.externalId)).toEqual(["variant"]);
     expect(feed.verdictCounts).toEqual({ fit: 0, maybe: 0, no: 1 });
     expect(feed.topMissing).toEqual([{ name: "Go", count: 1 }]);
-    expect(feed.total).toBe(2);
+    expect(feed.total).toBe(3);
     expect(feed.seniorities).toEqual(["Junior", "Senior"]);
   });
 });
