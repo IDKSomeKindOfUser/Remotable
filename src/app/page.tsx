@@ -214,7 +214,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
         <main className="wrap page">
           <div className="layout">
-            <aside className="sidebar">
+            {/* Focusable so the keyboard can scroll it when the filters are taller than the screen. */}
+            {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll container needs a tab stop */}
+            <aside className="sidebar" aria-label={t.filters.title} tabIndex={0}>
               <FeedFilters
                 lang={lang}
                 country={country}

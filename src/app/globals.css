@@ -598,6 +598,13 @@ legend {
   position: sticky;
   /* Below the settled header (64px minus the tucked 12px) with the old 24px gap. */
   top: 76px;
+  /* Its own scroll when the filters are taller than the screen. */
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  /* Room for focus outlines, which a scroll box would clip. */
+  margin: -4px -4px 0;
+  padding: 4px 4px 24px;
 }
 
 /* Filters */
@@ -2165,6 +2172,10 @@ select.select:focus-visible,
 
   .sidebar {
     position: static;
+    max-height: none;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
     order: 0;
     width: 100%;
   }
