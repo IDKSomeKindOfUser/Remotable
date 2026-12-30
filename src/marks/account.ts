@@ -65,9 +65,9 @@ export function watchPage(owner: string): () => void {
 }
 
 /** True when the browser's marks are another user's, or were this page's user's and are gone. */
-export function isStalePage(): boolean {
+export function isStalePage(state: AccountState | null = readState()): boolean {
   if (page === null) return false;
-  const owner = readState()?.owner;
+  const owner = state?.owner;
   return owner === undefined ? page.claimed : owner !== page.owner;
 }
 
@@ -76,8 +76,9 @@ export function isStalePage(): boolean {
  * A page left open after its user signed out or was replaced saves nothing.
  */
 export function saveWithOps(marks: Mark[], ops: Omit<MarkOp, "time">[], now: number): boolean {
-  if (isStalePage()) return false;
+  // One read: the owner that is checked is the owner that gets the queue.
   const state = readState();
+  if (isStalePage(state)) return false;
   if (state === null) return saveMarks(marks, now);
   const queue = [...state.queue];
   for (const { mark, keys } of ops) {
