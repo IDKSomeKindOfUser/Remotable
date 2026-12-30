@@ -124,8 +124,9 @@ test("a new edit during a request stays queued and overrides the server answer",
   const sync = syncMarks(owner, send);
   await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
   expect(JSON.parse(String(send.mock.calls[0]?.[1]?.body))).toEqual({ owner, ops: [op(old)] });
+  // waitFor moves the fake clock.
+  const edited = mark("hidden", Date.now(), "a");
   expect(setMark(old, "hidden").ok).toBe(true);
-  const edited = mark("hidden", NOW, "a");
   pending.resolve(reply(old, recent));
   expect(await sync).toBe("synced");
   expect(send).toHaveBeenCalledTimes(1);

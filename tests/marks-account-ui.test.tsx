@@ -23,7 +23,8 @@ const reply = () => Response.json({ marks: [{ ...mark, changed: mark.at }] });
 const snapshot = () => [
   localStorage.getItem(MARKS_KEY),
   localStorage.getItem(ACCOUNT_KEY),
-  document.cookie.includes(HIDDEN_COOKIE),
+  // With a stopped clock happy-dom keeps a removed cookie, but empty.
+  new RegExp(`${HIDDEN_COOKIE}=[^;]`).test(document.cookie),
 ];
 
 beforeEach(() => {
