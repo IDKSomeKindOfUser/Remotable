@@ -3,7 +3,7 @@
 import { Mail, MessageCircle, Paperclip } from "lucide-react";
 import { type Lang, messages } from "@/i18n/messages";
 import type { SendContacts } from "@/jobs/feed";
-import { mailLink } from "@/letters/send";
+import { fitMailLink, mailLink } from "@/letters/send";
 
 export type SendKind = "email" | "chat";
 
@@ -30,12 +30,20 @@ export function sendHref(
   subject: string,
   body: string,
 ): string {
-  if (kind === "email" && send.email !== null) return mailLink(send.email, subject, body);
+  if (kind === "email" && send.email !== null)
+    return fitMailLink(mailLink(send.email, subject, body));
   if (kind === "chat" && send.telegram !== null) {
     const handle = send.telegram.startsWith("@") ? send.telegram.slice(1) : send.telegram;
     return `https://t.me/${handle}`;
   }
   return "#";
+}
+
+/** What to say after the letter is copied; an email link without a body asks to paste it. */
+export function copiedText(lang: Lang, kind: SendKind, href: string): string {
+  const t = messages(lang).send;
+  if (kind === "chat") return t.chatToast;
+  return href.endsWith("&body=") ? t.longMailToast : t.mailToast;
 }
 
 /** Writes text to the clipboard; false when the browser refuses or has no clipboard. */

@@ -27,6 +27,7 @@ import type { JobLanguage } from "@/jobs/job";
 import { composeLetter } from "@/letters/compose";
 import { readDetails } from "@/letters/details";
 import { unpackContact } from "@/letters/pack";
+import { fitMailLink } from "@/letters/send";
 import {
   contactsFromText,
   EMPTY_CONTACTS,
@@ -46,6 +47,7 @@ import {
 } from "./format";
 import { VERDICT_ICONS } from "./job-card";
 import {
+  copiedText,
   ResumeReminder,
   type SendKind,
   sendHref,
@@ -220,13 +222,13 @@ function VerdictBody({
     event.currentTarget.setAttribute("href", target);
     setSendHrefState(target);
     sendLink.current = event.currentTarget;
-    afterSend(sendKind, outgoing.body, "top");
+    afterSend(sendKind, outgoing.body, target, "top");
   };
 
-  const afterSend = (kind: SendKind, body: string, place: "top" | "letter") => {
+  const afterSend = (kind: SendKind, body: string, href: string, place: "top" | "letter") => {
     setSendReminder(place);
     void writeToClipboard(body).then((ok) => {
-      if (ok) showLocalToast(kind === "email" ? t.send.mailToast : t.send.chatToast);
+      if (ok) showLocalToast(copiedText(lang, kind, href));
       else showLocalToast(t.send.error, { error: true });
     });
   };
@@ -234,7 +236,7 @@ function VerdictBody({
   const onLetterLink = (event: ReactMouseEvent<HTMLAnchorElement>, kind: SendKind) => {
     if (letter === null) return;
     sendLink.current = event.currentTarget;
-    afterSend(kind, letter, "letter");
+    afterSend(kind, letter, event.currentTarget.href, "letter");
   };
 
   const reminderAt = (place: "top" | "letter") =>
@@ -292,7 +294,9 @@ function VerdictBody({
   const mailtoHref =
     contacts.email === null || letter === null || subject === null
       ? null
-      : `mailto:${encodeURIComponent(contacts.email).replace("%40", "@")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(letter)}`;
+      : fitMailLink(
+          `mailto:${encodeURIComponent(contacts.email).replace("%40", "@")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(letter)}`,
+        );
   const telegramHref =
     contacts.telegram === null ? null : `https://t.me/${contacts.telegram.slice(1)}`;
   // A link back to the posting repeats the main button of the panel.
