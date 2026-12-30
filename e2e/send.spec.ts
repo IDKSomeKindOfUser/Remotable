@@ -67,3 +67,19 @@ test("the send link fits a 375px screen and has a 44px touch target", async ({ p
   ).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
+
+test("Undo works inside the vacancy window", async ({ page }) => {
+  await page.goto("/");
+  await frontend(page).getByRole("button", { name: "Frontend Developer" }).click();
+  const dialog = page.getByRole("dialog");
+  await page.evaluate(() => {
+    document.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest("a")) event.preventDefault();
+    });
+  });
+  await dialog.getByRole("link", { name: "Write an email" }).click();
+  await dialog.getByRole("button", { name: "Yes, I applied" }).click();
+  // A click on a toast outside the modal dialog would be blocked and time out.
+  await dialog.getByRole("button", { name: "Undo" }).click({ timeout: 3000 });
+  await expect(dialog.getByRole("link", { name: "Write an email" })).toHaveClass(/btn-primary/);
+});
