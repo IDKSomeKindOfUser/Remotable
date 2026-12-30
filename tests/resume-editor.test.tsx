@@ -814,7 +814,8 @@ describe("resume editor Russian strings", () => {
     const { editor, inEditor, view } = openEditor({ resume: SHEET, lang: "ru" });
 
     expect(inEditor.getByRole("heading", { level: 2, name: RU.heading("Acme") })).toBeTruthy();
-    expect(inEditor.getByText("Frontend Developer")).toBeTruthy();
+    // Twice: the job title under the heading and the same line in the resume preview.
+    expect(inEditor.getAllByText("Frontend Developer")).toHaveLength(2);
     for (const name of [RU.back, RU.restore, RU.toPreview, RU.toText, RU.pdf, RU.docx]) {
       expect(inEditor.getByRole("button", { name })).toBeTruthy();
     }
